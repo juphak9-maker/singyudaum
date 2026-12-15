@@ -88,7 +88,7 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .info{font-size:13px;color:var(--mut);margin:0 0 10px}
 </style>
 <main class="wrap" id="app" hidden>
- <div class="mtabs" role="group" aria-label="관리 메뉴"><button data-mv="q" aria-pressed="true">질문 답변</button><button data-mv="u" aria-pressed="false">할 일·자료 올리기</button></div>
+ <div class="mtabs" role="group" aria-label="관리 메뉴"><button data-mv="q" aria-pressed="true">질문 답변</button><button data-mv="u" aria-pressed="false">할 일·자료 올리기</button><button type="button" id="openEdit">신규 화면 고치기</button></div>
  <section id="vQ">
  <div class="bar">
   <div class="seg" role="group" aria-label="보기"><button data-f="wait" aria-pressed="true">답변 대기</button><button data-f="done" aria-pressed="false">답변 완료</button><button data-f="all" aria-pressed="false">전체</button></div>
@@ -315,6 +315,7 @@ $('#list').addEventListener('click',async e=>{
 });
 
 /* ---------- 할 일·자료 올리기 ---------- */
+$('#openEdit').addEventListener('click',()=>{const w=window.open(new URL('./?edit=1#app',location.href).href,'_blank');if(!w)location.href='./?edit=1#app'});
 document.querySelector('.mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const v=b.dataset.mv;
  document.querySelectorAll('[data-mv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mv===v));$('#vQ').hidden=v!=='q';$('#vU').hidden=v!=='u';if(v==='u')prepUp()});
 let upFile=null,clTitles=null,attFile=null,clRows=null,when='day';

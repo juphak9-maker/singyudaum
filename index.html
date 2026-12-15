@@ -21,7 +21,7 @@ html{scrollbar-gutter:stable}
 .pill{background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:8px 18px;display:inline-flex;align-items:center;gap:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{if(window.top===window&&window.name!=='sgdw'&&location.hash!=='#app')document.documentElement.classList.add('splash')}catch(e){}</script>
+<script>try{if(window.top===window&&window.name!=='sgdw'&&location.hash!=='#app'&&!/[?&]edit/.test(location.search))document.documentElement.classList.add('splash')}catch(e){}</script>
 </head>
 <body>
 
@@ -48,6 +48,12 @@ html.splash .go{display:grid}
 html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!important}
 .hero .art{display:block;width:100%;max-width:380px;height:auto;margin:6px auto 0}
 </style>
+<div class="edbar" id="edBar" hidden>
+ <b>신규 화면 고치기</b>
+ <select id="edView" aria-label="어떤 업무로 볼지"><option value="">모든 업무 보기</option></select>
+ <span id="edCount">바뀐 것 없음</span>
+ <span class="edbtns"><button type="button" id="edUndo">되돌리기</button><button type="button" id="edSave" class="y">저장</button></span>
+</div>
 <header class="hero">
  <svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(90px,10vw,190px);left:9%;top:20%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(70px,8vw,150px);right:11%;top:12%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(60px,6vw,120px);left:31%;top:7%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
  <div class="wrap meta"><span>교육행정연구회 신규다움</span></div>
@@ -186,6 +192,30 @@ p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.edbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#3a2e2a;color:#fff;padding:8px var(--gut)}
+.edbar b{font-family:'Jua';font-weight:400;font-size:17px}
+.edbar select{border:0;border-radius:99px;padding:4px 10px;font-size:14px;min-height:34px;max-width:150px}
+.edbar #edCount{font-size:13px;opacity:.9;flex:1}
+.edbtns{display:flex;gap:6px}.edbtns button{border:2px solid #fff;background:transparent;color:#fff;border-radius:99px;padding:4px 14px;min-height:36px;font-weight:600;cursor:pointer}
+.edbtns button.y{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+.edbar.dirty #edCount{color:var(--yel);opacity:1;font-weight:600}
+html.editing .bar2{top:var(--edh,52px)}
+.edb{flex:none;margin-right:8px;border:2px solid var(--ink);background:var(--yel);border-radius:99px;padding:2px 12px;min-height:34px;font-weight:600;font-size:13px;cursor:pointer}
+.item.hid{opacity:.55;border-style:dashed}
+.ehid,.eedit{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:99px;padding:0 8px;vertical-align:1px}
+.ehid{background:#eee;border:1.5px solid #999;color:#555}.eedit{background:var(--yel);border:1.5px solid var(--ink)}
+.add.edadd{border-color:#8a6bd1;color:#4b3a8a;background:#f3eeff}
+.eg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chk2{display:flex!important;align-items:center;gap:8px;align-self:end;min-height:42px}.chk2 input{width:20px;height:20px}
+.af select{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:16px;background:var(--cream);min-height:42px}
+.eirefs{display:grid;gap:8px;margin:6px 0 8px}
+.rr{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:6px}
+.rr input,.rr select{min-height:36px!important;padding:4px 8px!important;font-size:14px!important;border-radius:9px!important;background:var(--wht)!important}
+.rr .u{grid-column:1/3}
+.rr .rf{font-size:12px;font-weight:600;border:1.5px solid var(--ink);border-radius:99px;padding:2px 10px;cursor:pointer;background:var(--wht);white-space:nowrap}
+.rr .x{border:1.5px solid var(--ink);background:var(--wht);border-radius:99px;width:30px;height:30px;cursor:pointer;font-weight:800}
+.rr .fn{grid-column:1/-1;font-size:12px;color:#22704f;font-weight:600}.rr .fn:empty{display:none}
+.btn.del{color:#b8432f;border-color:#b8432f}
 .flist{display:flex;flex-wrap:wrap;gap:6px;width:100%}.flist:empty{display:none}
 .fchip{display:inline-flex;align-items:center;gap:6px;background:var(--wht);border:2px solid var(--ink);border-radius:99px;padding:2px 4px 2px 12px;font-size:13px;font-weight:600;max-width:100%}
 .fchip small{color:var(--mut);font-weight:400}
@@ -353,6 +383,18 @@ dialog::backdrop{background:#3a2e2a66}
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="ap" id="ap" role="alert" hidden><b id="apT">선배가 답변을 달았어요!</b><p id="apB"></p>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" id="apX">나중에</button><button class="btn sm" id="apGo" style="background:var(--wht)">답변 보기</button></div></div>
+<dialog id="edLogin" style="max-width:360px"><form id="edLoginF" class="af"><h3 class="jua" style="margin:0;font-weight:400;font-size:22px">관리자 확인</h3><p class="qnote" style="font-size:14px">신규 화면을 고치려면 관리자 비밀번호를 넣어 주세요.</p><input type="password" id="edPw" required autocomplete="current-password"><p class="qerr" id="edLErr"></p><div style="display:flex;justify-content:flex-end"><button class="btn y" type="submit">들어가기</button></div></form></dialog>
+<dialog id="eiDlg" style="width:min(560px,94vw)"><form id="eiF" class="af">
+ <h3 class="jua" style="margin:0;font-weight:400;font-size:22px" id="eiHd">할 일 고치기</h3>
+ <label>할 일<input id="eiTitle" required maxlength="100"></label>
+ <label>설명 <small style="font-weight:400;color:var(--mut)">(선택)</small><textarea id="eiDesc" rows="2" maxlength="1000"></textarea></label>
+ <div class="eg2"><label>업무<input id="eiField" list="eiFields" placeholder="공통" maxlength="40"><datalist id="eiFields"></datalist></label><label class="chk2"><input type="checkbox" id="eiOn"> 신규 화면에 보이기 (O)</label></div>
+ <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 <small style="font-weight:400;color:var(--mut)">(기간이면)</small><input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label></div>
+ <div class="eg2" id="eiMonBox"><label>월 <small style="font-weight:400;color:var(--mut)">(비우면 매월)</small><input id="eiMonths" maxlength="40" placeholder="매월"></label><label>일<select id="eiMday"></select></label><label>마감일<select id="eiMend"></select></label><label>그날이 휴일이면<select id="eiShift"><option>그대로</option><option>전 평일</option><option>다음 평일</option></select></label></div>
+ <div><b style="font-size:14px">자료</b><div id="eiRefs" class="eirefs"></div><button type="button" class="btn sm" id="eiAddRef">+ 자료 추가</button></div>
+ <p class="qerr" id="eiErr"></p>
+ <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn sm del" id="eiDel">이 할 일 지우기</button><span style="display:flex;gap:8px"><button type="button" class="btn" id="eiCancel">취소</button><button type="submit" class="btn y">확인</button></span></div>
+</form></dialog>
 <dialog id="fDlg" style="max-width:420px">
  <h3 class="jua" style="margin:0;font-weight:400;font-size:22px">내 업무 고르기</h3>
  <p class="qnote" style="font-size:16px;line-height:1.6;color:var(--ink);margin:8px 0 12px"><span class="ln">맡은 업무를 모두 골라 주세요.</span><span class="ln">고른 업무의 할 일이 함께 보여요.</span><span class="ln"><b>공통 업무</b>는 고르지 않아도 보여요.</span></p>
@@ -513,7 +555,8 @@ function paydayOf(y,m){const d=new Date(y,m,PAYDAY);while(d.getDay()===0||d.getD
 const isPayday=dt=>(myFields||[]).includes('pay')&&paydayOf(dt.getFullYear(),dt.getMonth()).getDate()===dt.getDate();
 const fname=id=>(FIELDS.find(f=>f.id===id)||{}).name||id;
 const fieldsOf=i=>i.field?[].concat(i.field):[];
-const vis=i=>{const f=fieldsOf(i);return !f.length||f.some(x=>(myFields||[]).includes(x))};
+const EDIT=/[?&]edit/.test(location.search);let edField='';
+const vis=i=>{if(EDIT&&!edField)return true;const f=fieldsOf(i);const my=EDIT?[edField]:(myFields||[]);return !f.length||f.some(x=>my.includes(x))};
 const VD=()=>DATA.map(g=>({...g,items:g.items.filter(vis)})).filter(g=>g.items.length);
 const byDay=()=>{const o={};VD().forEach(g=>o[g.day]=g);return o};
 const offOf=d=>Math.round((d-parse(startInput.value||'2027-07-01'))/864e5);
@@ -523,7 +566,7 @@ const mineOn=o=>mine.filter(m=>mOff(m)<=o&&o<=mEnd(m)&&(!m.done||mOff(m)===o));
 const dlBadge=(end,view)=>{const d=Math.round((end-view)/864e5);return d===0?'<span class="dlb r">오늘 마감</span>':d>0?`<span class="dlb">마감까지 ${d}일</span>`:'<span class="dlb r">마감 지남</span>'};
 const periodText=(s,e)=>`기간 업무 · ${s+1}~${e+1}일차`;
 function spanOn(o){const out=[];for(const g of VD())for(const it of g.items)if(it.end&&g.day<o&&o<=it.end&&!checks[it.id])out.push({...it,_s:g.day});return out}
-const addBtn=o=>`<button class="add" data-add="${toISO(dateOf(o))}">+ 내 할 일 추가</button>`;
+const addBtn=o=>(EDIT?`<button class="add edadd" data-newitem="${o}">+ 이날 신규 할 일 추가 (모두에게)</button>`:'')+`<button class="add" data-add="${toISO(dateOf(o))}">+ 내 할 일 추가</button>`;
 /* ---------- 월별 업무 (매달 정해진 날에 하는 일) ---------- */
 let MONTHLY=[];
 function monthTarget(r,y,m,dv,noShift){const last=new Date(y,m+1,0).getDate();const v=dv===undefined?r.day:dv;const d=new Date(y,m,v==='말일'?last:Math.min(+v,last));if(noShift)return d;
@@ -542,7 +585,7 @@ const moItem=(i,dt)=>itemHTML(i,(i.range?'기간 업무 · ':'날짜별 업무 �
 function findItem(id){const a=DATA.flatMap(g=>g.items).find(x=>x.id===id);if(a)return a;const [rid,ym]=String(id).split('@');const r=MONTHLY.find(x=>x.id===rid);return r?{...r,id}:null}
 function itemHTML(i,sub,nock,badge){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map((r,ri)=>`<li data-ref="${ri}"><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
- return `<div class="item${ok?' ok':''}${op?' open':''}" data-item="${esc(i.id)}"><div class="top">${nock?'<span class="ck nock" aria-hidden="true"></span>':`<button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button>`}<button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}${esc(i.title)}${badge||''}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
+ return `<div class="item${ok?' ok':''}${op?' open':''}${EDIT&&i.hidden?' hid':''}" data-item="${esc(i.id)}"><div class="top">${nock?'<span class="ck nock" aria-hidden="true"></span>':`<button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button>`}<button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}${esc(i.title)}${badge||''}${EDIT&&i.hidden?'<span class="ehid">숨김(X)</span>':''}${EDIT&&i.edited?'<span class="eedit">바뀜</span>':''}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button>${EDIT?`<button class="edb" data-edit-item="${esc(String(i.id).split('@')[0])}">고치기</button>`:''}</div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
 function mineHTML(m,sub,badge){const k='m'+m.id,op=open.has(k);if(sub===undefined&&m.end&&m.end>m.date)sub='기간 · '+fmt(parse(m.date))+' ~ '+fmt(parse(m.end));
  return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}${badge||''}</b></span><span class="n">${m.files&&m.files.length?'파일 '+m.files.length+' ':''}<span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}${m.files&&m.files.length?`<ul class="refs">${m.files.map(f=>`<li><span class="kind k-첨부">파일</span><div><button class="flink" data-mfile="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button><small>${kb(f.size)}</small></div></li>`).join('')}</ul>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
@@ -799,6 +842,67 @@ scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closes
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
 $('#scClose').addEventListener('click',()=>scDlg.close());
 $('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0);if(myFields===null)setTimeout(openFields,300)});
+/* ---------- 신규 화면 고치기 (관리자 편집 모드) ---------- */
+let EM=[],edPw='';
+const edKey=it=>it.tab+'|'+(it.tab==='list'?it.f.dayText.replace(/\s/g,''):it.f.months+'|'+it.f.mday.replace(/\s/g,''))+'|'+it.f.title;
+function edLoad(data){const m={},out=[];
+ const add=(tab,r)=>{const f=tab==='list'?{on:/^(o|y|○|반영)$/i.test(r.on),dayText:r.dayText,label:r.label,field:r.field,title:r.title,desc:r.desc}:{on:/^(o|y|○|반영)$/i.test(r.on),months:r.months,mday:r.mday,shift:r.shift,field:r.field,title:r.title,desc:r.desc};
+  const k=edKey({tab,f});let it=m[k];if(!it){it=m[k]={key:'e'+out.length,tab,rows:[],check:r.title,by:r.by,f,refs:[]};out.push(it)}
+  it.rows.push(r.row);if(r.label&&!it.f.label)it.f.label=r.label;if(r.desc&&!it.f.desc)it.f.desc=r.desc;if(r.name||r.url)it.refs.push({kind:r.kind,name:r.name,url:r.url})};
+ data.list.forEach(r=>add('list',r));data.monthly.forEach(r=>add('monthly',r));EM=out}
+const pRange=t=>{const s=String(t).replace(/\s/g,''),m=/^(\d+)[~\-](\d+)$/.exec(s);return m&&+m[2]>+m[1]?{a:+m[1],b:+m[2]}:{a:+(m?m[1]:s),b:0}};
+const pMday=t=>{const s=String(t).replace(/\s/g,''),m=/^(\d+|말일)[~\-](\d+|말일)$/.exec(s),v=x=>/말/.test(x)?'말일':+x;return m?{a:v(m[1]),b:v(m[2])}:{a:v(s),b:0}};
+function edApply(){const byD={},mo=[];
+ for(const it of EM){if(it.del)continue;const fl=fieldIds(it.f.field);const refs=it.refs.filter(r=>r.name||r.url||r.file).map(r=>({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||(r.file?r.file.name:'자료 보기'),url:r.url||''}));
+  if(it.tab==='list'){const d=pRange(it.f.dayText);if(!(d.a>0))continue;const g=byD[d.a-1]=byD[d.a-1]||{day:d.a-1,label:'',desc:'',items:[]};if(it.f.label&&!g.label)g.label=it.f.label;
+   const x={id:it.key,title:it.f.title,desc:it.f.desc,refs,hidden:!it.f.on,edited:!!it.dirty};if(fl.length)x.field=fl;if(d.b)x.end=d.b-1;g.items.push(x)}
+  else{const d=pMday(it.f.mday);const x={id:it.key,months:String(it.f.months).split(/[,\s]+/).map(Number).filter(n=>n>=1&&n<=12),day:d.a,dayEnd:d.b,shift:/전/.test(it.f.shift)?'prev':/다음|후/.test(it.f.shift)?'next':'',title:it.f.title,desc:it.f.desc,refs,hidden:!it.f.on,edited:!!it.dirty};if(fl.length)x.field=fl;mo.push(x)}}
+ DATA=Object.values(byD).sort((a,b)=>a.day-b.day);MONTHLY=mo;
+ const n=EM.filter(x=>x.dirty).length;$('#edCount').textContent=n?'바뀐 것 '+n+'개 (저장 전)':'바뀐 것 없음';$('#edBar').classList.toggle('dirty',!!n);requestAnimationFrame(()=>document.documentElement.style.setProperty('--edh',$('#edBar').offsetHeight+'px'));
+ $('#edView').innerHTML='<option value="">모든 업무 보기</option>'+FIELDS.map(f=>`<option value="${esc(f.id)}"${f.id===edField?' selected':''}>${esc(f.group?f.group+' · ':'')}${esc(f.name)}만 보기</option>`).join('');
+ $('#eiFields').innerHTML=['공통',...FIELDS.map(f=>f.name)].map(n=>`<option>${esc(n)}</option>`).join('');
+ sel=null;render()}
+async function edFetch(){try{const j=await api({action:'cledit',pw:edPw});edLoad(j.data);edApply();return true}catch(e){toast('불러오지 못했어요: '+e.message);if(/비밀번호/.test(e.message)){try{sessionStorage.removeItem('sgd-admin-pw')}catch(x){}edAsk()}return false}}
+function edAsk(){$('#edPw').value='';$('#edLErr').textContent='';try{$('#edLogin').showModal()}catch(e){}}
+let eiIt=null,eiRefs=[];
+const mdOpts=(blank)=>(blank?'<option value="">하루만</option>':'')+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('')+'<option>말일</option>';
+function drawRefs(){$('#eiRefs').innerHTML=eiRefs.map((r,i)=>`<div class="rr" data-ri="${i}"><select data-k="kind">${['첨부','공문','지침','링크'].map(k=>`<option${(r.kind||'첨부')===k?' selected':''}>${k}</option>`).join('')}</select><input data-k="name" placeholder="자료 이름" value="${esc(r.name||'')}"><button type="button" class="x" data-rx="${i}" aria-label="자료 지우기">×</button><input class="u" data-k="url" placeholder="링크 주소 (https://)" value="${esc(r.url||'')}"><label class="rf">파일 올리기<input type="file" data-rfile="${i}" hidden></label><span class="fn">${r.file?'새 파일: '+esc(r.file.name)+' (저장할 때 올라가요)':''}</span></div>`).join('')||'<p class="qnote">자료가 없어요.</p>'}
+function edOpen(it,day){eiIt=it;const isNew=!it;const tab=it?it.tab:'list';
+ const f=it?it.f:{on:true,dayText:String(day+1),label:'',field:'공통',title:'',desc:''};
+ $('#eiHd').textContent=isNew?'신규 할 일 추가':'할 일 고치기';$('#eiTitle').value=f.title;$('#eiDesc').value=f.desc||'';$('#eiField').value=f.field||'공통';$('#eiOn').checked=!!f.on;
+ $('#eiDayBox').hidden=tab!=='list';$('#eiMonBox').hidden=tab!=='monthly';$('#eiDel').hidden=isNew;$('#eiErr').textContent='';
+ if(tab==='list'){const d=pRange(f.dayText);$('#eiDay').value=d.a||'';$('#eiDayEnd').value=d.b||''}
+ else{$('#eiMday').innerHTML=mdOpts(false);$('#eiMend').innerHTML=mdOpts(true);const d=pMday(f.mday);$('#eiMonths').value=f.months||'';$('#eiMday').value=String(d.a);$('#eiMend').value=d.b?String(d.b):'';$('#eiShift').value=/전/.test(f.shift)?'전 평일':/다음|후/.test(f.shift)?'다음 평일':'그대로'}
+ eiRefs=(it?it.refs:[]).map(r=>({...r}));drawRefs();eiIt=it||{tab:'list',rows:[],by:'편집',f:{...f},refs:[],isNew:true};try{$('#eiDlg').showModal()}catch(e){}}
+$('#eiRefs').addEventListener('input',e=>{const r=e.target.closest('[data-ri]');if(!r||!e.target.dataset.k)return;eiRefs[+r.dataset.ri][e.target.dataset.k]=e.target.value});
+$('#eiRefs').addEventListener('change',e=>{const r=e.target.closest('[data-ri]');if(!r)return;if(e.target.dataset.k){eiRefs[+r.dataset.ri][e.target.dataset.k]=e.target.value;return}
+ if(e.target.dataset.rfile!==undefined){const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){toast('10MB보다 작은 파일만 올릴 수 있어요');return}const x=eiRefs[+e.target.dataset.rfile];x.file=f;if(!x.name)x.name=f.name.replace(/\.[^.]+$/,'');x.url='';drawRefs()}});
+$('#eiRefs').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(b){eiRefs.splice(+b.dataset.rx,1);drawRefs()}});
+$('#eiAddRef').addEventListener('click',()=>{eiRefs.push({kind:'첨부',name:'',url:''});drawRefs()});
+$('#eiCancel').addEventListener('click',()=>$('#eiDlg').close());
+$('#eiDel').addEventListener('click',()=>{if(!eiIt)return;$('#eiDlg').close();ask('이 할 일을 지울까요? 저장을 누르면 시트에서도 지워져요. (안 보이게만 하려면 \'신규 화면에 보이기\'를 끄세요)',()=>{eiIt.del=true;eiIt.dirty=true;edApply()})});
+$('#eiF').addEventListener('submit',e=>{e.preventDefault();const it=eiIt,tab=it.tab,title=$('#eiTitle').value.trim();if(!title){$('#eiErr').textContent='할 일을 적어 주세요';return}
+ const nf={...it.f,title,desc:$('#eiDesc').value.trim(),field:$('#eiField').value.trim()||'공통',on:$('#eiOn').checked};
+ if(tab==='list'){const a=+$('#eiDay').value,b=+$('#eiDayEnd').value;if(!(a>0)){$('#eiErr').textContent='일차를 적어 주세요';return}if(b&&b<a){$('#eiErr').textContent='마감 일차는 시작 일차보다 뒤여야 해요';return}nf.dayText=b>a?a+'~'+b:String(a)}
+ else{const a=$('#eiMday').value,b=$('#eiMend').value;if(b&&b!=='말일'&&(a==='말일'||+b<+a)){$('#eiErr').textContent='마감일은 시작일보다 뒤여야 해요';return}nf.months=$('#eiMonths').value.trim();nf.mday=b&&b!==a?a+'~'+b:a;nf.shift=$('#eiShift').value}
+ it.f=nf;it.refs=eiRefs.filter(r=>r.name||r.url||r.file);it.dirty=true;if(it.isNew){it.isNew=false;it.key='e'+Date.now();EM.push(it)}
+ $('#eiDlg').close();edApply();toast('바꿨어요. 위쪽 저장을 눌러야 시트에 반영돼요')});
+$('#edView').addEventListener('change',e=>{edField=e.target.value;render()});
+$('#edUndo').addEventListener('click',()=>{if(!EM.some(x=>x.dirty)){toast('되돌릴 것이 없어요');return}ask('저장하지 않은 고친 내용을 모두 되돌릴까요?',()=>edFetch())});
+const b64f=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+$('#edSave').addEventListener('click',async()=>{const ch=EM.filter(x=>x.dirty);if(!ch.length){toast('바뀐 것이 없어요');return}
+ const b=$('#edSave');b.disabled=true;b.textContent='저장 중…';
+ try{const items=[];for(const it of ch){const refs=[];for(const r of it.refs)refs.push(r.file?{kind:r.kind,name:r.name,file:{name:r.file.name,type:r.file.type||'application/octet-stream',data:await b64f(r.file)}}:{kind:r.kind,name:r.name,url:r.url});
+   items.push({tab:it.tab,rows:it.rows,check:it.check,by:it.by||'편집',del:!!it.del,f:it.f,refs})}
+  const j=await api({action:'batch',pw:edPw,items});edLoad(j.data);edApply();toast('저장했어요. 신규 화면에 바로 반영돼요')}
+ catch(err){toast('저장하지 못했어요: '+err.message)}
+ b.disabled=false;b.textContent='저장'});
+addEventListener('beforeunload',e=>{if(EDIT&&EM.some(x=>x.dirty)){e.preventDefault();e.returnValue=''}});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-edit-item]');if(b){e.stopPropagation();const it=EM.find(x=>x.key===b.dataset.editItem);if(it)edOpen(it);return}
+ const n=e.target.closest('[data-newitem]');if(n){edOpen(null,+n.dataset.newitem)}},true);
+$('#edLoginF').addEventListener('submit',async e=>{e.preventDefault();edPw=$('#edPw').value;try{await api({action:'login',pw:edPw});try{sessionStorage.setItem('sgd-admin-pw',edPw)}catch(x){}$('#edLogin').close();edFetch()}catch(err){$('#edLErr').textContent=err.message}});
+if(EDIT){document.documentElement.classList.add('editing');$('#edBar').hidden=false;document.title='고치기 · '+document.title;
+ if(!API_URL)toast('질문함 주소(API_URL)가 없어서 고칠 수 없어요');else{try{edPw=sessionStorage.getItem('sgd-admin-pw')||''}catch(e){}edPw?edFetch():edAsk()}}
 /* ---------- 선배들이 시트에 적은 체크리스트 불러오기 ---------- */
 const CLKEY='onb-cl-v1';
 function fieldIds(v){return String(v||'').split(/[,·\/]/).map(x=>x.trim()).filter(x=>x&&x!=='공통').map(nm=>{let f=FIELDS.find(y=>y.name===nm||y.id===nm);if(!f){f={id:nm,name:nm};FIELDS.push(f)}return f.id})}
@@ -818,9 +922,9 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
   else if(r.desc&&!it.desc)it.desc=r.desc;
   if(r.name||r.url)it.refs.push({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||'자료 보기',url:r.url||''})}
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
-try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
+if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 render();
-if(API_URL)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
+if(API_URL&&!EDIT)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
 }
 </script>
 </body>
