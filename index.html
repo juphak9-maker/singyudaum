@@ -234,7 +234,8 @@ p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
 .fchips span{background:var(--wht);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-size:13px;font-weight:600}
 .fchips em{font-style:normal;font-size:13px;color:#7a5a20}
 .fbtn{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:36px;font-weight:600;font-size:14px;cursor:pointer}
-.fpick{display:flex;flex-wrap:wrap;gap:6px}
+.fpick{display:grid;gap:10px}
+.fg{display:grid;gap:4px}.fgn{font-size:13px;font-weight:800;color:var(--mut)}.fgb{display:flex;flex-wrap:wrap;gap:6px}
 .ln{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fpick button{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer}
 .fpick button[aria-pressed=true]{background:var(--yel)}
@@ -406,13 +407,14 @@ const HOLIDAYS = {
 /* 급여일: 매월 17일. 17일이 토·일·공휴일이면 그 전 평일. '급여' 업무를 고른 사람 달력에만 보여요. */
 const PAYDAY = 17;
 const FIELDS = [
- {id:'pay',name:'급여'},
- {id:'spend',name:'지출'},
- {id:'income',name:'수입·세입'},
- {id:'contract',name:'계약'},
- {id:'goods',name:'물품·재산'},
- {id:'facility',name:'시설'},
- {id:'hr',name:'인사·복무'}
+ {id:'dept',name:'과총무',group:'교육지원청'},
+ {id:'pay',name:'급여',group:'학교'},
+ {id:'spend',name:'지출',group:'학교'},
+ {id:'income',name:'수입·세입',group:'학교'},
+ {id:'contract',name:'계약',group:'학교'},
+ {id:'goods',name:'물품·재산',group:'학교'},
+ {id:'facility',name:'시설',group:'학교'},
+ {id:'hr',name:'인사·복무',group:'학교'}
 ];
 let DATA = [
  {day:0,label:'발령 당일',desc:'임용장 받고, 업무에 필요한 기본 계정부터 만들어요.',items:[
@@ -617,7 +619,7 @@ $('#list').addEventListener('click',e=>{
 /* ---------- 내 업무 ---------- */
 const fDlg=$('#fDlg');let fTmp=[];
 function drawFields(){const f=(myFields||[]).filter(x=>FIELDS.some(y=>y.id===x));$('#myF').innerHTML=f.length?f.map(x=>`<span>${esc(fname(x))}</span>`).join(''):'<em>아직 안 골랐어요</em>'}
-function openFields(){fTmp=[...(myFields||[])];$('#fPick').innerHTML=FIELDS.map(f=>`<button type="button" data-fid="${esc(f.id)}" aria-pressed="${fTmp.includes(f.id)}">${esc(f.name)}</button>`).join('');try{fDlg.showModal()}catch(e){}}
+function openFields(){fTmp=[...(myFields||[])];const grps=[...new Set(FIELDS.map(f=>f.group||'기타'))];$('#fPick').innerHTML=grps.map(gn=>`<div class="fg"><span class="fgn">${esc(gn)}</span><div class="fgb">${FIELDS.filter(f=>(f.group||'기타')===gn).map(f=>`<button type="button" data-fid="${esc(f.id)}" aria-pressed="${fTmp.includes(f.id)}">${esc(f.name)}</button>`).join('')}</div></div>`).join('');try{fDlg.showModal()}catch(e){}}
 $('#fPick').addEventListener('click',e=>{const b=e.target.closest('[data-fid]');if(!b)return;const id=b.dataset.fid;fTmp=fTmp.includes(id)?fTmp.filter(x=>x!==id):[...fTmp,id];b.setAttribute('aria-pressed',fTmp.includes(id))});
 $('#fSave').addEventListener('click',()=>{myFields=fTmp;ls.set(FKEY,myFields);fDlg.close();drawFields();sel=null;render()});
 $('#fCancel').addEventListener('click',()=>{if(myFields===null){myFields=[];ls.set(FKEY,myFields)}fDlg.close();render()});
