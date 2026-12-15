@@ -159,7 +159,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  </div>
  <input id="q" type="search" placeholder="할 일·공문 검색 (예: 인증서)">
 </div>
-<p class="note"><span class="ln">할 일 위에서 <b>오른쪽 클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln">지금 들어간 항목과 공문 이름은 예시입니다.</span></p>
+<p class="note"><span class="ln">할 일 위에서 <b>오른쪽 클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln" id="calTip">달력에서는 <b>날짜 위에서 오른쪽 클릭</b>하면 일정을 추가할 수 있어요.</span></p>
 
 <style>
 main#list{padding:10px var(--gut) 40px}
@@ -285,6 +285,7 @@ html.editing .bar2{top:var(--edh,52px)}
 .fpick{display:grid;gap:10px}
 .fg{display:grid;gap:4px}.fgn{font-size:13px;font-weight:800;color:var(--mut)}.fgb{display:flex;flex-wrap:wrap;gap:6px}
 .ln{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln[hidden]{display:none}
 .fpick button{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer}
 .fpick button[aria-pressed=true]{background:var(--yel)}
 .fpick button[aria-pressed=true]::before{content:'✓ '}
@@ -637,7 +638,7 @@ function render(){
  const all=VD().flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
  $('#pct').textContent=p+'%';$('#cnt').textContent=done+' / '+all.length;$('#barFill').style.width=p+'%';
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
- $('#calWrap').hidden=view!=='cal';$('#tools').hidden=view!=='all';$('.note').hidden=view==='qa';
+ $('#calWrap').hidden=view!=='cal';$('#tools').hidden=view!=='all';$('.note').hidden=view==='qa';$('#calTip').hidden=view!=='cal';
  let html='';
  if(view==='qa'){$('#list').innerHTML=qaHTML();const f=$('#faqQ');if(f&&faqFocus){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
  if(view==='today')html=todayHTML();
