@@ -167,8 +167,9 @@ main#list{padding:10px var(--gut) 40px}
 .day h2{font-size:20px;line-height:1.3;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .day h2+p.dd{margin-top:-6px}
 .day h2 .d{background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:.25em 9px 0;font-size:15px;line-height:1.2}
-.day h2 small{font-family:'Noto Sans KR';font-size:14px;font-weight:600;color:var(--mut)}
-.day .tag{font-size:13px;line-height:1.45;background:var(--sky);border:2px solid var(--ink);border-radius:99px;padding:0 9px}
+.day h2 small{font-family:'Noto Sans KR';font-size:14px;font-weight:600;color:var(--mut);position:relative;top:-.1em}
+.day h2 .ht{position:relative;top:.075em}
+.day .tag{font-size:13px;line-height:1.08;background:var(--sky);border:2px solid var(--ink);border-radius:99px;padding:.37em 9px 0}
 p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
 .item{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;margin:0 0 14px;overflow:hidden}
 .item.ok{background:#fbf6ea}
@@ -602,7 +603,7 @@ function itemHTML(i,sub,nock,badge){const ok=!!checks[i.id],op=open.has(i.id);
 function mineHTML(m,sub,badge){const k='m'+m.id,op=open.has(k);if(sub===undefined&&m.end&&m.end>m.date)sub='기간 · '+fmt(parse(m.date))+' ~ '+fmt(parse(m.end));
  return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}${badge||''}</b></span><span class="n">${m.files&&m.files.length?'파일 '+m.files.length+' ':''}<span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}${m.files&&m.files.length?`<ul class="refs">${m.files.map(f=>`<li><span class="kind k-첨부">파일</span><div><button class="flink" data-mfile="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button><small>${kb(f.size)}</small></div></li>`).join('')}</ul>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
- return `<section class="day" id="d${g.day}"><h2><span class="d">${g.day+1}일차</span> ${esc(g.label)} <small>${fmt(dateOf(g.day))}</small>${g.day===t?'<span class="tag">오늘</span>':''}</h2>${g.desc?`<p class="dd">${esc(g.desc)}</p>`:''}`+items.map(i=>itemHTML(i,i.end?periodText(g.day,i.end):undefined,false,i.end&&g.day===todayOff()?dlBadge(dateOf(i.end),dateOf(g.day)):'')).join('')+mines.map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),dateOf(g.day)):'')).join('')+'</section>'}
+ return `<section class="day" id="d${g.day}"><h2><span class="d">${g.day+1}일차</span> <span class="ht">${esc(g.label)}</span> <small>${fmt(dateOf(g.day))}</small>${g.day===t?'<span class="tag">오늘</span>':''}</h2>${g.desc?`<p class="dd">${esc(g.desc)}</p>`:''}`+items.map(i=>itemHTML(i,i.end?periodText(g.day,i.end):undefined,false,i.end&&g.day===todayOff()?dlBadge(dateOf(i.end),dateOf(g.day)):'')).join('')+mines.map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),dateOf(g.day)):'')).join('')+'</section>'}
 let tdOff=null;
 const baseOff=()=>{const t=todayOff();return t<0?0:t};
 function dayLabel(o){const t=todayOff();if(t<0)return o===0?'오늘 할 일':(o+1)+'일차 할 일';const r=o-t;
@@ -645,7 +646,7 @@ function render(){
   drawCal();html=dayHTML(sel)}
  else{
   html=VD().map(g=>{const items=g.items.filter(i=>match(i)&&(filter==='all'||!checks[i.id]));return items.length?groupHTML(g,items):''}).join('');
-  const mr=MONTHLY.filter(r=>vis(r)&&match(r));if(mr.length)html+=`<section class="day"><h2><span class="d mo">날짜</span> 날짜별 업무 <small>달력의 그날에 체크해요</small></h2>`+mr.map(r=>itemHTML(r,ruleText(r),true)).join('')+'</section>';
+  const mr=MONTHLY.filter(r=>vis(r)&&match(r));if(mr.length)html+=`<section class="day"><h2><span class="d mo">날짜</span> <span class="ht">날짜별 업무</span> <small>달력의 그날에 체크해요</small></h2>`+mr.map(r=>itemHTML(r,ruleText(r),true)).join('')+'</section>';
   const ms=mine.filter(m=>match(m)&&(filter==='all'||!m.done)).sort((a,b)=>a.date<b.date?-1:1);
   if(ms.length)html+=`<section class="day"><h2><span class="d">내 할 일</span> <small>${ms.length}개</small></h2>`+ms.map(m=>mineHTML(m,fmt(parse(m.date)))).join('')+'</section>';
   if(!html)html='<p class="empty">'+(filter==='left'&&!q?'모두 끝냈어요! 수고 많았어요.':'찾는 항목이 없어요.')+'</p>';
