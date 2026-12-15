@@ -388,7 +388,8 @@ dialog::backdrop{background:#3a2e2a66}
  <h3 class="jua" style="margin:0;font-weight:400;font-size:22px" id="eiHd">할 일 고치기</h3>
  <label>할 일<input id="eiTitle" required maxlength="100"></label>
  <label>설명 <small style="font-weight:400;color:var(--mut)">(선택)</small><textarea id="eiDesc" rows="2" maxlength="1000"></textarea></label>
- <div class="eg2"><label>업무<input id="eiField" list="eiFields" placeholder="공통" maxlength="40"><datalist id="eiFields"></datalist></label><label class="chk2"><input type="checkbox" id="eiOn"> 신규 화면에 보이기 (O)</label></div>
+ <div><b style="font-size:14px">업무 <small style="font-weight:400;color:var(--mut)">(여러 개 고를 수 있어요)</small></b><div class="fpick" id="eiFieldPick" style="margin-top:6px"></div><input id="eiFieldNew" maxlength="20" placeholder="목록에 없는 업무는 여기에 적기 (예: 예산)" style="margin-top:8px"></div>
+ <label class="chk2"><input type="checkbox" id="eiOn"> 신규 화면에 보이기 (O)</label>
  <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 <small style="font-weight:400;color:var(--mut)">(기간이면)</small><input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label></div>
  <div class="eg2" id="eiMonBox"><label>월 <small style="font-weight:400;color:var(--mut)">(비우면 매월)</small><input id="eiMonths" maxlength="40" placeholder="매월"></label><label>일<select id="eiMday"></select></label><label>마감일<select id="eiMend"></select></label><label>그날이 휴일이면<select id="eiShift"><option>그대로</option><option>전 평일</option><option>다음 평일</option></select></label></div>
  <div><b style="font-size:14px">자료</b><div id="eiRefs" class="eirefs"></div><button type="button" class="btn sm" id="eiAddRef">+ 자료 추가</button></div>
@@ -860,16 +861,19 @@ function edApply(){const byD={},mo=[];
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day);MONTHLY=mo;
  const n=EM.filter(x=>x.dirty).length;$('#edCount').textContent=n?'바뀐 것 '+n+'개 (저장 전)':'바뀐 것 없음';$('#edBar').classList.toggle('dirty',!!n);requestAnimationFrame(()=>document.documentElement.style.setProperty('--edh',$('#edBar').offsetHeight+'px'));
  $('#edView').innerHTML='<option value="">모든 업무 보기</option>'+FIELDS.map(f=>`<option value="${esc(f.id)}"${f.id===edField?' selected':''}>${esc(f.group?f.group+' · ':'')}${esc(f.name)}만 보기</option>`).join('');
- $('#eiFields').innerHTML=['공통',...FIELDS.map(f=>f.name)].map(n=>`<option>${esc(n)}</option>`).join('');
+ 
  sel=null;render()}
 async function edFetch(){try{const j=await api({action:'cledit',pw:edPw});edLoad(j.data);edApply();return true}catch(e){toast('불러오지 못했어요: '+e.message);if(/비밀번호/.test(e.message)){try{sessionStorage.removeItem('sgd-admin-pw')}catch(x){}edAsk()}return false}}
 function edAsk(){$('#edPw').value='';$('#edLErr').textContent='';try{$('#edLogin').showModal()}catch(e){}}
-let eiIt=null,eiRefs=[];
+let eiIt=null,eiRefs=[],eiF=[];
+function drawEiFields(){const grps=[...new Set(FIELDS.map(f=>f.group||'기타'))];
+ $('#eiFieldPick').innerHTML=`<div class="fg"><div class="fgb"><button type="button" data-eif="" aria-pressed="${!eiF.length}">공통 (모두에게)</button></div></div>`+grps.map(gn=>`<div class="fg"><span class="fgn">${esc(gn)}</span><div class="fgb">${FIELDS.filter(f=>(f.group||'기타')===gn).map(f=>`<button type="button" data-eif="${esc(f.name)}" aria-pressed="${eiF.includes(f.name)}">${esc(f.name)}</button>`).join('')}</div></div>`).join('')}
+$('#eiFieldPick').addEventListener('click',e=>{const b=e.target.closest('[data-eif]');if(!b)return;const n=b.dataset.eif;if(!n)eiF=[];else eiF=eiF.includes(n)?eiF.filter(x=>x!==n):[...eiF,n];drawEiFields()});
 const mdOpts=(blank)=>(blank?'<option value="">하루만</option>':'')+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('')+'<option>말일</option>';
 function drawRefs(){$('#eiRefs').innerHTML=eiRefs.map((r,i)=>`<div class="rr" data-ri="${i}"><select data-k="kind">${['첨부','공문','지침','링크'].map(k=>`<option${(r.kind||'첨부')===k?' selected':''}>${k}</option>`).join('')}</select><input data-k="name" placeholder="자료 이름" value="${esc(r.name||'')}"><button type="button" class="x" data-rx="${i}" aria-label="자료 지우기">×</button><input class="u" data-k="url" placeholder="링크 주소 (https://)" value="${esc(r.url||'')}"><label class="rf">파일 올리기<input type="file" data-rfile="${i}" hidden></label><span class="fn">${r.file?'새 파일: '+esc(r.file.name)+' (저장할 때 올라가요)':''}</span></div>`).join('')||'<p class="qnote">자료가 없어요.</p>'}
 function edOpen(it,day){eiIt=it;const isNew=!it;const tab=it?it.tab:'list';
  const f=it?it.f:{on:true,dayText:String(day+1),label:'',field:'공통',title:'',desc:''};
- $('#eiHd').textContent=isNew?'신규 할 일 추가':'할 일 고치기';$('#eiTitle').value=f.title;$('#eiDesc').value=f.desc||'';$('#eiField').value=f.field||'공통';$('#eiOn').checked=!!f.on;
+ $('#eiHd').textContent=isNew?'신규 할 일 추가':'할 일 고치기';$('#eiTitle').value=f.title;$('#eiDesc').value=f.desc||'';eiF=String(f.field||'').split(/[,·\/]/).map(x=>x.trim()).filter(x=>x&&x!=='공통');$('#eiFieldNew').value='';drawEiFields();$('#eiOn').checked=!!f.on;
  $('#eiDayBox').hidden=tab!=='list';$('#eiMonBox').hidden=tab!=='monthly';$('#eiDel').hidden=isNew;$('#eiErr').textContent='';
  if(tab==='list'){const d=pRange(f.dayText);$('#eiDay').value=d.a||'';$('#eiDayEnd').value=d.b||''}
  else{$('#eiMday').innerHTML=mdOpts(false);$('#eiMend').innerHTML=mdOpts(true);const d=pMday(f.mday);$('#eiMonths').value=f.months||'';$('#eiMday').value=String(d.a);$('#eiMend').value=d.b?String(d.b):'';$('#eiShift').value=/전/.test(f.shift)?'전 평일':/다음|후/.test(f.shift)?'다음 평일':'그대로'}
@@ -882,7 +886,7 @@ $('#eiAddRef').addEventListener('click',()=>{eiRefs.push({kind:'첨부',name:'',
 $('#eiCancel').addEventListener('click',()=>$('#eiDlg').close());
 $('#eiDel').addEventListener('click',()=>{if(!eiIt)return;$('#eiDlg').close();ask('이 할 일을 지울까요? 저장을 누르면 시트에서도 지워져요. (안 보이게만 하려면 \'신규 화면에 보이기\'를 끄세요)',()=>{eiIt.del=true;eiIt.dirty=true;edApply()})});
 $('#eiF').addEventListener('submit',e=>{e.preventDefault();const it=eiIt,tab=it.tab,title=$('#eiTitle').value.trim();if(!title){$('#eiErr').textContent='할 일을 적어 주세요';return}
- const nf={...it.f,title,desc:$('#eiDesc').value.trim(),field:$('#eiField').value.trim()||'공통',on:$('#eiOn').checked};
+ const nf={...it.f,title,desc:$('#eiDesc').value.trim(),field:(()=>{const nw=$('#eiFieldNew').value.trim();const a=[...eiF];if(nw&&!a.includes(nw))a.push(nw);return a.length?a.join(','):'공통'})(),on:$('#eiOn').checked};
  if(tab==='list'){const a=+$('#eiDay').value,b=+$('#eiDayEnd').value;if(!(a>0)){$('#eiErr').textContent='일차를 적어 주세요';return}if(b&&b<a){$('#eiErr').textContent='마감 일차는 시작 일차보다 뒤여야 해요';return}nf.dayText=b>a?a+'~'+b:String(a)}
  else{const a=$('#eiMday').value,b=$('#eiMend').value;if(b&&b!=='말일'&&(a==='말일'||+b<+a)){$('#eiErr').textContent='마감일은 시작일보다 뒤여야 해요';return}nf.months=$('#eiMonths').value.trim();nf.mday=b&&b!==a?a+'~'+b:a;nf.shift=$('#eiShift').value}
  it.f=nf;it.refs=eiRefs.filter(r=>r.name||r.url||r.file);it.dirty=true;if(it.isNew){it.isNew=false;it.key='e'+Date.now();EM.push(it)}
