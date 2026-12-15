@@ -132,7 +132,8 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let imgCache={},pw=ss.get('sgd-admin-pw')||'',list=[],filter='wait',q='',drafts={},pubs={},known=null,timer=null;
 const baseTitle=document.title;
 async function api(body){if(!API_URL)throw new Error('admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.');
- const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pw})});const j=await r.json();if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
+ let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pw})})}catch(e){throw new Error('인터넷 연결을 확인해 주세요')}
+ let j;try{j=await r.json()}catch(e){throw new Error('Apps Script가 응답하지 않아요. 권한 허용과 새 버전 배포를 확인해 주세요')}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 let askFn=null;function ask(t,fn){$('#dlgT').textContent=t;askFn=fn;try{$('#dlg').showModal()}catch(e){}}
 $('#no').addEventListener('click',()=>$('#dlg').close());$('#bigX').addEventListener('click',()=>$('#big').close());$('#yes').addEventListener('click',()=>{$('#dlg').close();if(askFn)askFn()});

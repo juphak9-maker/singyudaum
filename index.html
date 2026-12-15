@@ -575,7 +575,8 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
 let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
 let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
-async function api(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.err||'오류');return j}
+async function api(body){let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
+ let j;try{j=await r.json()}catch(e){throw new Error('질문함(구글)이 응답하지 않아요. 관리자에게 알려 주세요.')}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
 function badge(){const n=(myQ||[]).filter(x=>x.a&&!seen.includes(x.id)).length;const b=$('#qBadge');b.hidden=!n;b.textContent=n}
 const NKEY='onb-qnoti-v1';let notified=ls.get(NKEY,[]);if(!Array.isArray(notified))notified=[];
 async function loadMine(silent){if(!API_URL)return;if(!silent){qLoading=true;qErr='';if(view==='qa')render()}
@@ -651,7 +652,7 @@ $('#qForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#q
  try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(err){}
  const b=$('#qSend');b.disabled=true;b.textContent='보내는 중…';$('#qErr').textContent='';
  try{await api({action:'ask',key:qkey,itemId:qItem?qItem.id:'',item:qItem?qItem.title+(qRef?' · '+qRef:''):'기타 질문',question:q,images:qImgs.map(x=>({type:x.type,data:x.data}))});qImgs=[];qDlg.close();toast('질문을 보냈어요! 답변이 오면 ‘질문’ 탭에 숫자로 알려 드려요.');loadMine()}
- catch(err){$('#qErr').textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+ catch(err){$('#qErr').textContent='보내지 못했어요. '+err.message}
  b.disabled=false;b.textContent='보내기'});
 function answerPop(list){const x=list[0];
  $('#apT').textContent=list.length>1?'답변이 '+list.length+'개 도착했어요!':'선배가 답변을 달았어요!';
