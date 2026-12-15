@@ -70,7 +70,7 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
   <button class="btn" id="reload">새로고침</button>
  </div>
  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px">
-  <label class="who">답변자<select id="by"><option value="">선택하세요</option></select></label>
+  <span></span>
   <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="notiBtn">바탕화면 알림 켜기</button><button class="btn sm" id="notiTest">알림 시험하기</button></span>
  </div>
  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--mut)"><span id="notiState"></span><label class="chk" style="font-size:13px;min-height:32px"><input type="checkbox" id="flash"> 작업표시줄 깜빡임 알림 (바탕화면 알림이 막힌 PC용)</label>
@@ -89,6 +89,7 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .phi{padding:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;width:120px;height:90px;background:#fff;cursor:zoom-in}
 .phi img{width:100%;height:100%;object-fit:cover;display:block}
 #big{max-width:min(960px,94vw);padding:10px}#big img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px}
+.bysel{border:2px solid var(--ink);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:600;background:var(--wht);min-height:38px;cursor:pointer}
 .ans{background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;margin:0 0 8px}
 .ah{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut)}.ah b{color:var(--ink);font-family:'Jua';font-weight:400;font-size:16px}.ah .sp{flex:1}
 .ans p{margin:2px 0 0;white-space:pre-wrap}
@@ -148,9 +149,8 @@ $('#edS').addEventListener('click',async()=>{const t=$('#edT').value.trim();if(!
 
 /* ✏️ 답변자 목록: 선배 수만큼 숫자를 바꾸세요 */
 const SENIORS=10;
-$('#by').insertAdjacentHTML('beforeend',Array.from({length:SENIORS},(_,i)=>`<option>선배${i+1}</option>`).join(''));
-$('#by').value=ls.get('sgd-admin-by')||'';if(!$('#by').value)$('#by').value='';
-$('#by').addEventListener('change',e=>ls.set('sgd-admin-by',e.target.value));
+let lastBy=ls.get('sgd-admin-by')||'';const bys={};
+const byOpts=v=>'<option value="">답변자 선택</option>'+Array.from({length:SENIORS},(_,i)=>`<option${v==='선배'+(i+1)?' selected':''}>선배${i+1}</option>`).join('');
 
 /* 소리 */
 let ac=null;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
@@ -184,7 +184,7 @@ function render(){
   ${as.map(y=>`<div class="ans"><div class="ah"><b>${esc(y.by||'답변')}</b><span>${esc(y.atime)}</span><span class="sp"></span><button class="lnk2" data-edans="${esc(y.aid)}" data-q="${esc(x.id)}">고치기</button><button class="lnk2" data-delans="${esc(y.aid)}" data-q="${esc(x.id)}">삭제</button></div><p>${esc(y.a)}</p></div>`).join('')}
   <textarea data-id="${esc(x.id)}" placeholder="${as.length?'다른 선배도 답변을 더 달 수 있어요':'답변을 적어 주세요'}" aria-label="답변 쓰기">${esc(d)}</textarea>
   <div class="row"><label class="chk"><input type="checkbox" data-pub="${esc(x.id)}"${p?' checked':''}> Q&amp;A 모음에 공개</label>
-  <span style="display:flex;gap:8px;align-items:center"><button class="btn sm" data-del="${esc(x.id)}">질문 삭제</button><button class="btn sm y" data-save="${esc(x.id)}">${as.length?'답변 추가하기':'답변 보내기'}</button></span></div></article>`}).join('')
+  <span style="display:flex;gap:8px;align-items:center"><button class="btn sm" data-del="${esc(x.id)}">질문 삭제</button><select class="bysel" data-by="${esc(x.id)}" aria-label="답변자">${byOpts(bys[x.id]??lastBy)}</select><button class="btn sm y" data-save="${esc(x.id)}">${as.length?'답변 추가하기':'답변 보내기'}</button></span></div></article>`}).join('')
   :`<p class="none">${filter==='wait'?'기다리는 질문이 없어요. 모두 답변했어요!':'질문이 없어요.'}</p>`;
 }
 function showPop(news){const x=news[0];$('#popT').textContent=news.length>1?'새 질문이 '+news.length+'개 왔어요!':'새 질문이 왔어요!';$('#popB').textContent='['+(x.item||'기타 질문')+'] '+x.q;$('#pop').hidden=false;$('#popGo').dataset.id=x.id;beep();flashAlert('[신규다움] 새 질문이 왔어요!\n['+(x.item||'기타 질문')+'] '+x.q.slice(0,100));
@@ -214,7 +214,8 @@ $('#reload').addEventListener('click',()=>load(true));
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
 $('#list').addEventListener('input',e=>{if(e.target.dataset.id)drafts[e.target.dataset.id]=e.target.value});
-$('#list').addEventListener('change',async e=>{const id=e.target.dataset.pub;if(!id)return;const on=e.target.checked,x=list.find(y=>y.id===id);
+$('#list').addEventListener('change',async e=>{if(e.target.dataset.by!==undefined){bys[e.target.dataset.by]=e.target.value;if(e.target.value){lastBy=e.target.value;ls.set('sgd-admin-by',lastBy)}return}
+ const id=e.target.dataset.pub;if(!id)return;const on=e.target.checked,x=list.find(y=>y.id===id);
  if(!x||!x.a){pubs[id]=on;toast(on?'답변을 보내면 바로 Q&A 모음에 올라가요':'Q&A 모음에 올리지 않아요');return}
  e.target.disabled=true;
  try{await api({action:'pub',id,pub:on});x.pub=on;delete pubs[id];toast(on?'Q&A 모음에 올렸어요':'Q&A 모음에서 내렸어요');render()}
@@ -223,9 +224,10 @@ $('#list').addEventListener('click',async e=>{
  const s=e.target.closest('[data-save]');
  if(s){const id=s.dataset.save,x=list.find(y=>y.id===id),ans=(drafts[id]??'').trim();
   if(!ans){toast('답변을 먼저 적어 주세요');return}
-  if(!$('#by').value.trim()){toast('위쪽에서 답변자(선배 번호)를 골라 주세요');$('#by').focus();return}
+  const sel=document.querySelector(`[data-by="${CSS.escape(id)}"]`),by=sel?sel.value:'';
+  if(!by){toast('답변 옆에서 답변자(선배 번호)를 골라 주세요');sel&&sel.focus();return}
   s.disabled=true;s.textContent='보내는 중…';
-  try{await api({action:'answer',id,answer:ans,by:$('#by').value.trim(),pub:pubs[id]??x.pub});delete drafts[id];delete pubs[id];toast('답변을 보냈어요');await load(true)}
+  try{await api({action:'answer',id,answer:ans,by,pub:pubs[id]??x.pub});delete drafts[id];delete pubs[id];toast('답변을 보냈어요');await load(true)}
   catch(err){toast('보내지 못했어요: '+err.message);s.disabled=false;s.textContent='다시 보내기'}
   return}
  const ph=e.target.closest('[data-photos]');if(ph){const x=list.find(y=>y.id===ph.dataset.photos);ph.disabled=true;ph.textContent='불러오는 중…';
