@@ -20,6 +20,7 @@ button,input,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
 </head>
 <body>
 
@@ -221,6 +222,37 @@ dialog::backdrop{background:#3a2e2a66}
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="no">취소</button><button class="btn y" id="yes">확인</button></div>
 </dialog>
 
+<style>
+/* 글씨·메뉴 크게 */
+body{font-size:18px}
+h1{font-size:clamp(30px,5vw,42px)}h1 small{font-size:16px}
+.stat b{font-size:34px}.stat span{font-size:15px}.stat{padding:8px 20px}
+#app{grid-template-columns:270px minmax(0,1fr)!important}
+.mtabs{padding:14px;gap:10px}
+.mtabs button{min-height:60px;font-size:21px;padding:0 16px}
+.mtabs button em{font-size:14px;line-height:24px;padding:0 9px}.mtabs button small{font-size:13px}
+.navh{font-size:14px}.navl{font-size:16px;padding:8px 12px}
+.info{font-size:15px}
+.seg button{font-size:16px;min-height:42px;padding:6px 18px}
+#q{font-size:17px;min-height:48px}
+.btn{font-size:16px;min-height:46px}.btn.sm{font-size:15px;min-height:42px;padding:6px 16px}
+.ch{font-size:15px;gap:8px}.it,.st,.who2{font-size:14px}
+.qq{font-size:20px;margin-bottom:12px}
+.card{padding:18px 20px}
+.card textarea{font-size:17px;min-height:100px}
+.ans p{font-size:17px}.ah{font-size:14px}.ah b{font-size:18px}.lnk2{font-size:14px}
+.chk{font-size:16px}.chk input{width:22px;height:22px}
+.bysel{font-size:15px;min-height:42px}
+.up h2{font-size:28px}.up label{font-size:16px}
+.up input:not([type=checkbox]):not([type=file]),.up select,.up textarea{font-size:17px;min-height:46px}
+.drop{font-size:15px;padding:18px}.warn{font-size:14px}
+.seg2 button{font-size:16px;min-height:44px}
+.refpick label{font-size:16px}.refpick .k,.refpick .s{font-size:13px}
+.done{font-size:15px}.uplog h3{font-size:22px}
+.login h2{font-size:26px}.login input{font-size:17px}
+.toast{font-size:16px}
+@media(max-width:860px){#app{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 <script>
 {
 /* ✏️ 질문함 주소: index.html 에 넣은 것과 같은 Apps Script 웹 앱 주소를 넣으세요 */
