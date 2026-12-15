@@ -29,8 +29,8 @@ html{scrollbar-gutter:stable}
 .hero{background:var(--sky);padding-top:10px;border-bottom:2.5px solid var(--ink)}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
 .go{display:none;justify-items:center;gap:6px;margin-top:clamp(14px,3vh,30px)}
-.go .start{font-family:'Jua';font-size:24px;background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:12px 40px;min-height:56px;cursor:pointer;box-shadow:0 4px 0 var(--ink);padding-top:calc(clamp(10px,1.6vh,18px) + .1em)}
-.go .start:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.go .start{font-family:'Jua';font-size:24px;background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:12px 40px;min-height:56px;cursor:pointer;padding-top:calc(clamp(10px,1.6vh,18px) + .1em)}
+.go .start:active{transform:translateY(3px)}
 .go p{margin:0;font-size:14px;color:var(--mut)}
 .go .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:14px;min-height:40px}
 html.splash body{min-height:100vh;display:flex;flex-direction:column}
@@ -289,11 +289,11 @@ html.editing .bar2{top:var(--edh,52px)}
 .fpick button[aria-pressed=true]::before{content:'✓ '}
 .ftag{display:inline-block;font-style:normal;font-size:11px;font-weight:800;background:#e7dcff;border:1.5px solid var(--ink);border-radius:99px;padding:0 7px;margin-right:6px;vertical-align:2px}
 .nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--wht);border:2.5px dashed var(--ink);border-radius:16px;padding:10px 14px;margin:0 0 14px;font-weight:600;font-size:14px}
-.ap{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;z-index:32;width:min(400px,calc(100% - 24px));background:var(--yel);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:12px 16px;animation:apu .3s ease-out}
+.ap{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;z-index:32;width:min(400px,calc(100% - 24px));background:var(--yel);border:2.5px solid var(--ink);border-radius:18px;padding:12px 16px;animation:apu .3s ease-out}
 @keyframes apu{from{opacity:0;transform:translate(-50%,16px)}}
 .ap b{font-family:'Jua';font-weight:400;font-size:21px;display:block}
 .ap p{margin:2px 0 10px;font-size:14px;max-height:3em;overflow:hidden}
-.cm{position:fixed;z-index:30;min-width:220px;max-width:280px;background:var(--wht);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px;display:grid}
+.cm{position:fixed;z-index:30;min-width:220px;max-width:280px;background:var(--wht);border:2.5px solid var(--ink);border-radius:14px;padding:6px;display:grid}
 .cm .cmh{font-size:12px;font-weight:600;color:var(--mut);padding:4px 10px 6px;border-bottom:2px dashed #e6d6bd;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:9px;cursor:pointer;font-weight:600;font-size:15px;min-height:40px}
 .cm button:hover,.cm button:focus-visible{background:var(--cream)}
@@ -323,7 +323,7 @@ html.editing .bar2{top:var(--edh,52px)}
 .sc textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--cream);resize:none;overflow-wrap:anywhere}
 .tipline{font-size:13px;font-weight:600;color:#3aa37a}
 .sc details{margin-top:10px;font-size:14px}.sc summary{cursor:pointer;font-weight:600;min-height:32px}.sc details p{margin:6px 0;color:var(--mut)}
-.tip{position:absolute;z-index:10;width:max-content;min-width:200px;max-width:calc(100% - 12px);background:var(--wht);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;pointer-events:none;font-size:14px}
+.tip{position:absolute;z-index:10;width:max-content;min-width:200px;max-width:calc(100% - 12px);background:var(--wht);border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;pointer-events:none;font-size:14px}
 .tip b{font-family:'Jua';font-weight:400;font-size:17px;display:block;margin-bottom:4px}
 .tip ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .tip li{display:flex;gap:6px;align-items:flex-start;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
