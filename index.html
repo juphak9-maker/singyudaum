@@ -151,7 +151,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  </div>
  <input id="q" type="search" placeholder="할 일·공문 검색 (예: 인증서)">
 </div>
-<p class="note">궁금한 할 일이나 자료 위에서 <b>마우스 오른쪽 버튼</b>을 누르면 바로 질문할 수 있어요. (휴대폰은 길게 누르기)<br>지금 들어간 항목과 공문 이름은 예시입니다.</p>
+<p class="note"><span class="ln">할 일 위에서 <b>오른쪽 클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln">지금 들어간 항목과 공문 이름은 예시입니다.</span></p>
 
 <style>
 main{padding:10px 14px 50px}
@@ -190,7 +190,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .fchips em{font-style:normal;font-size:13px;color:#7a5a20}
 .fbtn{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:36px;font-weight:600;font-size:14px;cursor:pointer}
 .fpick{display:flex;flex-wrap:wrap;gap:6px}
-.ln{display:block;white-space:nowrap}
+.ln{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fpick button{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer}
 .fpick button[aria-pressed=true]{background:var(--yel)}
 .fpick button[aria-pressed=true]::before{content:'✓ '}
