@@ -134,7 +134,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 </style>
 <div class="bar2">
  <div class="seg tabs" role="group" aria-label="화면 선택">
-  <button data-v="today" aria-pressed="true">오늘</button><button data-v="cal" aria-pressed="false">달력</button><button data-v="all" aria-pressed="false">전체 목록</button>
+  <button data-v="today" aria-pressed="true">오늘</button><button data-v="cal" aria-pressed="false">달력</button><button data-v="all" aria-pressed="false">전체</button><button data-v="qa" aria-pressed="false">질문<span class="badge" id="qBadge" hidden></span></button>
  </div>
 </div>
 <section class="cal" id="calWrap" hidden><div class="cbox">
@@ -182,6 +182,22 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.tabs button{position:relative}
+.badge{position:absolute;top:-6px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e8452c;color:#fff;border:2px solid var(--ink);font-size:12px;font-weight:800;line-height:16px}
+.qbtn{margin-top:10px;width:100%;border:2px solid var(--ink);background:var(--sky);border-radius:99px;min-height:42px;font-weight:600;cursor:pointer}
+.qctx{margin:0;padding:8px 12px;border-radius:12px;background:var(--sky);border:2px solid var(--ink);font-size:14px;font-weight:600}
+.qnote{margin:0;font-size:13px;color:var(--mut)}.qerr{margin:0;font-size:13px;font-weight:600;color:#c4402a}.qerr:empty{display:none}
+.qa-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.qa-top .seg{flex:1 1 220px}.qa-top .seg button{flex:1}
+.qcard{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:12px 14px;margin:0 0 10px}
+.qcard .qh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.qcard .it{background:var(--cream);border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;color:var(--ink)}
+.st{border-radius:99px;padding:0 8px;border:1.5px solid var(--ink);color:var(--ink)}.st.w{background:#fde2dc}.st.d{background:var(--yel)}
+.qcard .qq{margin:0;font-weight:600;white-space:pre-wrap}
+.qcard .aa{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--cream);border:2px solid var(--ink);white-space:pre-wrap;font-size:15px}
+.qcard .aa::before{content:'답변';display:block;font-family:'Jua';font-size:15px;margin-bottom:2px}
+.qcard .new{background:#e8452c;color:#fff;border-radius:99px;padding:0 8px}
+#faqQ{width:100%;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-size:16px;margin-bottom:10px}
 .sc{max-width:420px;width:calc(100% - 24px)}.sc h3{margin:0 0 4px;font-weight:400;font-size:22px}
 .sc .lead{margin:0 0 10px;font-size:14px;color:var(--mut)}
 .sc .seg{display:flex;margin-bottom:6px}.sc .seg button{flex:1}
@@ -256,6 +272,14 @@ dialog::backdrop{background:#3a2e2a66}
  </details>
  <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="scClose">닫기</button></div>
 </dialog>
+<dialog id="qDlg"><form id="qForm" class="af">
+ <h3 class="jua">질문하기</h3>
+ <p class="qctx" id="qCtx"></p>
+ <label>무엇이 궁금한가요?<textarea id="qText" rows="5" maxlength="2000" required placeholder="예: 인증서 발급 신청서는 어디에 제출하나요?"></textarea></label>
+ <p class="qnote">이름 없이 <b>익명</b>으로 보내져요. 답변은 ‘질문’ 탭에서 확인할 수 있어요.</p>
+ <p class="qerr" id="qErr"></p>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="qCancel">취소</button><button type="submit" class="btn y" id="qSend">보내기</button></div>
+</form></dialog>
 <dialog id="addDlg"><form id="addForm" class="af">
  <h3 class="jua" id="aHd">내 할 일 추가</h3>
  <label>날짜<input type="date" id="aDate" required></label>
@@ -325,6 +349,9 @@ const DATA = [
 ];
 /* ============================================================ */
 
+/* ✏️ 질문함 주소: 구글 Apps Script를 배포하고 받은 웹 앱 주소를 따옴표 안에 넣으세요 */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzNRquvWXhhFVCkR7Xx8YZHUSeDLiJtvWz4_k12I-pE1KXDI1wRg72r6xwdDwoCjNYbyQ/exec';
+
 const KEY='onb-checks-v1',SKEY='onb-start-v1';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let checks=ls.get(KEY,{}),filter='all',q='',open=new Set();
@@ -354,7 +381,7 @@ const mineOn=o=>mine.filter(m=>mOff(m)===o);
 const addBtn=o=>`<button class="add" data-add="${toISO(dateOf(o))}">+ 내 할 일 추가</button>`;
 function itemHTML(i,sub){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map(r=>`<li><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
- return `<div class="item${ok?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(i.title)}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}</div></div>`}
+ return `<div class="item${ok?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(i.title)}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
 function mineHTML(m,sub){const k='m'+m.id,op=open.has(k);
  return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}</b></span><span class="n"><span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
@@ -385,8 +412,9 @@ function render(){
  const all=DATA.flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
  $('#pct').textContent=p+'%';$('#cnt').textContent=done+' / '+all.length;$('#barFill').style.width=p+'%';
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
- $('#calWrap').hidden=view!=='cal';$('#tools').hidden=view!=='all';
+ $('#calWrap').hidden=view!=='cal';$('#tools').hidden=view!=='all';$('.note').hidden=view==='qa';
  let html='';
+ if(view==='qa'){$('#list').innerHTML=qaHTML();const f=$('#faqQ');if(f&&faqFocus){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
  if(view==='today')html=todayHTML();
  else if(view==='cal'){
   if(sel==null){const t=todayOff();sel=(t>=0&&t<=59)?t:0}
@@ -416,9 +444,51 @@ $('#list').addEventListener('click',e=>{
  const ad=e.target.closest('[data-add]');if(ad){openAdd(ad.dataset.add);return}
  const ed=e.target.closest('[data-edit]');if(ed){openAdd('',mine.find(x=>x.id===ed.dataset.edit));return}
  const dl=e.target.closest('[data-del]');if(dl){const id=dl.dataset.del;ask('이 할 일을 지울까요?',()=>{mine=mine.filter(x=>x.id!==id);saveMine();render()});return}
+ const qa=e.target.closest('[data-ask]');if(qa){const it=DATA.flatMap(g=>g.items).find(x=>x.id===qa.dataset.ask);openQ(it);return}
+ if(e.target.closest('[data-newq]')){openQ(null);return}
+ const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();if(qtab==='faq'&&!faq)loadFaq();return}
+ if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():loadMine();return}
  const n=e.target.closest('[data-cal]');if(n)goCal(+n.dataset.cal);
 });
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();if(view==='qa'){qtab==='faq'?(faq||loadFaq()):loadMine()}});
+/* ---------- 질문함 ---------- */
+const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
+let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
+let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
+async function api(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.err||'오류');return j}
+function badge(){const n=(myQ||[]).filter(x=>x.a&&!seen.includes(x.id)).length;const b=$('#qBadge');b.hidden=!n;b.textContent=n}
+async function loadMine(){if(!API_URL)return;qLoading=true;qErr='';if(view==='qa')render();
+ try{myQ=(await api({action:'mine',key:qkey})).list}catch(e){qErr='질문을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
+ qLoading=false;badge();if(view==='qa')render();
+ if(view==='qa'&&qtab==='mine'&&myQ){const ids=myQ.filter(x=>x.a).map(x=>x.id);if(ids.some(i=>!seen.includes(i))){setTimeout(()=>{seen=[...new Set([...seen,...ids])];ls.set(SEENKEY,seen);badge()},1500)}}}
+async function loadFaq(){if(!API_URL)return;qLoading=true;qErr='';if(view==='qa')render();
+ try{faq=(await api({action:'faq'})).list}catch(e){qErr='Q&A를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
+ qLoading=false;if(view==='qa')render()}
+function qaHTML(){
+ let h=`<div class="qa-top"><div class="seg" role="group" aria-label="질문 보기"><button data-qtab="mine" aria-pressed="${qtab==='mine'}">내 질문</button><button data-qtab="faq" aria-pressed="${qtab==='faq'}">Q&amp;A 모음</button></div><button class="btn" data-reload>새로고침</button></div>`;
+ if(!API_URL)return h+'<p class="none">질문함이 아직 연결되지 않았어요.<br>관리자가 연결하면 여기서 질문하고 답변을 볼 수 있어요.</p>';
+ if(qErr)h+=`<p class="none">${esc(qErr)}</p>`;
+ if(qtab==='mine'){
+  h+='<button class="add" data-newq>+ 새 질문하기</button>';
+  if(qLoading&&!myQ)return h+'<p class="none">불러오는 중…</p>';
+  if(!myQ||!myQ.length)return h+'<p class="none">아직 보낸 질문이 없어요.<br>할 일을 펼쳐서 ‘질문하기’를 누르거나 위 버튼으로 물어보세요.</p>';
+  return h+myQ.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?`<span class="st d">답변 완료</span>${seen.includes(x.id)?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${x.a?`<p class="aa">${esc(x.a)}</p>`:''}</div>`).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
+ h+=`<input id="faqQ" type="search" placeholder="Q&A 검색 (예: 급여)" value="${esc(faqText)}">`;
+ if(qLoading&&!faq)return h+'<p class="none">불러오는 중…</p>';
+ const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!t||(x.item+' '+x.q+' '+x.a).toLowerCase().includes(t));
+ if(!list.length)return h+`<p class="none">${faq&&faq.length?'찾는 내용이 없어요.':'아직 올라온 Q&amp;A가 없어요.'}</p>`;
+ return h+list.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span></div><p class="qq">Q. ${esc(x.q)}</p><p class="aa">${esc(x.a)}</p></div>`).join('')}
+$('#list').addEventListener('input',e=>{if(e.target.id==='faqQ'){faqText=e.target.value;faqFocus=true;render()}});
+$('#list').addEventListener('focusout',e=>{if(e.target.id==='faqQ')faqFocus=false});
+const qDlg=$('#qDlg');let qItem=null;
+function openQ(it){qItem=it;$('#qCtx').textContent=it?'업무: '+it.title:'기타 질문 (특정 업무와 관계없는 질문)';$('#qText').value='';$('#qErr').textContent=API_URL?'':'질문함이 아직 연결되지 않았어요. 관리자에게 문의해 주세요.';$('#qSend').disabled=!API_URL;try{qDlg.showModal()}catch(e){}setTimeout(()=>$('#qText').focus(),50)}
+$('#qCancel').addEventListener('click',()=>qDlg.close());
+$('#qForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#qText').value.trim();if(!q||!API_URL)return;
+ const b=$('#qSend');b.disabled=true;b.textContent='보내는 중…';$('#qErr').textContent='';
+ try{await api({action:'ask',key:qkey,itemId:qItem?qItem.id:'',item:qItem?qItem.title:'기타 질문',question:q});qDlg.close();view='qa';qtab='mine';await loadMine();window.scrollTo({top:$('.bar2').offsetTop,behavior:'smooth'})}
+ catch(err){$('#qErr').textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+ b.disabled=false;b.textContent='보내기'});
+if(API_URL)loadMine();
 function initMonth(){const t=todayOff(),d=(t>=0&&t<=62)?dateOf(t):dateOf(0);cm={y:d.getFullYear(),m:d.getMonth()}}
 function drawCal(){
  if(!cm)initMonth();

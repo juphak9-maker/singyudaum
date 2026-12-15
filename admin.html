@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신규다움 관리자</title>
+<meta name="claude:search" content="신규공무원들이 체크리스트에서 보낸 익명 질문을 관리자가 한 화면에서 보고 바로 답변하는 페이지입니다. 비밀번호로 들어가며, 새 질문이 오면 알림 팝업이 뜨고 답변을 Q&A 모음에 공개할 수 있습니다. 하늘색과 크림색의 귀여운 교수자료 스타일입니다. 헬프데스크, 문의 관리 화면과 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#b9e3f7;--cream:#fff1d2;--ink:#3a2e2a;--mut:#7a6a60;--yel:#ffd75e;--pink:#ffc6c2;--red:#e8452c;--wht:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #3b8fd8;outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.btn{border:2.5px solid var(--ink);background:var(--wht);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.y{background:var(--yel)}.btn.sm{min-height:38px;padding:4px 14px;font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sky);border-bottom:2.5px solid var(--ink);padding:18px 0}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(28px,5vw,38px);line-height:1.1}
+h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600;color:var(--mut)}
+.stats{display:flex;gap:10px}
+.stat{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:6px 16px;text-align:center}
+.stat b{display:block;font-family:'Jua';font-weight:400;font-size:30px;line-height:1.1}
+.stat.w b{color:var(--red)}
+.stat span{font-size:13px;font-weight:600}
+</style>
+<header><div class="wrap hd">
+ <h1>신규다움 관리자<small>신규 선생님들의 질문에 답해 주세요</small></h1>
+ <div class="stats" id="stats" hidden><div class="stat w"><b id="sWait">0</b><span>답변 대기</span></div><div class="stat"><b id="sAll">0</b><span>전체 질문</span></div></div>
+</div></header>
+
+<style>
+.login{max-width:380px;margin:48px auto;background:var(--wht);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:22px;display:grid;gap:12px}
+.login h2{margin:0;font-size:24px}
+.login input{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--cream)}
+.err{margin:0;color:#c4402a;font-weight:600;font-size:14px}.err:empty{display:none}
+</style>
+<form class="login" id="login">
+ <h2>관리자 로그인</h2>
+ <label for="pw" style="font-weight:600;font-size:14px">관리자 비밀번호</label>
+ <input id="pw" type="password" autocomplete="current-password" required>
+ <p class="err" id="lErr"></p>
+ <button class="btn y" type="submit" id="lBtn">들어가기</button>
+</form>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--cream);padding:12px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:99px;min-height:38px;cursor:pointer;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--wht)}
+#q{flex:1 1 180px;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-size:16px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.who input{width:130px;border:2px solid var(--ink);border-radius:99px;padding:6px 12px;font-size:16px;background:var(--wht)}
+.info{font-size:13px;color:var(--mut);margin:0 0 10px}
+</style>
+<main class="wrap" id="app" hidden>
+ <div class="bar">
+  <div class="seg" role="group" aria-label="보기"><button data-f="wait" aria-pressed="true">답변 대기</button><button data-f="done" aria-pressed="false">답변 완료</button><button data-f="all" aria-pressed="false">전체</button></div>
+  <input id="q" type="search" placeholder="질문·업무 검색">
+  <button class="btn" id="reload">새로고침</button>
+ </div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px">
+  <label class="who">답변자 이름<input id="by" maxlength="30" placeholder="예: 박선배"></label>
+  <button class="btn sm" id="notiBtn">바탕화면 알림 켜기</button>
+ </div>
+ <p class="info" id="info">이 화면을 열어 두면 30초마다 새 질문을 확인해요.</p>
+
+<style>
+.card{background:var(--wht);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:14px 16px;margin:0 0 14px}
+.card.wait{border-left-width:8px;border-left-color:var(--red)}
+.ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.it{background:var(--sky);border:1.5px solid var(--ink);border-radius:99px;padding:0 10px;color:var(--ink)}
+.st{border-radius:99px;padding:0 8px;border:1.5px solid var(--ink);color:var(--ink)}.st.w{background:#fde2dc}.st.d{background:var(--yel)}.st.p{background:#d6f0e3}
+.qq{margin:0 0 10px;font-size:17px;font-weight:600;white-space:pre-wrap}
+.card textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--cream);resize:vertical;min-height:90px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:#3a2e2a}
+.meta{font-size:12px;color:var(--mut)}
+.none{background:var(--wht);border:2.5px dashed #d8c4a6;border-radius:16px;padding:22px;text-align:center;color:var(--mut);font-weight:600}
+</style>
+ <div id="list"></div>
+</main>
+
+<style>
+.pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(340px,calc(100% - 32px));background:var(--yel);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:14px 16px;animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+.pop b{font-family:'Jua';font-weight:400;font-size:22px;display:block}
+.pop p{margin:4px 0 10px;font-size:14px;white-space:pre-wrap;max-height:4.8em;overflow:hidden}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:21;background:var(--ink);color:var(--wht);border-radius:99px;padding:8px 18px;font-weight:600;font-size:14px}
+dialog{background:var(--wht);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;max-width:340px;box-shadow:0 4px 0 var(--ink)}
+dialog::backdrop{background:#3a2e2a66}
+</style>
+<div class="pop" id="pop" role="alert" hidden>
+ <b id="popT">새 질문이 왔어요!</b>
+ <p id="popB"></p>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" id="popX">닫기</button><button class="btn sm" id="popGo" style="background:var(--wht)">바로 답변하기</button></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<dialog id="dlg"><p id="dlgT" style="margin-top:0;font-weight:600"></p>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="no">취소</button><button class="btn y" id="yes">확인</button></div>
+</dialog>
+
+<script>
+{
+/* ✏️ 질문함 주소: index.html 에 넣은 것과 같은 Apps Script 웹 앱 주소를 넣으세요 */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzNRquvWXhhFVCkR7Xx8YZHUSeDLiJtvWz4_k12I-pE1KXDI1wRg72r6xwdDwoCjNYbyQ/exec';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let pw=ss.get('sgd-admin-pw')||'',list=[],filter='wait',q='',drafts={},pubs={},known=null,timer=null;
+const baseTitle=document.title;
+async function api(body){if(!API_URL)throw new Error('admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.');
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pw})});const j=await r.json();if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+let askFn=null;function ask(t,fn){$('#dlgT').textContent=t;askFn=fn;try{$('#dlg').showModal()}catch(e){}}
+$('#no').addEventListener('click',()=>$('#dlg').close());$('#yes').addEventListener('click',()=>{$('#dlg').close();if(askFn)askFn()});
+
+$('#by').value=ls.get('sgd-admin-by')||'';
+$('#by').addEventListener('input',e=>ls.set('sgd-admin-by',e.target.value));
+
+/* 소리 */
+let ac=null;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
+
+function notiLabel(){const b=$('#notiBtn');if(!('Notification' in window)){b.hidden=true;return}
+ b.textContent=Notification.permission==='granted'?'바탕화면 알림 켜짐':Notification.permission==='denied'?'바탕화면 알림 막힘':'바탕화면 알림 켜기';b.disabled=Notification.permission!=='default'}
+$('#notiBtn').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}notiLabel()});
+
+function stats(){const w=list.filter(x=>!x.a).length;$('#sWait').textContent=w;$('#sAll').textContent=list.length;document.title=(w?'('+w+') ':'')+baseTitle}
+function render(){
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+ const t=q.toLowerCase();
+ const v=list.filter(x=>(filter==='all'||(filter==='wait'?!x.a:!!x.a))&&(!t||(x.item+' '+x.q+' '+x.a).toLowerCase().includes(t)));
+ if(filter==='wait')v.reverse();   // 오래 기다린 질문부터
+ $('#list').innerHTML=v.length?v.map(x=>{const d=drafts[x.id]??x.a,p=pubs[x.id]??x.pub;
+  return `<article class="card${x.a?'':' wait'}" id="c-${esc(x.id)}"><div class="ch"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?'<span class="st d">답변 완료</span>':'<span class="st w">답변 대기</span>'}${x.pub?'<span class="st p">Q&amp;A 공개 중</span>':''}</div>
+  <p class="qq">${esc(x.q)}</p>
+  <textarea data-id="${esc(x.id)}" placeholder="답변을 적어 주세요" aria-label="답변">${esc(d)}</textarea>
+  <div class="row"><label class="chk"><input type="checkbox" data-pub="${esc(x.id)}"${p?' checked':''}> Q&amp;A 모음에 공개</label>
+  <span style="display:flex;gap:8px;align-items:center">${x.a?`<span class="meta">${esc(x.by)} · ${esc(x.atime)}</span>`:''}<button class="btn sm" data-del="${esc(x.id)}">삭제</button><button class="btn sm y" data-save="${esc(x.id)}">${x.a?'답변 고치기':'답변 보내기'}</button></span></div></article>`}).join('')
+  :`<p class="none">${filter==='wait'?'기다리는 질문이 없어요. 모두 답변했어요!':'질문이 없어요.'}</p>`;
+}
+function showPop(news){const x=news[0];$('#popT').textContent=news.length>1?'새 질문이 '+news.length+'개 왔어요!':'새 질문이 왔어요!';$('#popB').textContent='['+(x.item||'기타 질문')+'] '+x.q;$('#pop').hidden=false;$('#popGo').dataset.id=x.id;beep();
+ try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification('신규다움 · 새 질문',{body:'['+(x.item||'기타 질문')+'] '+x.q.slice(0,80),tag:'sgd'});n.onclick=()=>{window.focus();goTo(x.id);n.close()}}}catch(e){}}
+function goTo(id){$('#pop').hidden=true;filter='wait';render();const c=document.getElementById('c-'+id);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});const ta=c.querySelector('textarea');setTimeout(()=>ta&&ta.focus(),400)}}
+$('#popX').addEventListener('click',()=>$('#pop').hidden=true);
+$('#popGo').addEventListener('click',e=>goTo(e.currentTarget.dataset.id));
+
+async function load(manual){
+ try{const r=await api({action:'list'});const fresh=r.list;
+  const news=known?fresh.filter(x=>!x.a&&!known.has(x.id)):[];
+  known=new Set(fresh.map(x=>x.id));list=fresh;stats();
+  const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#list');
+  if(!busy||manual)render();
+  if(news.length)showPop(news);
+  $('#info').textContent='이 화면을 열어 두면 30초마다 새 질문을 확인해요. 마지막 확인 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  if(manual)toast('새로 불러왔어요');
+ }catch(e){if(/비밀번호/.test(e.message)){logout(e.message)}else $('#info').textContent='불러오지 못했어요: '+e.message}}
+function logout(msg){pw='';ss.set('sgd-admin-pw','');clearInterval(timer);$('#app').hidden=true;$('#stats').hidden=true;$('#login').hidden=false;$('#lErr').textContent=msg||''}
+async function enter(){$('#login').hidden=true;$('#app').hidden=false;$('#stats').hidden=false;notiLabel();await load();clearInterval(timer);timer=setInterval(()=>load(false),30000)}
+
+$('#login').addEventListener('submit',async e=>{e.preventDefault();pw=$('#pw').value;const b=$('#lBtn');b.disabled=true;b.textContent='확인 중…';$('#lErr').textContent='';
+ try{await api({action:'login'});ss.set('sgd-admin-pw',pw);beep.ready=true;await enter()}catch(err){$('#lErr').textContent=err.message;pw=''}
+ b.disabled=false;b.textContent='들어가기'});
+
+$('#reload').addEventListener('click',()=>load(true));
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+$('#list').addEventListener('input',e=>{if(e.target.dataset.id)drafts[e.target.dataset.id]=e.target.value});
+$('#list').addEventListener('change',e=>{if(e.target.dataset.pub)pubs[e.target.dataset.pub]=e.target.checked});
+$('#list').addEventListener('click',async e=>{
+ const s=e.target.closest('[data-save]');
+ if(s){const id=s.dataset.save,x=list.find(y=>y.id===id),ans=(drafts[id]??x.a).trim();
+  if(!ans){toast('답변을 먼저 적어 주세요');return}
+  if(!$('#by').value.trim()){toast('위쪽에 답변자 이름을 적어 주세요');$('#by').focus();return}
+  s.disabled=true;s.textContent='보내는 중…';
+  try{await api({action:'answer',id,answer:ans,by:$('#by').value.trim(),pub:pubs[id]??x.pub});delete drafts[id];delete pubs[id];toast('답변을 보냈어요');await load(true)}
+  catch(err){toast('보내지 못했어요: '+err.message);s.disabled=false;s.textContent='다시 보내기'}
+  return}
+ const d=e.target.closest('[data-del]');
+ if(d){const id=d.dataset.del;ask('이 질문을 지울까요? 시트에서도 지워져요.',async()=>{try{await api({action:'del',id});toast('지웠어요');await load(true)}catch(err){toast('지우지 못했어요: '+err.message)}})}
+});
+
+if(!API_URL){$('#lErr').textContent='admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.'}
+else if(pw){enter()}
+}
+</script>
+</body>
+</html>
