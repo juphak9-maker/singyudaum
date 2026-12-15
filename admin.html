@@ -84,6 +84,7 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
 .it{background:var(--sky);border:1.5px solid var(--ink);border-radius:99px;padding:0 10px;color:var(--ink)}
 .st{border-radius:99px;padding:0 8px;border:1.5px solid var(--ink);color:var(--ink)}.st.w{background:#fde2dc}.st.d{background:var(--yel)}.st.p{background:#d6f0e3}
+.who2{border:1.5px solid var(--ink);background:var(--yel);border-radius:99px;padding:0 10px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink)}
 .qq{margin:0 0 10px;font-size:17px;font-weight:600;white-space:pre-wrap}
 .card textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--cream);resize:vertical;min-height:90px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
@@ -156,10 +157,10 @@ function stats(){const w=list.filter(x=>!x.a).length;$('#sWait').textContent=w;$
 function render(){
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
  const t=q.toLowerCase();
- const v=list.filter(x=>(filter==='all'||(filter==='wait'?!x.a:!!x.a))&&(!t||(x.item+' '+x.q+' '+x.a).toLowerCase().includes(t)));
+ const v=list.filter(x=>(filter==='all'||(filter==='wait'?!x.a:!!x.a))&&(!t||(x.name+' '+x.item+' '+x.q+' '+x.a).toLowerCase().includes(t)));
  if(filter==='wait')v.reverse();   // 오래 기다린 질문부터
  $('#list').innerHTML=v.length?v.map(x=>{const d=drafts[x.id]??x.a,p=pubs[x.id]??x.pub;
-  return `<article class="card${x.a?'':' wait'}" id="c-${esc(x.id)}"><div class="ch"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?'<span class="st d">답변 완료</span>':'<span class="st w">답변 대기</span>'}${x.pub?'<span class="st p">Q&amp;A 공개 중</span>':''}</div>
+  return `<article class="card${x.a?'':' wait'}" id="c-${esc(x.id)}"><div class="ch">${x.name?`<button class="who2" data-who="${esc(x.name)}" title="이 사람의 질문만 보기">${esc(x.name)}</button>`:''}<span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?'<span class="st d">답변 완료</span>':'<span class="st w">답변 대기</span>'}${x.pub?'<span class="st p">Q&amp;A 공개 중</span>':''}</div>
   <p class="qq">${esc(x.q)}</p>
   <textarea data-id="${esc(x.id)}" placeholder="답변을 적어 주세요" aria-label="답변">${esc(d)}</textarea>
   <div class="row"><label class="chk"><input type="checkbox" data-pub="${esc(x.id)}"${p?' checked':''}> Q&amp;A 모음에 공개</label>
@@ -207,6 +208,7 @@ $('#list').addEventListener('click',async e=>{
   try{await api({action:'answer',id,answer:ans,by:$('#by').value.trim(),pub:pubs[id]??x.pub});delete drafts[id];delete pubs[id];toast('답변을 보냈어요');await load(true)}
   catch(err){toast('보내지 못했어요: '+err.message);s.disabled=false;s.textContent='다시 보내기'}
   return}
+ const w=e.target.closest('[data-who]');if(w){q=w.dataset.who;$('#q').value=q;filter='all';render();toast(q+'의 질문만 보고 있어요. 검색칸을 지우면 전체가 보여요');return}
  const d=e.target.closest('[data-del]');
  if(d){const id=d.dataset.del;ask('이 질문을 지울까요? 시트에서도 지워져요.',async()=>{try{await api({action:'del',id});toast('지웠어요');await load(true)}catch(err){toast('지우지 못했어요: '+err.message)}})}
 });
