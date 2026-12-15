@@ -837,7 +837,7 @@ function showMenu(x,y,el){const card=el.closest('[data-item]');if(!card)return f
 const hideMenu=()=>{cmenu.hidden=true};
 let cmDay=null;
 function showDayMenu(x,y,o){cmDay=o;cmItem=null;const d=dateOf(o),hn=HOLIDAYS[toISO(d)];
- cmenu.innerHTML=`<div class="cmh">${fmt(d)}${o>=0&&o<SPAN?' · '+(o+1)+'일차':''}${hn?' · '+esc(hn):''}</div><button class="q" role="menuitem" data-m="addday">이날 내 할 일 추가</button>${EDIT?'<button role="menuitem" data-m="newitem">이날 신규 할 일 추가 (모두에게)</button>':''}<button role="menuitem" data-m="viewday">이날 할 일 보기</button>`;
+ cmenu.innerHTML=`<div class="cmh">${fmt(d)}${o>=0&&o<SPAN?' · '+(o+1)+'일차':''}${hn?' · '+esc(hn):''}</div><button class="q" role="menuitem" data-m="addday">내 할 일 추가</button>${EDIT?'<button role="menuitem" data-m="newitem">신규 할 일 추가 (모두에게)</button>':''}<button role="menuitem" data-m="viewday">할 일 보기</button>`;
  tip.hidden=true;cmenu.hidden=false;const w=cmenu.offsetWidth,h=cmenu.offsetHeight;
  cmenu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';cmenu.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';setTimeout(()=>{const b=cmenu.querySelector('button');b&&b.focus()},0)}
 $('#grid').addEventListener('contextmenu',e=>{const c=e.target.closest('[data-go]');if(!c)return;e.preventDefault();showDayMenu(e.clientX,e.clientY,+c.dataset.go)});
