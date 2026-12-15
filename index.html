@@ -347,6 +347,7 @@ html.editing .bar2{top:var(--edh,52px)}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
 .af{display:grid;gap:12px;min-width:min(300px,80vw)}.af h3{margin:0;font-weight:400;font-size:22px}
 .af label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#qFieldBox[hidden]{display:none}
 .af input,.af textarea{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--cream);resize:vertical}
 .tabs{flex:1}.tabs button{flex:1;font-size:15px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:520px;margin:0 auto;padding:4px var(--gut) 8px}
@@ -422,7 +423,7 @@ dialog::backdrop{background:#3a2e2a66}
 <dialog id="qDlg"><form id="qForm" class="af">
  <h3 class="jua">질문하기</h3>
  <p class="qctx" id="qCtx"></p>
- <div id="qFieldBox" hidden><b style="font-size:14px">업무 영역</b><div class="fpick" id="qFieldPick" style="margin-top:6px"></div></div>
+ <label id="qFieldBox" hidden>업무 영역<select id="qFieldSel"></select></label>
  <label>무엇이 궁금한가요?<textarea id="qText" rows="5" maxlength="2000" required placeholder="예: 인증서 발급 신청서는 어디에 제출하나요?"></textarea></label>
  <div class="att" id="att">
   <div class="thumbs" id="thumbs"></div>
@@ -759,8 +760,8 @@ let qImgs=[];
 function drawThumbs(){$('#thumbs').innerHTML=qImgs.map((x,i)=>`<span class="th"><img src="${x.url}" alt="첨부 사진 ${i+1}"><button type="button" data-rm="${i}" aria-label="사진 ${i+1} 빼기">×</button></span>`).join('');$('.attbtn').hidden=qImgs.length>=3}
 let qField='';
 function drawQFields(){const grps=[...new Set(FIELDS.map(f=>f.group||'기타'))];
- $('#qFieldPick').innerHTML=`<div class="fg"><div class="fgb"><button type="button" data-qf="" aria-pressed="${!qField}">기타 (업무 구분 없음)</button></div></div>`+grps.map(gn=>`<div class="fg"><span class="fgn">${esc(gn)}</span><div class="fgb">${FIELDS.filter(f=>(f.group||'기타')===gn).map(f=>`<button type="button" data-qf="${esc(f.id)}" aria-pressed="${qField===f.id}">${esc(f.name)}</button>`).join('')}</div></div>`).join('')}
-$('#qFieldPick').addEventListener('click',e=>{const b=e.target.closest('[data-qf]');if(!b)return;qField=b.dataset.qf;drawQFields()});
+ $('#qFieldSel').innerHTML=`<option value="">기타 (업무 구분 없음)</option>`+grps.map(gn=>`<optgroup label="${esc(gn)}">${FIELDS.filter(f=>(f.group||'기타')===gn).map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</optgroup>`).join('');$('#qFieldSel').value=qField}
+$('#qFieldSel').addEventListener('change',e=>{qField=e.target.value});
 const qFieldLabel=()=>{const f=FIELDS.find(x=>x.id===qField);return f?f.name+' 질문':'기타 질문'};
 function openQ(it,ref){qItem=it;qRef=ref||'';qImgs=[];drawThumbs();$('#qCtx').textContent=it?'업무: '+it.title+(qRef?' · 자료: '+qRef:''):'어느 업무에 관한 질문인지 골라 주세요.';$('#qFieldBox').hidden=!!it;if(!it){qField=(myFields&&myFields.length===1)?myFields[0]:'';drawQFields()}$('#qText').value='';$('#qErr').textContent=API_URL?'':'질문함이 아직 연결되지 않았어요. 관리자에게 문의해 주세요.';$('#qSend').disabled=!API_URL;try{qDlg.showModal()}catch(e){}setTimeout(()=>$('#qText').focus(),50)}
 $('#qCancel').addEventListener('click',()=>qDlg.close());
