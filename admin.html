@@ -85,6 +85,10 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .it{background:var(--sky);border:1.5px solid var(--ink);border-radius:99px;padding:0 10px;color:var(--ink)}
 .st{border-radius:99px;padding:0 8px;border:1.5px solid var(--ink);color:var(--ink)}.st.w{background:#fde2dc}.st.d{background:var(--yel)}.st.p{background:#d6f0e3}
 .who2{border:1.5px solid var(--ink);background:var(--yel);border-radius:99px;padding:0 10px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink)}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.phi{padding:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;width:120px;height:90px;background:#fff;cursor:zoom-in}
+.phi img{width:100%;height:100%;object-fit:cover;display:block}
+#big{max-width:min(960px,94vw);padding:10px}#big img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px}
 .qq{margin:0 0 10px;font-size:17px;font-weight:600;white-space:pre-wrap}
 .card textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--cream);resize:vertical;min-height:90px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
@@ -111,6 +115,7 @@ dialog::backdrop{background:#3a2e2a66}
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" id="popX">닫기</button><button class="btn sm" id="popGo" style="background:var(--wht)">바로 답변하기</button></div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<dialog id="big"><img id="bigImg" alt="첨부 사진"><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" id="bigX">닫기</button></div></dialog>
 <dialog id="dlg"><p id="dlgT" style="margin-top:0;font-weight:600"></p>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="no">취소</button><button class="btn y" id="yes">확인</button></div>
 </dialog>
@@ -124,13 +129,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let pw=ss.get('sgd-admin-pw')||'',list=[],filter='wait',q='',drafts={},pubs={},known=null,timer=null;
+let imgCache={},pw=ss.get('sgd-admin-pw')||'',list=[],filter='wait',q='',drafts={},pubs={},known=null,timer=null;
 const baseTitle=document.title;
 async function api(body){if(!API_URL)throw new Error('admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.');
  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pw})});const j=await r.json();if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 let askFn=null;function ask(t,fn){$('#dlgT').textContent=t;askFn=fn;try{$('#dlg').showModal()}catch(e){}}
-$('#no').addEventListener('click',()=>$('#dlg').close());$('#yes').addEventListener('click',()=>{$('#dlg').close();if(askFn)askFn()});
+$('#no').addEventListener('click',()=>$('#dlg').close());$('#bigX').addEventListener('click',()=>$('#big').close());$('#yes').addEventListener('click',()=>{$('#dlg').close();if(askFn)askFn()});
 
 $('#by').value=ls.get('sgd-admin-by')||'';
 $('#by').addEventListener('input',e=>ls.set('sgd-admin-by',e.target.value));
@@ -162,6 +167,7 @@ function render(){
  $('#list').innerHTML=v.length?v.map(x=>{const d=drafts[x.id]??x.a,p=pubs[x.id]??x.pub;
   return `<article class="card${x.a?'':' wait'}" id="c-${esc(x.id)}"><div class="ch">${x.name?`<button class="who2" data-who="${esc(x.name)}" title="이 사람의 질문만 보기">${esc(x.name)}</button>`:''}<span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?'<span class="st d">답변 완료</span>':'<span class="st w">답변 대기</span>'}${x.pub?'<span class="st p">Q&amp;A 공개 중</span>':''}</div>
   <p class="qq">${esc(x.q)}</p>
+  ${x.imgs&&x.imgs.length?`<div class="ph">${x.imgs.every(f=>imgCache[f])?x.imgs.map((f,i)=>`<button class="phi" data-big="${esc(f)}" aria-label="사진 ${i+1} 크게 보기"><img src="${imgCache[f]}" alt=""></button>`).join(''):`<button class="btn sm" data-photos="${esc(x.id)}">사진 ${x.imgs.length}장 보기</button>`}</div>`:''}
   <textarea data-id="${esc(x.id)}" placeholder="답변을 적어 주세요" aria-label="답변">${esc(d)}</textarea>
   <div class="row"><label class="chk"><input type="checkbox" data-pub="${esc(x.id)}"${p?' checked':''}> Q&amp;A 모음에 공개</label>
   <span style="display:flex;gap:8px;align-items:center">${x.a?`<span class="meta">${esc(x.by)} · ${esc(x.atime)}</span>`:''}<button class="btn sm" data-del="${esc(x.id)}">삭제</button><button class="btn sm y" data-save="${esc(x.id)}">${x.a?'답변 고치기':'답변 보내기'}</button></span></div></article>`}).join('')
@@ -208,6 +214,9 @@ $('#list').addEventListener('click',async e=>{
   try{await api({action:'answer',id,answer:ans,by:$('#by').value.trim(),pub:pubs[id]??x.pub});delete drafts[id];delete pubs[id];toast('답변을 보냈어요');await load(true)}
   catch(err){toast('보내지 못했어요: '+err.message);s.disabled=false;s.textContent='다시 보내기'}
   return}
+ const ph=e.target.closest('[data-photos]');if(ph){const x=list.find(y=>y.id===ph.dataset.photos);ph.disabled=true;ph.textContent='불러오는 중…';
+  try{for(const f of x.imgs){if(!imgCache[f])imgCache[f]=(await api({action:'img',fid:f})).url}render()}catch(err){toast('사진을 불러오지 못했어요: '+err.message);ph.disabled=false;ph.textContent='다시 시도'}return}
+ const bg=e.target.closest('[data-big]');if(bg){$('#bigImg').src=imgCache[bg.dataset.big];try{$('#big').showModal()}catch(err){}return}
  const w=e.target.closest('[data-who]');if(w){q=w.dataset.who;$('#q').value=q;filter='all';render();toast(q+'의 질문만 보고 있어요. 검색칸을 지우면 전체가 보여요');return}
  const d=e.target.closest('[data-del]');
  if(d){const id=d.dataset.del;ask('이 질문을 지울까요? 시트에서도 지워져요.',async()=>{try{await api({action:'del',id});toast('지웠어요');await load(true)}catch(err){toast('지우지 못했어요: '+err.message)}})}
