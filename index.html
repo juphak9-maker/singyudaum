@@ -114,7 +114,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .wk{font-size:12px;font-weight:600;color:var(--mut);padding:2px 0}
 .wk:first-child,.c.sun{color:#d4553f}
-.c{height:46px;border-radius:10px;display:grid;place-items:center;align-content:center;gap:2px;font-size:14px;font-weight:600;border:2px solid transparent;background:none;padding:0;color:var(--ink)}
+.c{height:52px;border-radius:10px;display:grid;place-items:center;align-content:center;gap:2px;font-size:14px;font-weight:600;border:2px solid transparent;background:none;padding:0;color:var(--ink)}
 .c.out{color:#c9b9a6;font-weight:400}
 .c.in{background:var(--cream)}
 .c.has{background:var(--wht);border-color:var(--ink);cursor:pointer}
@@ -142,7 +142,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="chd"><button id="prev" aria-label="이전 달">‹</button><h3 id="ym"></h3><button id="next" aria-label="다음 달">›</button></div>
  <div class="grid" id="grid"></div>
  <div class="tip" id="tip" role="tooltip" hidden></div>
- <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일 있는 날</span><span style="--b:var(--yel)">다 끝낸 날</span><span class="lm">내 할 일</span><span style="--b:var(--cream)">두 달 기간</span></div>
+ <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일 있는 날</span><span style="--b:var(--yel)">다 끝낸 날</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span style="--b:var(--cream)">두 달 기간</span></div>
 </div></section>
 <div class="tools" id="tools" hidden>
  <div class="seg" role="group" aria-label="보기">
@@ -183,6 +183,11 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.c.hol{color:#d4553f}.c.hol.out{color:#e9a99c}
+.c .hn{display:block;max-width:100%;padding:0 2px;font-size:9px;line-height:1.1;font-weight:600;color:#d4553f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend .lh::before{background:#fde2dc;border-color:#d4553f}
+.htag{font-size:14px;background:#fde2dc;border:2px solid #d4553f;color:#b8432f;border-radius:99px;padding:0 10px;font-family:'Noto Sans KR';font-weight:600}
+.tip .thol{margin:-2px 0 4px;color:#d4553f;font-weight:600}
 .pill.fld{justify-content:flex-start;flex-wrap:wrap;gap:6px 8px}
 .fl{font-weight:600}
 .fchips{flex:1;display:flex;flex-wrap:wrap;gap:4px}
@@ -339,6 +344,18 @@ dialog::backdrop{background:#3a2e2a66}
              여러 분야에 보이게 하려면 field:['pay','spend'] 처럼 적어요.
    ============================================================ */
 /* 업무 분야 목록: 신규가 '내 업무'에서 고르는 이름이에요. 늘리거나 줄여도 돼요. */
+/* 대한민국 관공서 공휴일 (2027년은 우주항공청 2027년 월력요항 기준). 임시공휴일·선거일이 생기면 여기에 더하세요. */
+const HOLIDAYS = {
+ '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일',
+ '2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일',
+ '2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴',
+ '2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+ '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일',
+ '2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날',
+ '2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일',
+ '2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일',
+ '2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'
+};
 const FIELDS = [
  {id:'pay',name:'급여'},
  {id:'spend',name:'지출'},
@@ -469,8 +486,9 @@ function todayHTML(){
  const nx=VD().find(x=>x.day>t);
  if(nx)h+=`<button class="next" data-cal="${nx.day}"><span>다음 할 일</span><b>${nx.day+1}일차 · ${fmt(dateOf(nx.day))} · ${nx.items.length}개</b><span aria-hidden="true">›</span></button>`;
  return h}
-function dayHTML(o){const g=byDay()[o],ms=mineOn(o);
+function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))];
  let h=g?groupHTML(g,g.items,ms):`<section class="day"><h2>${fmt(dateOf(o))}${o===todayOff()?' <span class="tag">오늘</span>':''}</h2>`+(ms.length?ms.map(m=>mineHTML(m)).join(''):'<p class="none" style="margin-top:10px">이날은 정해진 일이 없어요.</p>')+'</section>';
+ if(hn)h=h.replace('</h2>',` <span class="htag">${esc(hn)}</span></h2>`);
  return h.replace(/<\/section>$/,addBtn(o)+'</section>')}
 function render(){
  const all=VD().flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
@@ -615,15 +633,15 @@ function drawCal(){
  let h=[...W].map(w=>`<div class="wk">${w}</div>`).join('');
  for(let i=0;i<first.getDay();i++)h+='<div></div>';
  for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),g=bd[o],ms=mo[o]||[];let c='c'+(dt.getDay()===0?' sun':'');
-  c+=(o<0||o>59)?' out':' in';
+  c+=(o<0||o>59)?' out':' in';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';
   if(o===0)c+=' first';if(o===tOff)c+=' today';if(o===sel)c+=' sel';
   let k=0,n=0;if(g){n=g.items.length;k=g.items.filter(i=>checks[i.id]).length;c+=' has'+(n&&k===n?' done':'')}
-  h+=`<button class="${c}" data-go="${o}" aria-label="${cm.m+1}월 ${d}일${g?' '+esc(g.label)+' '+k+'/'+n:''}${ms.length?' 내 할 일 '+ms.length+'개':''}">${d}<span class="dots">${g?'<i></i>':''}${ms.length?'<u></u>':''}</span></button>`}
+  h+=`<button class="${c}" data-go="${o}" aria-label="${cm.m+1}월 ${d}일${hn?' '+hn:''}${g?' '+esc(g.label)+' '+k+'/'+n:''}${ms.length?' 내 할 일 '+ms.length+'개':''}">${d}${hn?`<small class="hn">${esc(hn.replace('대체공휴일','대체휴일'))}</small>`:''}<span class="dots">${g?'<i></i>':''}${ms.length?'<u></u>':''}</span></button>`}
  $('#grid').innerHTML=h;
 }
 const tip=$('#tip'),canHover=matchMedia('(hover:hover)').matches;
 function showTip(b){const o=+b.dataset.go,g=byDay()[o],ms=mineOn(o);
- let h=`<b>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}</b>`;
+ const hn=HOLIDAYS[toISO(dateOf(o))];let h=`<b>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}</b>${hn?`<p class="thol">${esc(hn)}</p>`:''}`;
  const li=[...(g?g.items.map(i=>`<li class="${checks[i.id]?'ok':''}">${esc(i.title)}</li>`):[]),...ms.map(m=>`<li class="m${m.done?' ok':''}">${esc(m.title)}</li>`)];
  h+=li.length?`<ul>${li.join('')}</ul>`:'<p>할 일이 없어요</p>';
  tip.innerHTML=h;tip.hidden=false;
