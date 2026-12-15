@@ -322,6 +322,10 @@ html.editing .bar2{top:var(--edh,52px)}
 .qcard .aa{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--cream);border:2px solid var(--ink);white-space:pre-wrap;font-size:15px}
 .qcard .aa::before{content:attr(data-by);display:block;font-family:'Jua';font-size:15px;margin-bottom:2px}
 .qcard .new{background:#e8452c;color:#fff;border-radius:99px;padding:0 8px}
+.faqbar{display:flex;gap:8px;margin-bottom:10px}.faqbar #faqQ{margin-bottom:0;flex:1;min-width:0}
+#faqArea{flex:0 0 auto;border:2.5px solid var(--ink);border-radius:99px;background:var(--yel);padding:6px 12px;min-height:44px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.faqn{margin:0 0 8px 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.qcard .ar{border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;color:var(--ink);background:var(--sky)}.qcard .ar-common{background:var(--wht)}.qcard .ar-etc{background:#eee6da}
 #faqQ{width:100%;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-size:16px;margin-bottom:10px}
 .sc{max-width:420px;width:calc(100% - 24px)}.sc h3{margin:0 0 4px;font-weight:400;font-size:22px}
 .sc .lead{margin:0 0 10px;font-size:14px;color:var(--mut)}
@@ -736,7 +740,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 /* ---------- 질문함 ---------- */
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
 let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
-let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
+let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqArea='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
 async function api(body){let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
  let j;try{j=await r.json()}catch(e){throw new Error('질문함(구글)이 응답하지 않아요. 관리자에게 알려 주세요.')}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
 const ansOf=x=>Array.isArray(x.answers)?x.answers:(x.a?[{a:x.a,by:x.by,atime:x.atime}]:[]);
@@ -758,6 +762,14 @@ function qPhotos(x){const n=Array.isArray(x.imgs)?x.imgs.length:+x.imgs||0;if(!n
  if(!Array.isArray(x.imgs))return `<span class="pc">사진 ${n}장 첨부</span>`;
  if(x.imgs.every(f=>qImgCache[f]))return `<div class="qph">${x.imgs.map((f,i)=>`<button class="qphi" data-qbig="${esc(f)}" aria-label="사진 ${i+1} 크게 보기"><img src="${qImgCache[f]}" alt=""></button>`).join('')}</div>`;
  return `<button class="qphb" data-qph="${esc(x.id)}">사진 ${n}장 보기</button>`}
+/* 질문의 업무 영역: 업무 질문이면 그 할 일의 업무, 아니면 질문할 때 고른 영역 */
+function areaOf(x){const id=String(x.itemId||'');if(id.startsWith('field:'))return [id.slice(6)];
+ const nm=String(x.item||'');const fm=FIELDS.find(f=>nm===f.name+' 질문');if(fm)return [fm.id];if(!nm||nm==='기타 질문')return ['etc'];
+ const t=nm.split(' · ')[0];const it=(id&&findItem(id))||DATA.flatMap(g=>g.items).concat(MONTHLY).find(i=>i.title===t||i.title===nm);
+ if(it){const f=fieldsOf(it);return f.length?f:['common']}return ['etc']}
+const areaName=a=>a==='common'?'공통':a==='etc'?'기타':(FIELDS.find(f=>f.id===a)||{name:a}).name;
+const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&!FIELDS.some(f=>nm===f.name+' 질문')};
+const areaChips=x=>areaOf(x).map(a=>`<span class="ar ar-${a==='common'||a==='etc'?a:'f'}">${esc(areaName(a))}</span>`).join('');
 function qaHTML(){
  let h=`<div class="qa-top"><div class="seg" role="group" aria-label="질문 보기"><button data-qtab="mine" aria-pressed="${qtab==='mine'}">내 질문</button><button data-qtab="faq" aria-pressed="${qtab==='faq'}">Q&amp;A 모음</button></div><button class="btn" data-reload>새로고침</button></div>`;
  if(!API_URL)return h+'<p class="none">질문함이 아직 연결되지 않았어요.<br>관리자가 연결하면 여기서 질문하고 답변을 볼 수 있어요.</p>';
@@ -766,12 +778,13 @@ function qaHTML(){
   h+='<button class="add" data-newq>+ 새 질문하기</button>';
   if(qLoading&&!myQ)return h+'<p class="none">불러오는 중…</p>';
   if(!myQ||!myQ.length)return h+'<p class="none">아직 보낸 질문이 없어요.<br>할 일을 펼쳐서 ‘질문하기’를 누르거나 위 버튼으로 물어보세요.</p>';
-  return h+myQ.map(x=>{const as=ansOf(x),tk=tok(x);return `<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>${seen.includes(tk)||(as.length===1&&seen.includes(x.id))?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${qPhotos(x)}${ansHTML(as)}</div>`}).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
- h+=`<input id="faqQ" type="search" placeholder="Q&A 검색 (예: 급여)" value="${esc(faqText)}">`;
+  return h+myQ.map(x=>{const as=ansOf(x),tk=tok(x);return `<div class="qcard"><div class="qh">${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}<span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>${seen.includes(tk)||(as.length===1&&seen.includes(x.id))?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${qPhotos(x)}${ansHTML(as)}</div>`}).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
+ h+=`<div class="faqbar"><select id="faqArea" aria-label="업무 영역"><option value="">전체 영역</option><option value="common"${faqArea==='common'?' selected':''}>공통</option>${FIELDS.map(f=>`<option value="${esc(f.id)}"${faqArea===f.id?' selected':''}>${esc(f.name)}</option>`).join('')}<option value="etc"${faqArea==='etc'?' selected':''}>기타</option></select><input id="faqQ" type="search" placeholder="Q&A 검색" value="${esc(faqText)}"></div>`;
  if(qLoading&&!faq)return h+'<p class="none">불러오는 중…</p>';
- const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!t||(x.item+' '+x.q+' '+ansOf(x).map(y=>y.a).join(' ')).toLowerCase().includes(t));
+ const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!faqArea||areaOf(x).includes(faqArea)).filter(x=>!t||(x.item+' '+x.q+' '+ansOf(x).map(y=>y.a).join(' ')).toLowerCase().includes(t));
  if(!list.length)return h+`<p class="none">${faq&&faq.length?'찾는 내용이 없어요.':'아직 올라온 Q&amp;A가 없어요.'}</p>`;
- return h+list.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span></div><p class="qq">Q. ${esc(x.q)}</p>${ansHTML(ansOf(x))}</div>`).join('')}
+ return h+`<p class="faqn">${list.length}개</p>`+list.map(x=>`<div class="qcard"><div class="qh">${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}</div><p class="qq">Q. ${esc(x.q)}</p>${ansHTML(ansOf(x))}</div>`).join('')}
+$('#list').addEventListener('change',e=>{if(e.target.id==='faqArea'){faqArea=e.target.value;render()}});
 $('#list').addEventListener('input',e=>{if(e.target.id==='faqQ'){faqText=e.target.value;faqFocus=true;render()}});
 $('#list').addEventListener('focusout',e=>{if(e.target.id==='faqQ')faqFocus=false});
 const qDlg=$('#qDlg');let qItem=null;
