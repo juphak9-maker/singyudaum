@@ -777,7 +777,7 @@ function todayHTML(){
  const t=todayOff(),o=tdOff??baseOff(),mt=mineOn(o);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
  if(t<0)h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
  else if(t===SPAN-1)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>오늘이 발령 100일째!</b><span>지금까지 정말 수고 많았어요.</span></div>`;
- else if(t>=SPAN)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>100일 완주!</b><span>이제 내 스케줄러로 써요.<br>달력 날짜를 오른쪽 클릭하면 일정을 넣을 수 있어요.</span></div>`;
+ else if(t===SPAN)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>100일 완주!</b><span>이제 내 스케줄러로 써요.<br>달력 날짜를 오른쪽 클릭하면 일정을 넣을 수 있어요.</span></div>`;
  h+=navRow(o);
  const g=VD().find(x=>x.day===o);
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
