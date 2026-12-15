@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>신규공무원 첫 두 달 체크리스트</title>
-<meta name="claude:search" content="교육행정연구회 신규다움의 체크리스트입니다. 발령일을 넣으면 첫날부터 두 달 동안 날짜별로 해야 할 일을 보여 주는 체크리스트 웹앱입니다. 항목을 눌러 완료 표시를 하고, 항목마다 관련 공문, 첨부자료, 지침을 펼쳐 볼 수 있습니다. 하늘색과 크림색 바탕에 책상에 둘러앉은 사람들 일러스트와 노란 글자 타일이 있는 귀여운 교수자료 스타일입니다. 신규 임용자 온보딩 가이드, 할 일 목록과 비슷합니다.">
+<title>신규공무원 첫 100일 체크리스트</title>
+<meta name="claude:search" content="교육행정연구회 신규다움의 체크리스트입니다. 발령일을 넣으면 첫날부터 100일 동안 날짜별로 해야 할 일을 보여 주는 체크리스트 웹앱입니다. 항목을 눌러 완료 표시를 하고, 항목마다 관련 공문, 첨부자료, 지침을 펼쳐 볼 수 있습니다. 하늘색과 크림색 바탕에 책상에 둘러앉은 사람들 일러스트와 노란 글자 타일이 있는 귀여운 교수자료 스타일입니다. 신규 임용자 온보딩 가이드, 할 일 목록과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -125,6 +125,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .c{height:52px;border-radius:10px;display:grid;place-items:center;align-content:center;gap:2px;font-size:14px;font-weight:600;border:2px solid transparent;background:none;padding:0;color:var(--ink)}
 .c.out{color:#c9b9a6;font-weight:400}
 .c.in{background:var(--cream)}
+.c.aft{background:none}
 .c.has{background:var(--wht);border-color:var(--ink);cursor:pointer}
 .c.has i{width:18px;height:5px;border-radius:9px;background:#ff9e8f}
 .c.has.done{background:var(--yel)}.c.has.done i{background:var(--ink)}
@@ -151,7 +152,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="chd"><button id="prev" aria-label="이전 달">‹</button><h3 id="ym"></h3><button id="next" aria-label="다음 달">›</button></div>
  <div class="grid" id="grid"></div>
  <div class="tip" id="tip" role="tooltip" hidden></div>
- <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span class="lmo" id="lgMo" hidden>날짜별</span><span style="--b:var(--cream)">두 달</span></div>
+ <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span class="lmo" id="lgMo" hidden>날짜별</span><span style="--b:var(--cream)">100일</span></div>
 </div></section>
 <div class="tools" id="tools" hidden>
  <div class="seg" role="group" aria-label="보기">
@@ -357,6 +358,7 @@ html.editing .bar2{top:var(--edh,52px)}
 .hero2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sky);border:2.5px solid var(--ink);border-radius:16px;padding:12px 16px;margin:0 0 14px}
 .hero2 b{font-family:'Jua';font-weight:400;font-size:26px;line-height:1.1}
 .hero2 span{font-weight:600}
+.hero2.done100{background:var(--yel);display:grid;justify-items:center;text-align:center;gap:4px}.hero2.done100 span{font-size:14px;line-height:1.6}
 .sh{font-family:'Jua';font-weight:400;font-size:19px;margin:30px 0 12px}.sh small{font-family:'Noto Sans KR';font-size:13px;color:var(--mut)}
 .none{background:var(--wht);border:2.5px dashed #d8c4a6;border-radius:16px;padding:16px;text-align:center;color:var(--mut);font-weight:600;margin:0 0 10px}
 .sub2{display:block;font-style:normal;font-size:12px;font-weight:600;color:#c4614f}
@@ -536,12 +538,12 @@ let DATA = [
    {kind:'공문',name:'법정의무교육 이수 안내'},
    {kind:'링크',name:'온라인 연수 사이트',url:''}]}
  ]},
- {day:59,label:'두 달',desc:'두 달을 돌아보고 다음을 준비해요.',items:[
+ {day:99,label:'100일',desc:'100일을 돌아보고 다음을 준비해요.',items:[
   {id:'newbie',title:'신규공무원 기본교육 일정 확인',desc:'',refs:[
    {kind:'공문',name:'신규공무원 기본교육 운영 계획'}]},
   {id:'leave',title:'연가 사용 계획 세우기',desc:'',refs:[
    {kind:'지침',name:'복무 관련 지침'}]},
-  {id:'review',title:'선배와 두 달 돌아보기 면담',desc:'',refs:[]}
+  {id:'review',title:'선배와 100일 돌아보기 면담',desc:'',refs:[]}
  ]}
 ];
 /* ============================================================ */
@@ -560,6 +562,7 @@ const startInput=$('#start');
 startInput.value=ls.get(SKEY,'2027-07-01');
 const dateOf=off=>{const d=parse(startInput.value||'2027-07-01');d.setDate(d.getDate()+off);return d};
 const fmt=d=>(d.getMonth()+1)+'. '+d.getDate()+'.('+W[d.getDay()]+')';
+const SPAN=100; // 발령 후 체크리스트 기간(일). 이 뒤로는 내 스케줄러처럼 써요.
 const todayOff=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((t-parse(startInput.value||'2027-07-01'))/864e5)};
 const curGroup=()=>{const t=todayOff();let g=null;for(const x of VD())if(x.day<=t)g=x;return t<0||t>62?null:g};
 const chk='<svg viewBox="0 0 16 16" fill="none" stroke="#3a2e2a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
@@ -616,10 +619,11 @@ const baseOff=()=>{const t=todayOff();return t<0?0:t};
 function dayLabel(o){const t=todayOff();if(t<0)return o===0?'오늘 할 일':(o+1)+'일차 할 일';const r=o-t;
  return r===0?'오늘 할 일':r===1?'내일 할 일':r===-1?'어제 할 일':r===2?'모레 할 일':(dateOf(o).getMonth()+1)+'월 '+dateOf(o).getDate()+'일 할 일'}
 function navRow(o){const hn=HOLIDAYS[toISO(dateOf(o))],pd=isPayday(dateOf(o));
- return `<div class="dnav"><button data-dnav="-1" aria-label="전날 할 일">◀</button><div class="dl"><b>${dayLabel(o)}</b><span>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}${hn?` · <em class="hn2">${esc(hn)}</em>`:''}${pd?' · <em class="pd2">급여일</em>':''}</span></div><button data-dnav="1" aria-label="다음 날 할 일">▶</button></div>`}
+ return `<div class="dnav"><button data-dnav="-1" aria-label="전날 할 일">◀</button><div class="dl"><b>${dayLabel(o)}</b><span>${fmt(dateOf(o))}${o>=0&&o<SPAN?' · '+(o+1)+'일차':''}${hn?` · <em class="hn2">${esc(hn)}</em>`:''}${pd?' · <em class="pd2">급여일</em>':''}</span></div><button data-dnav="1" aria-label="다음 날 할 일">▶</button></div>`}
 function todayHTML(){
  const t=todayOff(),o=tdOff??baseOff(),mt=mineOn(o);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
  if(t<0)h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
+ else if(t>=SPAN)h+=`<div class="hero2 done100"><b>100일 완주!</b><span>이제 내 스케줄러로 써요.<br>달력 날짜를 오른쪽 클릭하면 일정을 넣을 수 있어요.</span></div>`;
  h+=navRow(o);
  const g=VD().find(x=>x.day===o);
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
@@ -649,7 +653,7 @@ function render(){
  if(view==='qa'){$('#list').innerHTML=qaHTML();const f=$('#faqQ');if(f&&faqFocus){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
  if(view==='today')html=todayHTML();
  else if(view==='cal'){
-  if(sel==null){const t=todayOff();sel=(t>=0&&t<=59)?t:0}
+  if(sel==null){const t=todayOff();sel=t>=0?t:0}
   drawCal();html=dayHTML(sel)}
  else{
   html=VD().map(g=>{const items=g.items.filter(i=>match(i)&&(filter==='all'||!checks[i.id]));return items.length?groupHTML(g,items):''}).join('');
@@ -780,7 +784,7 @@ function showMenu(x,y,el){const card=el.closest('[data-item]');if(!card)return f
 const hideMenu=()=>{cmenu.hidden=true};
 let cmDay=null;
 function showDayMenu(x,y,o){cmDay=o;cmItem=null;const d=dateOf(o),hn=HOLIDAYS[toISO(d)];
- cmenu.innerHTML=`<div class="cmh">${fmt(d)}${o>=0&&o<=59?' · '+(o+1)+'일차':''}${hn?' · '+esc(hn):''}</div><button class="q" role="menuitem" data-m="addday">이날 내 할 일 추가</button>${EDIT?'<button role="menuitem" data-m="newitem">이날 신규 할 일 추가 (모두에게)</button>':''}<button role="menuitem" data-m="viewday">이날 할 일 보기</button>`;
+ cmenu.innerHTML=`<div class="cmh">${fmt(d)}${o>=0&&o<SPAN?' · '+(o+1)+'일차':''}${hn?' · '+esc(hn):''}</div><button class="q" role="menuitem" data-m="addday">이날 내 할 일 추가</button>${EDIT?'<button role="menuitem" data-m="newitem">이날 신규 할 일 추가 (모두에게)</button>':''}<button role="menuitem" data-m="viewday">이날 할 일 보기</button>`;
  tip.hidden=true;cmenu.hidden=false;const w=cmenu.offsetWidth,h=cmenu.offsetHeight;
  cmenu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';cmenu.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';setTimeout(()=>{const b=cmenu.querySelector('button');b&&b.focus()},0)}
 $('#grid').addEventListener('contextmenu',e=>{const c=e.target.closest('[data-go]');if(!c)return;e.preventDefault();showDayMenu(e.clientX,e.clientY,+c.dataset.go)});
@@ -830,18 +834,18 @@ $('#apX').addEventListener('click',()=>$('#ap').hidden=true);
 if(API_URL){loadMine();
  setInterval(()=>{if(myQ&&myQ.length&&(!document.hidden||myQ.some(x=>!ansOf(x).length)))loadMine(true)},45000);   // 질문이 있을 때만 확인 (창을 내려 두면 답변 기다리는 질문이 있을 때만)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&myQ&&myQ.length)loadMine(true)})}
-function initMonth(){const t=todayOff(),d=(t>=0&&t<=62)?dateOf(t):dateOf(0);cm={y:d.getFullYear(),m:d.getMonth()}}
+function initMonth(){const t=todayOff(),d=t>=0?dateOf(t):dateOf(0);cm={y:d.getFullYear(),m:d.getMonth()}}
 function drawCal(){
  if(!cm)initMonth();
- const s0=dateOf(0),s1=dateOf(59),bd=byDay(),mo={};mine.filter(m=>!(m.end&&m.end>m.date)).forEach(m=>{const o=mOff(m);mo[o]=mo[o]||[];mo[o].push(m)});
+ const s0=dateOf(0),bd=byDay(),mo={};mine.filter(m=>!(m.end&&m.end>m.date)).forEach(m=>{const o=mOff(m);mo[o]=mo[o]||[];mo[o].push(m)});
  const tOff=todayOff(),first=new Date(cm.y,cm.m,1),last=new Date(cm.y,cm.m+1,0).getDate();
  $('#ym').textContent=cm.y+'년 '+(cm.m+1)+'월';
  $('#prev').disabled=new Date(cm.y,cm.m,1)<=new Date(s0.getFullYear(),s0.getMonth(),1);
- $('#next').disabled=new Date(cm.y,cm.m,1)>=new Date(s1.getFullYear(),s1.getMonth(),1);
+ $('#next').disabled=false;
  let h=[...W].map(w=>`<div class="wk">${w}</div>`).join('');
  for(let i=0;i<first.getDay();i++)h+='<div></div>';
  for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),g=bd[o],ms=mo[o]||[];let c='c'+(dt.getDay()===0?' sun':'');
-  c+=(o<0||o>59)?' out':' in';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';const mall=monthlyAll(dt),mon=mall.filter(x=>!x.range);
+  c+=o<0?' out':o<SPAN?' in':' aft';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';const mall=monthlyAll(dt),mon=mall.filter(x=>!x.range);
   const T=dt.getTime(),spans=[...VD().flatMap(gg=>gg.items.filter(it=>it.end&&gg.day<=o&&o<=it.end).map(it=>({s:gg.day===o,e:it.end===o,dn:!!checks[it.id]}))),...mall.filter(x=>x.range).map(x=>({s:x.s.getTime()===T,e:x.e.getTime()===T,dn:!!checks[x.id]})),...mine.filter(m=>m.end&&m.end>m.date&&mOff(m)<=o&&o<=mEnd(m)).map(m=>({s:mOff(m)===o,e:mEnd(m)===o,dn:!!m.done}))];
   const pbar=spans.length?`<b class="pb${spans.some(x=>x.s)?' s':''}${spans.some(x=>x.e)?' e':''}${spans.every(x=>x.dn)?' dn':''}"></b>`:'';
   if(o===0)c+=' first';if(o===tOff)c+=' today';if(o===sel)c+=' sel';
@@ -851,7 +855,7 @@ function drawCal(){
 }
 const tip=$('#tip'),canHover=matchMedia('(hover:hover)').matches;
 function showTip(b){const o=+b.dataset.go,g=byDay()[o],ms=mineOn(o);
- const hn=HOLIDAYS[toISO(dateOf(o))];let h=`<b>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}</b>${hn?`<p class="thol">${esc(hn)}</p>`:''}${isPayday(dateOf(o))?'<p class="tpay">급여 지급일</p>':''}`;
+ const hn=HOLIDAYS[toISO(dateOf(o))];let h=`<b>${fmt(dateOf(o))}${o>=0&&o<SPAN?' · '+(o+1)+'일차':''}</b>${hn?`<p class="thol">${esc(hn)}</p>`:''}${isPayday(dateOf(o))?'<p class="tpay">급여 지급일</p>':''}`;
  const li=[...(g?g.items.map(i=>`<li class="${checks[i.id]?'ok':''}">${esc(i.title)}${i.end?` <small>(~${i.end+1}일차)</small>`:''}</li>`):[]),...spanOn(o).map(i=>`<li class="pd">${esc(i.title)} <small>(${i._s+1}~${i.end+1}일차 중 ${o-i._s+1}일째)</small></li>`),...monthlyOn(dateOf(o)).map(i=>`<li class="mo${checks[i.id]?' ok':''}">${esc(i.title)}${i.range?` <small>(${i.e.getDate()}일 마감)</small>`:''}</li>`),...ms.map(m=>`<li class="m${m.done?' ok':''}">${esc(m.title)}</li>`)];
  h+=li.length?`<ul>${li.join('')}</ul>`:'<p>할 일이 없어요</p>';
  tip.innerHTML=h;tip.hidden=false;
