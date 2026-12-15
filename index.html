@@ -765,8 +765,17 @@ function showMenu(x,y,el){const card=el.closest('[data-item]');if(!card)return f
  cmenu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';cmenu.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
  setTimeout(()=>{const b=cmenu.querySelector('button');b&&b.focus()},0);return true}
 const hideMenu=()=>{cmenu.hidden=true};
+let cmDay=null;
+function showDayMenu(x,y,o){cmDay=o;cmItem=null;const d=dateOf(o),hn=HOLIDAYS[toISO(d)];
+ cmenu.innerHTML=`<div class="cmh">${fmt(d)}${o>=0&&o<=59?' · '+(o+1)+'일차':''}${hn?' · '+esc(hn):''}</div><button class="q" role="menuitem" data-m="addday">이날 내 할 일 추가</button>${EDIT?'<button role="menuitem" data-m="newitem">이날 신규 할 일 추가 (모두에게)</button>':''}<button role="menuitem" data-m="viewday">이날 할 일 보기</button>`;
+ tip.hidden=true;cmenu.hidden=false;const w=cmenu.offsetWidth,h=cmenu.offsetHeight;
+ cmenu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';cmenu.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';setTimeout(()=>{const b=cmenu.querySelector('button');b&&b.focus()},0)}
+$('#grid').addEventListener('contextmenu',e=>{const c=e.target.closest('[data-go]');if(!c)return;e.preventDefault();showDayMenu(e.clientX,e.clientY,+c.dataset.go)});
+{let lp2=null,xy2=null;$('#grid').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const c=e.target.closest('[data-go]');if(!c)return;xy2=[e.clientX,e.clientY];clearTimeout(lp2);lp2=setTimeout(()=>showDayMenu(xy2[0],xy2[1],+c.dataset.go),550)});
+ $('#grid').addEventListener('pointerup',()=>clearTimeout(lp2));$('#grid').addEventListener('pointermove',e=>{if(xy2&&Math.hypot(e.clientX-xy2[0],e.clientY-xy2[1])>10)clearTimeout(lp2)})}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest||!e.target.closest('#list'))return;if(e.target.closest('a'))return;if(showMenu(e.clientX,e.clientY,e.target))e.preventDefault()});
 cmenu.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,it=cmItem;hideMenu();
+ if(m==='addday'){openAdd(toISO(dateOf(cmDay)));return}if(m==='viewday'){sel=cmDay;render();return}if(m==='newitem'){edOpen(null,cmDay);return}
  if(m==='ask')openQ(it);else if(m==='askref')openQ(it,cmRef);
  else if(m==='ck'){checks[it.id]=!checks[it.id];if(!checks[it.id])delete checks[it.id];ls.set(KEY,checks);render()}
  else if(m==='op'){open.has(it.id)?open.delete(it.id):open.add(it.id);render()}});
