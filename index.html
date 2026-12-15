@@ -143,7 +143,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="chd"><button id="prev" aria-label="이전 달">‹</button><h3 id="ym"></h3><button id="next" aria-label="다음 달">›</button></div>
  <div class="grid" id="grid"></div>
  <div class="tip" id="tip" role="tooltip" hidden></div>
- <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span style="--b:var(--cream)">두 달</span></div>
+ <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span class="lmo" id="lgMo" hidden>월별</span><span style="--b:var(--cream)">두 달</span></div>
 </div></section>
 <div class="tools" id="tools" hidden>
  <div class="seg" role="group" aria-label="보기">
@@ -185,6 +185,11 @@ p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.c s{display:block;width:6px;height:6px;border-radius:9px;background:#8a6bd1;text-decoration:none}
+.legend .lmo::before{background:#8a6bd1;border-radius:9px;border:0}
+.tip li.mo::before{border-color:#8a6bd1;border-radius:3px}.tip li.mo.ok::before{background:#8a6bd1}
+.day h2 .d.mo{background:#e7dcff}
+.ck.nock{width:22px}
 .dnav{display:flex;align-items:center;gap:8px;background:var(--sky);border:2.5px solid var(--ink);border-radius:16px;padding:10px 8px;margin:0 0 16px}
 .hero2+.dnav{background:var(--wht)}
 .dnav button{flex:none;width:42px;height:42px;border-radius:99px;border:2px solid var(--ink);background:var(--wht);font-size:14px;cursor:pointer;color:var(--ink)}
@@ -498,9 +503,21 @@ const offOf=d=>Math.round((d-parse(startInput.value||'2027-07-01'))/864e5);
 const mOff=m=>offOf(parse(m.date));
 const mineOn=o=>mine.filter(m=>mOff(m)===o);
 const addBtn=o=>`<button class="add" data-add="${toISO(dateOf(o))}">+ 내 할 일 추가</button>`;
-function itemHTML(i,sub){const ok=!!checks[i.id],op=open.has(i.id);
+/* ---------- 월별 업무 (매달 정해진 날에 하는 일) ---------- */
+let MONTHLY=[];
+function monthTarget(r,y,m){const last=new Date(y,m+1,0).getDate();const d=new Date(y,m,r.day==='말일'?last:Math.min(+r.day,last));
+ const off=x=>x.getDay()===0||x.getDay()===6||HOLIDAYS[toISO(x)];
+ if(r.shift==='prev')while(off(d))d.setDate(d.getDate()-1);else if(r.shift==='next')while(off(d))d.setDate(d.getDate()+1);return d}
+function monthlyOn(dt){const y=dt.getFullYear(),m=dt.getMonth(),out=[];
+ for(const r of MONTHLY){if(!vis(r))continue;
+  for(const mm of [m-1,m,m+1]){const yy=y+Math.floor(mm/12),m2=((mm%12)+12)%12;if(r.months.length&&!r.months.includes(m2+1))continue;
+   const t=monthTarget(r,yy,m2);if(t.getFullYear()===y&&t.getMonth()===m&&t.getDate()===dt.getDate())out.push({...r,id:r.id+'@'+yy+'-'+pad(m2+1),rule:r.id})}}
+ return out}
+const ruleText=r=>(r.months.length?r.months.join('·')+'월':'매월')+' '+(r.day==='말일'?'말일':r.day+'일')+(r.shift==='prev'?' (휴일이면 전 평일)':r.shift==='next'?' (휴일이면 다음 평일)':'');
+function findItem(id){const a=DATA.flatMap(g=>g.items).find(x=>x.id===id);if(a)return a;const [rid,ym]=String(id).split('@');const r=MONTHLY.find(x=>x.id===rid);return r?{...r,id}:null}
+function itemHTML(i,sub,nock){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map((r,ri)=>`<li data-ref="${ri}"><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
- return `<div class="item${ok?' ok':''}${op?' open':''}" data-item="${esc(i.id)}"><div class="top"><button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}${esc(i.title)}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
+ return `<div class="item${ok?' ok':''}${op?' open':''}" data-item="${esc(i.id)}"><div class="top">${nock?'<span class="ck nock" aria-hidden="true"></span>':`<button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button>`}<button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}${esc(i.title)}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
 function mineHTML(m,sub){const k='m'+m.id,op=open.has(k);
  return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}</b></span><span class="n"><span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
@@ -518,8 +535,9 @@ function todayHTML(){
  const g=VD().find(x=>x.day===o);
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
  if(g)h+=g.items.map(i=>itemHTML(i)).join('');
+ const mo=monthlyOn(dateOf(o));h+=mo.map(i=>itemHTML(i,'월별 업무 · '+ruleText(i))).join('');
  h+=mt.map(m=>mineHTML(m)).join('');
- if(!g&&!mt.length)h+=`<p class="none">${o===t?'오늘은':'이날은'} 정해진 일이 없어요.</p>`;
+ if(!g&&!mt.length&&!mo.length)h+=`<p class="none">${o===t?'오늘은':'이날은'} 정해진 일이 없어요.</p>`;
  h+=addBtn(o);
  if(tdOff!==null)h+='<button class="back" data-dtoday>오늘로 돌아가기</button>';
  if(o!==t||t<0)return h;
@@ -529,8 +547,8 @@ function todayHTML(){
  const nx=VD().find(x=>x.day>t);
  if(nx)h+=`<button class="next" data-cal="${nx.day}"><span>다음 할 일</span><b>${nx.day+1}일차 · ${fmt(dateOf(nx.day))} · ${nx.items.length}개</b><span aria-hidden="true">›</span></button>`;
  return h}
-function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))];
- let h=g?groupHTML(g,g.items,ms):`<section class="day"><h2>${fmt(dateOf(o))}${o===todayOff()?' <span class="tag">오늘</span>':''}</h2>`+(ms.length?ms.map(m=>mineHTML(m)).join(''):'<p class="none">이날은 정해진 일이 없어요.</p>')+'</section>';
+function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))],mo=monthlyOn(dateOf(o)),moH=mo.map(i=>itemHTML(i,'월별 업무 · '+ruleText(i))).join('');
+ let h=g?groupHTML(g,g.items,ms).replace(/<\/section>$/,moH+'</section>'):`<section class="day"><h2>${fmt(dateOf(o))}${o===todayOff()?' <span class="tag">오늘</span>':''}</h2>`+moH+(ms.length?ms.map(m=>mineHTML(m)).join(''):(mo.length?'':'<p class="none">이날은 정해진 일이 없어요.</p>'))+'</section>';
  if(hn)h=h.replace('</h2>',` <span class="htag">${esc(hn)}</span></h2>`);
  if(isPayday(dateOf(o)))h=h.replace('</h2>',' <span class="ptag">급여일</span></h2>');
  return h.replace(/<\/section>$/,addBtn(o)+'</section>')}
@@ -547,6 +565,7 @@ function render(){
   drawCal();html=dayHTML(sel)}
  else{
   html=VD().map(g=>{const items=g.items.filter(i=>match(i)&&(filter==='all'||!checks[i.id]));return items.length?groupHTML(g,items):''}).join('');
+  const mr=MONTHLY.filter(r=>vis(r)&&match(r));if(mr.length)html+=`<section class="day"><h2><span class="d mo">매월</span> 월별 업무 <small>달력의 그날에 체크해요</small></h2>`+mr.map(r=>itemHTML(r,ruleText(r),true)).join('')+'</section>';
   const ms=mine.filter(m=>match(m)&&(filter==='all'||!m.done)).sort((a,b)=>a.date<b.date?-1:1);
   if(ms.length)html+=`<section class="day"><h2><span class="d">내 할 일</span> <small>${ms.length}개</small></h2>`+ms.map(m=>mineHTML(m,fmt(parse(m.date)))).join('')+'</section>';
   if(!html)html='<p class="empty">'+(filter==='left'&&!q?'모두 끝냈어요! 수고 많았어요.':'찾는 항목이 없어요.')+'</p>';
@@ -570,7 +589,7 @@ $('#list').addEventListener('click',e=>{
  const ad=e.target.closest('[data-add]');if(ad){openAdd(ad.dataset.add);return}
  const ed=e.target.closest('[data-edit]');if(ed){openAdd('',mine.find(x=>x.id===ed.dataset.edit));return}
  const dl=e.target.closest('[data-del]');if(dl){const id=dl.dataset.del;ask('이 할 일을 지울까요?',()=>{mine=mine.filter(x=>x.id!==id);saveMine();render()});return}
- const qa=e.target.closest('[data-ask]');if(qa){const it=DATA.flatMap(g=>g.items).find(x=>x.id===qa.dataset.ask);openQ(it);return}
+ const qa=e.target.closest('[data-ask]');if(qa){openQ(findItem(qa.dataset.ask));return}
  if(e.target.closest('[data-newq]')){openQ(null);return}
  const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();qtab==='faq'?loadFaq():loadMine();return}
  if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():loadMine();return}
@@ -635,10 +654,10 @@ function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeou
 /* 오른쪽 클릭 메뉴 */
 const cmenu=$('#cm');let cmItem=null,cmRef='';
 const allItems=()=>DATA.flatMap(g=>g.items);
-function showMenu(x,y,el){const card=el.closest('[data-item]');if(!card)return false;const it=allItems().find(i=>i.id===card.dataset.item);if(!it)return false;
+function showMenu(x,y,el){const card=el.closest('[data-item]');if(!card)return false;const it=findItem(card.dataset.item);if(!it)return false;
  const li=el.closest('[data-ref]');cmItem=it;cmRef=li?(it.refs[+li.dataset.ref]||{}).name||'':'';
  const ok=!!checks[it.id],op=open.has(it.id);
- cmenu.innerHTML=`<div class="cmh">${esc(it.title)}</div><button class="q" role="menuitem" data-m="ask">이 업무 질문하기</button>${cmRef?`<button role="menuitem" data-m="askref">이 자료 질문하기 · ${esc(cmRef)}</button>`:''}<button role="menuitem" data-m="ck">${ok?'완료 표시 지우기':'완료로 체크하기'}</button>${it.refs.length?`<button role="menuitem" data-m="op">${op?'자료 접기':'자료 펼치기'}</button>`:''}`;
+ cmenu.innerHTML=`<div class="cmh">${esc(it.title)}</div><button class="q" role="menuitem" data-m="ask">이 업무 질문하기</button>${cmRef?`<button role="menuitem" data-m="askref">이 자료 질문하기 · ${esc(cmRef)}</button>`:''}${MONTHLY.some(r=>r.id===it.id)?'':`<button role="menuitem" data-m="ck">${ok?'완료 표시 지우기':'완료로 체크하기'}</button>`}${it.refs.length?`<button role="menuitem" data-m="op">${op?'자료 접기':'자료 펼치기'}</button>`:''}`;
  cmenu.hidden=false;const w=cmenu.offsetWidth,h=cmenu.offsetHeight;
  cmenu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';cmenu.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
  setTimeout(()=>{const b=cmenu.querySelector('button');b&&b.focus()},0);return true}
@@ -697,16 +716,16 @@ function drawCal(){
  let h=[...W].map(w=>`<div class="wk">${w}</div>`).join('');
  for(let i=0;i<first.getDay();i++)h+='<div></div>';
  for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),g=bd[o],ms=mo[o]||[];let c='c'+(dt.getDay()===0?' sun':'');
-  c+=(o<0||o>59)?' out':' in';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';
+  c+=(o<0||o>59)?' out':' in';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';const mon=monthlyOn(dt);
   if(o===0)c+=' first';if(o===tOff)c+=' today';if(o===sel)c+=' sel';
   let k=0,n=0;if(g){n=g.items.length;k=g.items.filter(i=>checks[i.id]).length;c+=' has'+(n&&k===n?' done':'')}
-  h+=`<button class="${c}" data-go="${o}" aria-label="${cm.m+1}월 ${d}일${hn?' '+hn:''}${pd?' 급여일':''}${g?' '+esc(g.label)+' '+k+'/'+n:''}${ms.length?' 내 할 일 '+ms.length+'개':''}">${d}${hn?`<small class="hn">${esc(hn.replace('대체공휴일','대체휴일'))}</small>`:''}${pd?'<small class="pdn">급여일</small>':''}<span class="dots">${g?'<i></i>':''}${ms.length?'<u></u>':''}</span></button>`}
- $('#grid').innerHTML=h;$('#lgPay').hidden=!(myFields||[]).includes('pay');
+  h+=`<button class="${c}" data-go="${o}" aria-label="${cm.m+1}월 ${d}일${hn?' '+hn:''}${pd?' 급여일':''}${g?' '+esc(g.label)+' '+k+'/'+n:''}${ms.length?' 내 할 일 '+ms.length+'개':''}${mon.length?' 월별 업무 '+mon.length+'개':''}">${d}${hn?`<small class="hn">${esc(hn.replace('대체공휴일','대체휴일'))}</small>`:''}${pd?'<small class="pdn">급여일</small>':''}<span class="dots">${g?'<i></i>':''}${mon.length?'<s></s>':''}${ms.length?'<u></u>':''}</span></button>`}
+ $('#grid').innerHTML=h;$('#lgPay').hidden=!(myFields||[]).includes('pay');$('#lgMo').hidden=!MONTHLY.some(vis);
 }
 const tip=$('#tip'),canHover=matchMedia('(hover:hover)').matches;
 function showTip(b){const o=+b.dataset.go,g=byDay()[o],ms=mineOn(o);
  const hn=HOLIDAYS[toISO(dateOf(o))];let h=`<b>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}</b>${hn?`<p class="thol">${esc(hn)}</p>`:''}${isPayday(dateOf(o))?'<p class="tpay">급여 지급일</p>':''}`;
- const li=[...(g?g.items.map(i=>`<li class="${checks[i.id]?'ok':''}">${esc(i.title)}</li>`):[]),...ms.map(m=>`<li class="m${m.done?' ok':''}">${esc(m.title)}</li>`)];
+ const li=[...(g?g.items.map(i=>`<li class="${checks[i.id]?'ok':''}">${esc(i.title)}</li>`):[]),...monthlyOn(dateOf(o)).map(i=>`<li class="mo${checks[i.id]?' ok':''}">${esc(i.title)}</li>`),...ms.map(m=>`<li class="m${m.done?' ok':''}">${esc(m.title)}</li>`)];
  h+=li.length?`<ul>${li.join('')}</ul>`:'<p>할 일이 없어요</p>';
  tip.innerHTML=h;tip.hidden=false;
  const box=tip.parentElement.getBoundingClientRect(),r=b.getBoundingClientRect(),w=tip.offsetWidth,th=tip.offsetHeight;
@@ -741,6 +760,12 @@ $('#scClose').addEventListener('click',()=>scDlg.close());
 $('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0);if(myFields===null)setTimeout(openFields,300)});
 /* ---------- 선배들이 시트에 적은 체크리스트 불러오기 ---------- */
 const CLKEY='onb-cl-v1';
+function fieldIds(v){return String(v||'').split(/[,·\/]/).map(x=>x.trim()).filter(x=>x&&x!=='공통').map(nm=>{let f=FIELDS.find(y=>y.name===nm||y.id===nm);if(!f){f={id:nm,name:nm};FIELDS.push(f)}return f.id})}
+function applyMonthly(list){if(!Array.isArray(list))return false;const m={};
+ for(const r of list){let x=m[r.id];if(!x){const fl=fieldIds(r.field);x=m[r.id]={id:r.id,months:r.months||[],day:r.day,shift:r.shift||'',title:r.title,desc:r.desc||'',refs:[]};if(fl.length)x.field=fl}
+  else if(r.desc&&!x.desc)x.desc=r.desc;
+  if(r.name||r.url)x.refs.push({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||'자료 보기',url:r.url||''})}
+ MONTHLY=Object.values(m);return true}
 function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false;
  const byD={};
  for(const r of list){const d=Math.round(+r.day)-1;if(!(d>=0))continue;
@@ -752,9 +777,9 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
   else if(r.desc&&!it.desc)it.desc=r.desc;
   if(r.name||r.url)it.refs.push({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||'자료 보기',url:r.url||''})}
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
-try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');applyChecklist(c)}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 render();
-if(API_URL)api({action:'checklist'}).then(j=>{if(applyChecklist(j.list)){try{localStorage.setItem(CLKEY,JSON.stringify(j.list))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
+if(API_URL)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
 }
 </script>
 </body>
