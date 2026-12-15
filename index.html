@@ -242,7 +242,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .st{border-radius:99px;padding:0 8px;border:1.5px solid var(--ink);color:var(--ink)}.st.w{background:#fde2dc}.st.d{background:var(--yel)}
 .qcard .qq{margin:0;font-weight:600;white-space:pre-wrap}
 .qcard .aa{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--cream);border:2px solid var(--ink);white-space:pre-wrap;font-size:15px}
-.qcard .aa::before{content:'답변';display:block;font-family:'Jua';font-size:15px;margin-bottom:2px}
+.qcard .aa::before{content:attr(data-by);display:block;font-family:'Jua';font-size:15px;margin-bottom:2px}
 .qcard .new{background:#e8452c;color:#fff;border-radius:99px;padding:0 8px}
 #faqQ{width:100%;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-size:16px;margin-bottom:10px}
 .sc{max-width:420px;width:calc(100% - 24px)}.sc h3{margin:0 0 4px;font-weight:400;font-size:22px}
@@ -596,12 +596,12 @@ function qaHTML(){
   h+='<button class="add" data-newq>+ 새 질문하기</button>';
   if(qLoading&&!myQ)return h+'<p class="none">불러오는 중…</p>';
   if(!myQ||!myQ.length)return h+'<p class="none">아직 보낸 질문이 없어요.<br>할 일을 펼쳐서 ‘질문하기’를 누르거나 위 버튼으로 물어보세요.</p>';
-  return h+myQ.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?`<span class="st d">답변 완료</span>${seen.includes(x.id)?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${x.imgs?`<span class="pc">사진 ${x.imgs}장 첨부</span>`:''}${x.a?`<p class="aa">${esc(x.a)}</p>`:''}</div>`).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
+  return h+myQ.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?`<span class="st d">답변 완료</span>${seen.includes(x.id)?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${x.imgs?`<span class="pc">사진 ${x.imgs}장 첨부</span>`:''}${x.a?`<p class="aa" data-by="${esc(x.by?x.by+'의 답변':'답변')}">${esc(x.a)}</p>`:''}</div>`).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
  h+=`<input id="faqQ" type="search" placeholder="Q&A 검색 (예: 급여)" value="${esc(faqText)}">`;
  if(qLoading&&!faq)return h+'<p class="none">불러오는 중…</p>';
  const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!t||(x.item+' '+x.q+' '+x.a).toLowerCase().includes(t));
  if(!list.length)return h+`<p class="none">${faq&&faq.length?'찾는 내용이 없어요.':'아직 올라온 Q&amp;A가 없어요.'}</p>`;
- return h+list.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span></div><p class="qq">Q. ${esc(x.q)}</p><p class="aa">${esc(x.a)}</p></div>`).join('')}
+ return h+list.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span></div><p class="qq">Q. ${esc(x.q)}</p><p class="aa" data-by="${esc(x.by?x.by+'의 답변':'답변')}">${esc(x.a)}</p></div>`).join('')}
 $('#list').addEventListener('input',e=>{if(e.target.id==='faqQ'){faqText=e.target.value;faqFocus=true;render()}});
 $('#list').addEventListener('focusout',e=>{if(e.target.id==='faqQ')faqFocus=false});
 const qDlg=$('#qDlg');let qItem=null;
