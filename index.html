@@ -372,7 +372,7 @@ html.editing .bar2{top:var(--edh,52px)}
 @keyframes pPop{from{transform:scale(.4);opacity:0}}
 @keyframes pJump{0%{transform:translateY(0)}40%{transform:translateY(-14px)}100%{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){#party,#party .pcard,#party .pt span{animation:none}}
-.hero2.done100{background:var(--yel);display:grid;justify-items:center;text-align:center;gap:4px}.hero2.done100 span{font-size:14px;line-height:1.6}
+.hero2.done100,#list .hero2.done100{background:var(--yel);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}.hero2.done100>*{text-align:center;width:100%}.hero2.done100 b{font-family:'Jua',sans-serif;font-weight:400}.hero2.done100 span{font-size:14px;line-height:1.6}
 .sh{font-family:'Jua';font-weight:400;font-size:19px;margin:30px 0 12px}.sh small{font-family:'Noto Sans KR';font-size:13px;color:var(--mut)}
 .none{background:var(--wht);border:2.5px dashed #d8c4a6;border-radius:16px;padding:16px;text-align:center;color:var(--mut);font-weight:600;margin:0 0 10px}
 .sub2{display:block;font-style:normal;font-size:12px;font-weight:600;color:#c4614f}
@@ -637,8 +637,8 @@ function navRow(o){const hn=HOLIDAYS[toISO(dateOf(o))],pd=isPayday(dateOf(o));
 function todayHTML(){
  const t=todayOff(),o=tdOff??baseOff(),mt=mineOn(o);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
  if(t<0)h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
- else if(t===SPAN-1)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기"><b>오늘이 발령 100일째!</b><span>지금까지 정말 수고 많았어요.</span></div>`;
- else if(t>=SPAN)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기"><b>100일 완주!</b><span>이제 내 스케줄러로 써요.<br>달력 날짜를 오른쪽 클릭하면 일정을 넣을 수 있어요.</span></div>`;
+ else if(t===SPAN-1)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>오늘이 발령 100일째!</b><span>지금까지 정말 수고 많았어요.</span></div>`;
+ else if(t>=SPAN)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>100일 완주!</b><span>이제 내 스케줄러로 써요.<br>달력 날짜를 오른쪽 클릭하면 일정을 넣을 수 있어요.</span></div>`;
  h+=navRow(o);
  const g=VD().find(x=>x.day===o);
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
