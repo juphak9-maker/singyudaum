@@ -577,14 +577,17 @@ let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().t
 let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
 async function api(body){let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
  let j;try{j=await r.json()}catch(e){throw new Error('질문함(구글)이 응답하지 않아요. 관리자에게 알려 주세요.')}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
-function badge(){const n=(myQ||[]).filter(x=>x.a&&!seen.includes(x.id)).length;const b=$('#qBadge');b.hidden=!n;b.textContent=n}
+const ansOf=x=>Array.isArray(x.answers)?x.answers:(x.a?[{a:x.a,by:x.by,atime:x.atime}]:[]);
+const tok=x=>x.id+'#'+ansOf(x).length;
+const ansHTML=as=>as.map(y=>`<p class="aa" data-by="${esc(y.by?y.by+'의 답변':'답변')}">${esc(y.a)}</p>`).join('');
+function badge(){const n=(myQ||[]).filter(x=>ansOf(x).length&&!seen.includes(tok(x))&&!(ansOf(x).length===1&&seen.includes(x.id))).length;const b=$('#qBadge');b.hidden=!n;b.textContent=n}
 const NKEY='onb-qnoti-v1';let notified=ls.get(NKEY,[]);if(!Array.isArray(notified))notified=[];
 async function loadMine(silent){if(!API_URL)return;if(!silent){qLoading=true;qErr='';if(view==='qa')render()}
  try{myQ=(await api({action:'mine',key:qkey})).list}catch(e){if(!silent)qErr='질문을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
  qLoading=false;badge();if(view==='qa'&&!(silent&&document.activeElement&&document.activeElement.id==='faqQ'))render();
- const fresh=(myQ||[]).filter(x=>x.a&&!seen.includes(x.id)&&!notified.includes(x.id));
- if(fresh.length){notified=[...notified,...fresh.map(x=>x.id)];ls.set(NKEY,notified);answerPop(fresh)}
- if(view==='qa'&&qtab==='mine'&&myQ){const ids=myQ.filter(x=>x.a).map(x=>x.id);if(ids.some(i=>!seen.includes(i))){setTimeout(()=>{seen=[...new Set([...seen,...ids])];ls.set(SEENKEY,seen);badge()},1500)}}}
+ const fresh=(myQ||[]).filter(x=>ansOf(x).length&&!seen.includes(tok(x))&&!notified.includes(tok(x))&&!(ansOf(x).length===1&&(seen.includes(x.id)||notified.includes(x.id))));
+ if(fresh.length){notified=[...notified,...fresh.map(tok)];ls.set(NKEY,notified);answerPop(fresh)}
+ if(view==='qa'&&qtab==='mine'&&myQ){const ids=myQ.filter(x=>ansOf(x).length).map(tok);if(ids.some(i=>!seen.includes(i))){setTimeout(()=>{seen=[...new Set([...seen,...ids])];ls.set(SEENKEY,seen);badge()},1500)}}}
 async function loadFaq(){if(!API_URL)return;qLoading=true;qErr='';if(view==='qa')render();
  try{faq=(await api({action:'faq'})).list}catch(e){qErr='Q&A를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
  qLoading=false;if(view==='qa')render()}
@@ -596,12 +599,12 @@ function qaHTML(){
   h+='<button class="add" data-newq>+ 새 질문하기</button>';
   if(qLoading&&!myQ)return h+'<p class="none">불러오는 중…</p>';
   if(!myQ||!myQ.length)return h+'<p class="none">아직 보낸 질문이 없어요.<br>할 일을 펼쳐서 ‘질문하기’를 누르거나 위 버튼으로 물어보세요.</p>';
-  return h+myQ.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?`<span class="st d">답변 완료</span>${seen.includes(x.id)?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${x.imgs?`<span class="pc">사진 ${x.imgs}장 첨부</span>`:''}${x.a?`<p class="aa" data-by="${esc(x.by?x.by+'의 답변':'답변')}">${esc(x.a)}</p>`:''}</div>`).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
+  return h+myQ.map(x=>{const as=ansOf(x),tk=tok(x);return `<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>${seen.includes(tk)||(as.length===1&&seen.includes(x.id))?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${(Array.isArray(x.imgs)?x.imgs.length:+x.imgs||0)?`<span class="pc">사진 ${Array.isArray(x.imgs)?x.imgs.length:+x.imgs}장 첨부</span>`:''}${ansHTML(as)}</div>`}).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
  h+=`<input id="faqQ" type="search" placeholder="Q&A 검색 (예: 급여)" value="${esc(faqText)}">`;
  if(qLoading&&!faq)return h+'<p class="none">불러오는 중…</p>';
- const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!t||(x.item+' '+x.q+' '+x.a).toLowerCase().includes(t));
+ const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!t||(x.item+' '+x.q+' '+ansOf(x).map(y=>y.a).join(' ')).toLowerCase().includes(t));
  if(!list.length)return h+`<p class="none">${faq&&faq.length?'찾는 내용이 없어요.':'아직 올라온 Q&amp;A가 없어요.'}</p>`;
- return h+list.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span></div><p class="qq">Q. ${esc(x.q)}</p><p class="aa" data-by="${esc(x.by?x.by+'의 답변':'답변')}">${esc(x.a)}</p></div>`).join('')}
+ return h+list.map(x=>`<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span></div><p class="qq">Q. ${esc(x.q)}</p>${ansHTML(ansOf(x))}</div>`).join('')}
 $('#list').addEventListener('input',e=>{if(e.target.id==='faqQ'){faqText=e.target.value;faqFocus=true;render()}});
 $('#list').addEventListener('focusout',e=>{if(e.target.id==='faqQ')faqFocus=false});
 const qDlg=$('#qDlg');let qItem=null;
@@ -663,8 +666,8 @@ function openAnswers(){$('#ap').hidden=true;view='qa';qtab='mine';render();loadM
 $('#apGo').addEventListener('click',openAnswers);
 $('#apX').addEventListener('click',()=>$('#ap').hidden=true);
 if(API_URL){loadMine();
- setInterval(()=>{if(myQ&&myQ.some(x=>!x.a))loadMine(true)},45000);   // 답변 기다리는 질문이 있을 때만 확인
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&myQ&&myQ.some(x=>!x.a))loadMine(true)})}
+ setInterval(()=>{if(myQ&&myQ.length&&(!document.hidden||myQ.some(x=>!ansOf(x).length)))loadMine(true)},45000);   // 질문이 있을 때만 확인 (창을 내려 두면 답변 기다리는 질문이 있을 때만)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&myQ&&myQ.length)loadMine(true)})}
 function initMonth(){const t=todayOff(),d=(t>=0&&t<=62)?dateOf(t):dateOf(0);cm={y:d.getFullYear(),m:d.getMonth()}}
 function drawCal(){
  if(!cm)initMonth();

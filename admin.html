@@ -89,6 +89,10 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .phi{padding:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;width:120px;height:90px;background:#fff;cursor:zoom-in}
 .phi img{width:100%;height:100%;object-fit:cover;display:block}
 #big{max-width:min(960px,94vw);padding:10px}#big img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px}
+.ans{background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;margin:0 0 8px}
+.ah{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut)}.ah b{color:var(--ink);font-family:'Jua';font-weight:400;font-size:16px}.ah .sp{flex:1}
+.ans p{margin:2px 0 0;white-space:pre-wrap}
+.lnk2{border:0;background:none;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:13px;min-height:32px;padding:0 4px}
 .qq{margin:0 0 10px;font-size:17px;font-weight:600;white-space:pre-wrap}
 .card textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--cream);resize:vertical;min-height:90px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
@@ -116,6 +120,7 @@ dialog::backdrop{background:#3a2e2a66}
 </div>
 <div class="toast" id="toast" hidden></div>
 <dialog id="big"><img id="bigImg" alt="첨부 사진"><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" id="bigX">닫기</button></div></dialog>
+<dialog id="ed" style="width:min(520px,92vw)"><p style="margin-top:0;font-weight:600">답변 고치기</p><textarea id="edT" rows="6" style="width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px;font-size:16px;background:var(--cream)"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="edX">취소</button><button class="btn y" id="edS">저장</button></div></dialog>
 <dialog id="dlg"><p id="dlgT" style="margin-top:0;font-weight:600"></p>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="no">취소</button><button class="btn y" id="yes">확인</button></div>
 </dialog>
@@ -136,7 +141,10 @@ async function api(body){if(!API_URL)throw new Error('admin.html 안의 API_URL�
  let j;try{j=await r.json()}catch(e){throw new Error('Apps Script가 응답하지 않아요. 권한 허용과 새 버전 배포를 확인해 주세요')}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 let askFn=null;function ask(t,fn){$('#dlgT').textContent=t;askFn=fn;try{$('#dlg').showModal()}catch(e){}}
-$('#no').addEventListener('click',()=>$('#dlg').close());$('#bigX').addEventListener('click',()=>$('#big').close());$('#yes').addEventListener('click',()=>{$('#dlg').close();if(askFn)askFn()});
+$('#no').addEventListener('click',()=>$('#dlg').close());
+let edit=null;$('#edX').addEventListener('click',()=>$('#ed').close());
+$('#edS').addEventListener('click',async()=>{const t=$('#edT').value.trim();if(!t){toast('내용을 적어 주세요');return}const b=$('#edS');b.disabled=true;
+ try{await api({action:'editans',id:edit.id,aid:edit.aid,answer:t});$('#ed').close();toast('답변을 고쳤어요');await load(true)}catch(err){toast('고치지 못했어요: '+err.message)}b.disabled=false});$('#bigX').addEventListener('click',()=>$('#big').close());$('#yes').addEventListener('click',()=>{$('#dlg').close();if(askFn)askFn()});
 
 /* ✏️ 답변자 목록: 선배 수만큼 숫자를 바꾸세요 */
 const SENIORS=10;
@@ -163,18 +171,20 @@ $('#notiTest').addEventListener('click',async()=>{
   if(!document.hidden)toast(shown?'시험 알림을 보냈어요. 바탕화면 오른쪽 아래를 확인하세요':'바탕화면 알림이 막혀 있어요. 아래 깜빡임 알림을 켜 두세요')},5000)});
 
 function stats(){const w=list.filter(x=>!x.a).length;$('#sWait').textContent=w;$('#sAll').textContent=list.length;document.title=(w?'('+w+') ':'')+baseTitle}
+function ansOf(x){return Array.isArray(x.answers)?x.answers:(x.a?[{aid:'q-'+x.id,a:x.a,by:x.by,atime:x.atime}]:[])}
 function render(){
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
  const t=q.toLowerCase();
- const v=list.filter(x=>(filter==='all'||(filter==='wait'?!x.a:!!x.a))&&(!t||(x.name+' '+x.item+' '+x.q+' '+x.a).toLowerCase().includes(t)));
+ const v=list.filter(x=>(filter==='all'||(filter==='wait'?!x.a:!!x.a))&&(!t||(x.name+' '+x.item+' '+x.q+' '+ansOf(x).map(y=>y.a+' '+y.by).join(' ')).toLowerCase().includes(t)));
  if(filter==='wait')v.reverse();   // 오래 기다린 질문부터
- $('#list').innerHTML=v.length?v.map(x=>{const d=drafts[x.id]??x.a,p=pubs[x.id]??x.pub;
+ $('#list').innerHTML=v.length?v.map(x=>{const d=drafts[x.id]??'',p=pubs[x.id]??x.pub,as=ansOf(x);
   return `<article class="card${x.a?'':' wait'}" id="c-${esc(x.id)}"><div class="ch">${x.name?`<button class="who2" data-who="${esc(x.name)}" title="이 사람의 질문만 보기">${esc(x.name)}</button>`:''}<span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?'<span class="st d">답변 완료</span>':'<span class="st w">답변 대기</span>'}${x.pub?'<span class="st p">Q&amp;A 공개 중</span>':''}</div>
   <p class="qq">${esc(x.q)}</p>
   ${x.imgs&&x.imgs.length?`<div class="ph">${x.imgs.every(f=>imgCache[f])?x.imgs.map((f,i)=>`<button class="phi" data-big="${esc(f)}" aria-label="사진 ${i+1} 크게 보기"><img src="${imgCache[f]}" alt=""></button>`).join(''):`<button class="btn sm" data-photos="${esc(x.id)}">사진 ${x.imgs.length}장 보기</button>`}</div>`:''}
-  <textarea data-id="${esc(x.id)}" placeholder="답변을 적어 주세요" aria-label="답변">${esc(d)}</textarea>
+  ${as.map(y=>`<div class="ans"><div class="ah"><b>${esc(y.by||'답변')}</b><span>${esc(y.atime)}</span><span class="sp"></span><button class="lnk2" data-edans="${esc(y.aid)}" data-q="${esc(x.id)}">고치기</button><button class="lnk2" data-delans="${esc(y.aid)}" data-q="${esc(x.id)}">삭제</button></div><p>${esc(y.a)}</p></div>`).join('')}
+  <textarea data-id="${esc(x.id)}" placeholder="${as.length?'다른 선배도 답변을 더 달 수 있어요':'답변을 적어 주세요'}" aria-label="답변 쓰기">${esc(d)}</textarea>
   <div class="row"><label class="chk"><input type="checkbox" data-pub="${esc(x.id)}"${p?' checked':''}> Q&amp;A 모음에 공개</label>
-  <span style="display:flex;gap:8px;align-items:center">${x.a?`<span class="meta">${esc(x.by)} · ${esc(x.atime)}</span>`:''}<button class="btn sm" data-del="${esc(x.id)}">삭제</button><button class="btn sm y" data-save="${esc(x.id)}">${x.a?'답변 고치기':'답변 보내기'}</button></span></div></article>`}).join('')
+  <span style="display:flex;gap:8px;align-items:center"><button class="btn sm" data-del="${esc(x.id)}">질문 삭제</button><button class="btn sm y" data-save="${esc(x.id)}">${as.length?'답변 추가하기':'답변 보내기'}</button></span></div></article>`}).join('')
   :`<p class="none">${filter==='wait'?'기다리는 질문이 없어요. 모두 답변했어요!':'질문이 없어요.'}</p>`;
 }
 function showPop(news){const x=news[0];$('#popT').textContent=news.length>1?'새 질문이 '+news.length+'개 왔어요!':'새 질문이 왔어요!';$('#popB').textContent='['+(x.item||'기타 질문')+'] '+x.q;$('#pop').hidden=false;$('#popGo').dataset.id=x.id;beep();flashAlert('[신규다움] 새 질문이 왔어요!\n['+(x.item||'기타 질문')+'] '+x.q.slice(0,100));
@@ -211,7 +221,7 @@ $('#list').addEventListener('change',async e=>{const id=e.target.dataset.pub;if(
  catch(err){e.target.checked=!on;e.target.disabled=false;toast('바꾸지 못했어요: '+err.message)}});
 $('#list').addEventListener('click',async e=>{
  const s=e.target.closest('[data-save]');
- if(s){const id=s.dataset.save,x=list.find(y=>y.id===id),ans=(drafts[id]??x.a).trim();
+ if(s){const id=s.dataset.save,x=list.find(y=>y.id===id),ans=(drafts[id]??'').trim();
   if(!ans){toast('답변을 먼저 적어 주세요');return}
   if(!$('#by').value.trim()){toast('위쪽에서 답변자(선배 번호)를 골라 주세요');$('#by').focus();return}
   s.disabled=true;s.textContent='보내는 중…';
@@ -221,6 +231,8 @@ $('#list').addEventListener('click',async e=>{
  const ph=e.target.closest('[data-photos]');if(ph){const x=list.find(y=>y.id===ph.dataset.photos);ph.disabled=true;ph.textContent='불러오는 중…';
   try{for(const f of x.imgs){if(!imgCache[f])imgCache[f]=(await api({action:'img',fid:f})).url}render()}catch(err){toast('사진을 불러오지 못했어요: '+err.message);ph.disabled=false;ph.textContent='다시 시도'}return}
  const bg=e.target.closest('[data-big]');if(bg){$('#bigImg').src=imgCache[bg.dataset.big];try{$('#big').showModal()}catch(err){}return}
+ const ea=e.target.closest('[data-edans]');if(ea){const x=list.find(y=>y.id===ea.dataset.q),an=ansOf(x).find(y=>y.aid===ea.dataset.edans);edit={id:x.id,aid:an.aid};$('#edT').value=an.a;try{$('#ed').showModal()}catch(err){}return}
+ const da=e.target.closest('[data-delans]');if(da){const id=da.dataset.q,aid=da.dataset.delans;ask('이 답변을 지울까요?',async()=>{try{await api({action:'delans',id,aid});toast('답변을 지웠어요');await load(true)}catch(err){toast('지우지 못했어요: '+err.message)}});return}
  const w=e.target.closest('[data-who]');if(w){q=w.dataset.who;$('#q').value=q;filter='all';render();toast(q+'의 질문만 보고 있어요. 검색칸을 지우면 전체가 보여요');return}
  const d=e.target.closest('[data-del]');
  if(d){const id=d.dataset.del;ask('이 질문을 지울까요? 시트에서도 지워져요.',async()=>{try{await api({action:'del',id});toast('지웠어요');await load(true)}catch(err){toast('지우지 못했어요: '+err.message)}})}
