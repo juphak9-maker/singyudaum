@@ -190,6 +190,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .fchips em{font-style:normal;font-size:13px;color:#7a5a20}
 .fbtn{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:36px;font-weight:600;font-size:14px;cursor:pointer}
 .fpick{display:flex;flex-wrap:wrap;gap:6px}
+.ln{display:block;white-space:nowrap}
 .fpick button{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer}
 .fpick button[aria-pressed=true]{background:var(--yel)}
 .fpick button[aria-pressed=true]::before{content:'✓ '}
@@ -302,7 +303,7 @@ dialog::backdrop{background:#3a2e2a66}
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" id="apX">나중에</button><button class="btn sm" id="apGo" style="background:var(--wht)">답변 보기</button></div></div>
 <dialog id="fDlg" style="max-width:420px">
  <h3 class="jua" style="margin:0;font-weight:400;font-size:22px">내 업무 고르기</h3>
- <p class="qnote" style="font-size:16px;line-height:1.6;color:var(--ink);margin:8px 0 12px">맡은 업무를 모두 골라 주세요. 고른 업무의 할 일이 함께 보여요.<br>인증서 발급처럼 <b>공통 업무</b>는 고르지 않아도 모두에게 보여요.</p>
+ <p class="qnote" style="font-size:16px;line-height:1.6;color:var(--ink);margin:8px 0 12px"><span class="ln">맡은 업무를 모두 골라 주세요.</span><span class="ln">고른 업무의 할 일이 함께 보여요.</span><span class="ln"><b>공통 업무</b>는 고르지 않아도 보여요.</span></p>
  <div class="fpick" id="fPick"></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button type="button" class="btn" id="fCancel">나중에</button><button type="button" class="btn y" id="fSave">저장</button></div>
 </dialog>
