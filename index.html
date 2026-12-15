@@ -390,7 +390,7 @@ const FIELDS = [
  {id:'facility',name:'시설'},
  {id:'hr',name:'인사·복무'}
 ];
-const DATA = [
+let DATA = [
  {day:0,label:'발령 당일',desc:'임용장 받고, 업무에 필요한 기본 계정부터 만들어요.',items:[
   {id:'cert',title:'행정전자서명(EPKI) 인증서 발급',desc:'업무포털·K-에듀파인 로그인에 꼭 필요해요. 행정실 담당자에게 발급 신청서를 받아 진행하세요.',refs:[
    {kind:'공문',name:'신규 임용자 행정전자서명 인증서 발급 안내',note:'문서번호와 시행일을 적어 두세요'},
@@ -721,7 +721,22 @@ scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closes
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
 $('#scClose').addEventListener('click',()=>scDlg.close());
 $('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0);if(myFields===null)setTimeout(openFields,300)});
+/* ---------- 선배들이 시트에 적은 체크리스트 불러오기 ---------- */
+const CLKEY='onb-cl-v1';
+function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false;
+ const byD={};
+ for(const r of list){const d=Math.round(+r.day)-1;if(!(d>=0))continue;
+  const g=byD[d]=byD[d]||{day:d,label:'',desc:'',items:[],_m:{}};
+  if(r.label&&!g.label)g.label=r.label;
+  let it=g._m[r.id];
+  if(!it){const fl=String(r.field||'').split(/[,·\/]/).map(x=>x.trim()).filter(x=>x&&x!=='공통').map(nm=>{let f=FIELDS.find(y=>y.name===nm||y.id===nm);if(!f){f={id:nm,name:nm};FIELDS.push(f)}return f.id});
+   it=g._m[r.id]={id:r.id,title:r.title,desc:r.desc||'',refs:[]};if(fl.length)it.field=fl;g.items.push(it)}
+  else if(r.desc&&!it.desc)it.desc=r.desc;
+  if(r.name||r.url)it.refs.push({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||'자료 보기',url:r.url||''})}
+ DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
+try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');applyChecklist(c)}catch(e){}
 render();
+if(API_URL)api({action:'checklist'}).then(j=>{if(applyChecklist(j.list)){try{localStorage.setItem(CLKEY,JSON.stringify(j.list))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
 }
 </script>
 </body>
