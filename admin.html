@@ -71,6 +71,15 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .drop{position:relative;border:2px dashed var(--ink);border-radius:12px;background:var(--cream);padding:14px;text-align:center;font-size:14px;font-weight:600;color:var(--mut)}
 .drop.on{background:var(--sky)}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.seg2{display:flex;gap:6px;margin:14px 0 0;flex-wrap:wrap}
+.seg2 button{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:6px 16px;min-height:40px;font-weight:600;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--wht)}
+.refpick{display:grid;gap:6px}.refpick:empty{display:none}
+.refpick label{display:flex!important;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--cream);cursor:pointer;font-weight:600}
+.refpick label:has(input:checked){background:var(--sky)}
+.refpick input{width:18px;height:18px;accent-color:#3a2e2a}
+.refpick .k{font-size:12px;border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;background:var(--wht)}
+.refpick .s{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600}.refpick .s.has{color:#22704f}
 .warn{margin:0;font-size:13px;color:#b8432f;font-weight:600}
 .done{background:#d6f0e3;border:2px solid #3aa37a;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:14px;font-weight:600;word-break:break-all}
 .who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
@@ -121,8 +130,19 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
  <div id="list"></div>
  </section>
  <section id="vU" hidden>
-  <form class="up" id="upForm">
-   <h2>할 일·자료 올리기</h2>
+  <div class="seg2" role="group" aria-label="올리기 방식"><button data-um="att" aria-pressed="true">있는 자료에 파일 붙이기</button><button data-um="new" aria-pressed="false">새 할 일·자료 올리기</button></div>
+  <form class="up" id="attForm">
+   <h2>있는 자료에 파일 붙이기</h2>
+   <p class="info" style="margin:0">체크리스트에 이미 있는 자료를 골라 파일을 붙이면, 그 줄의 링크 칸이 채워져요. 이미 링크가 있으면 새 파일로 바뀌어요.</p>
+   <label>할 일 고르기<select id="aTask"><option value="">불러오는 중…</option></select></label>
+   <div id="aRefs" class="refpick"></div>
+   <div class="drop" id="aDrop"><input type="file" id="aFile"><span id="aFileName">파일을 고르거나 여기로 끌어다 놓으세요 (10MB까지)</span></div>
+   <label>또는 링크 주소<input id="aUrl" type="url" placeholder="https://"></label>
+   <p class="warn">파일은 '링크가 있는 사람은 누구나 볼 수 있게' 올라가요. 개인정보나 내부용 공문 원문은 올리지 마세요.</p>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="submit" class="btn y" id="aSend">파일 붙이기</button></div>
+  </form>
+  <form class="up" id="upForm" hidden>
+   <h2>새 할 일·자료 올리기</h2>
    <p class="info" style="margin:0">올린 내용은 구글 시트 '체크리스트' 탭에 한 줄로 들어가요. <a href="#" id="sheetLink">체크리스트 시트 열기</a></p>
    <div class="g2">
     <label>일차 <small>(발령일 = 1일차)</small><input id="uDay" type="number" min="1" max="120" required placeholder="예: 1"></label>
@@ -287,8 +307,29 @@ $('#list').addEventListener('click',async e=>{
 /* ---------- 할 일·자료 올리기 ---------- */
 document.querySelector('.mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const v=b.dataset.mv;
  document.querySelectorAll('[data-mv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mv===v));$('#vQ').hidden=v!=='q';$('#vU').hidden=v!=='u';if(v==='u')prepUp()});
-let upFile=null,clTitles=null;
-function prepUp(){$('#uBy').innerHTML=byOpts(lastBy);
+let upFile=null,clTitles=null,attFile=null,clRows=null;
+document.querySelector('.seg2').addEventListener('click',e=>{const b=e.target.closest('[data-um]');if(!b)return;const m=b.dataset.um;
+ document.querySelectorAll('[data-um]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.um===m));$('#attForm').hidden=m!=='att';$('#upForm').hidden=m!=='new'});
+async function loadRows(){try{clRows=(await api({action:'cllist'})).list}catch(e){$('#aTask').innerHTML='<option value="">불러오지 못했어요 (Apps Script 버전 8 필요)</option>';return}
+ const seen=new Set(),opts=[];clRows.slice().sort((a,b)=>a.day-b.day).forEach(r=>{const k=r.day+'|'+r.title;if(seen.has(k))return;seen.add(k);opts.push(`<option value="${esc(k)}">${r.day}일차 · ${esc(r.title)}${r.field&&r.field!=='공통'?' ('+esc(r.field)+')':''}</option>`)});
+ const cur=$('#aTask').value;$('#aTask').innerHTML='<option value="">할 일을 골라 주세요</option>'+opts.join('');if(cur)$('#aTask').value=cur;drawRefs()}
+function drawRefs(){const k=$('#aTask').value;if(!k||!clRows){$('#aRefs').innerHTML='';return}
+ const rs=clRows.filter(r=>r.day+'|'+r.title===k);
+ $('#aRefs').innerHTML='<p class="info" style="margin:0">파일을 붙일 자료를 고르세요</p>'+rs.map((r,i)=>`<label><input type="radio" name="aRow" value="${r.row}"${i===0?' checked':''}>${r.kind?`<span class="k">${esc(r.kind)}</span>`:''}<span>${esc(r.name||'(자료 이름 없음 · 새 자료로 채워져요)')}</span><span class="s${r.url?' has':''}">${r.url?'링크 있음 → 바꾸기':'링크 없음'}</span></label>`).join('')}
+$('#aTask').addEventListener('change',drawRefs);
+function setAtt(f){if(!f)return;if(f.size>10*1024*1024){toast('10MB보다 작은 파일만 올릴 수 있어요');return}attFile=f;$('#aFileName').textContent='선택한 파일: '+f.name+' ('+Math.ceil(f.size/1024)+'KB)'}
+$('#aFile').addEventListener('change',e=>setAtt(e.target.files[0]));
+const adrop=$('#aDrop');['dragenter','dragover'].forEach(t=>adrop.addEventListener(t,()=>adrop.classList.add('on')));['dragleave','drop'].forEach(t=>adrop.addEventListener(t,()=>adrop.classList.remove('on')));
+$('#attForm').addEventListener('submit',async e=>{e.preventDefault();const r=document.querySelector('input[name=aRow]:checked');
+ if(!r){toast('할 일과 자료를 골라 주세요');return}const url=$('#aUrl').value.trim();if(!attFile&&!url){toast('파일을 고르거나 링크를 적어 주세요');return}
+ const b=$('#aSend');b.disabled=true;b.textContent=attFile?'파일 올리는 중…':'붙이는 중…';
+ try{const body={action:'attach',row:+r.value,url};if(attFile)body.file={name:attFile.name,type:attFile.type||'application/octet-stream',data:await b64(attFile)};
+  const j=await api(body);const row=clRows.find(x=>x.row===+r.value);
+  $('#upDone').insertAdjacentHTML('afterbegin',`<p class="done">붙였어요: ${row.day}일차 · ${esc(row.title)} · ${esc(row.name||attFile&&attFile.name||'자료')} · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a></p>`);
+  attFile=null;$('#aFile').value='';$('#aUrl').value='';$('#aFileName').textContent='파일을 고르거나 여기로 끌어다 놓으세요 (10MB까지)';toast('파일을 붙였어요');await loadRows()}
+ catch(err){toast('붙이지 못했어요: '+err.message)}
+ b.disabled=false;b.textContent='파일 붙이기'});
+function prepUp(){$('#uBy').innerHTML=byOpts(lastBy);loadRows();
  if(!clTitles)api({action:'checklist'}).then(j=>{clTitles=[...new Set(j.list.map(r=>r.title))];$('#titleList').innerHTML=clTitles.map(t=>`<option>${esc(t)}</option>`).join('')}).catch(()=>{});
  api({action:'sheeturl'}).then(j=>{$('#sheetLink').href=j.url;$('#sheetLink').target='_blank';$('#sheetLink').rel='noopener'}).catch(()=>{})}
 function setFile(f){if(!f)return;if(f.size>10*1024*1024){toast('10MB보다 작은 파일만 올릴 수 있어요');return}upFile=f;$('#uFileName').textContent='선택한 파일: '+f.name+' ('+Math.ceil(f.size/1024)+'KB)';if(!$('#uRef').value)$('#uRef').value=f.name.replace(/\.[^.]+$/,'')}
@@ -303,7 +344,7 @@ $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const by=$('
   const j=await api(body);lastBy=by;ls.set('sgd-admin-by',by);
   $('#upDone').insertAdjacentHTML('afterbegin',`<p class="done">올렸어요: ${body.day}일차 · ${esc(body.title)}${j.url?` · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a>`:''} · ${body.pub?'신규 화면에 바로 보여요':'시트에서 반영 칸을 O로 바꾸면 보여요'}</p>`);
   const keep={day:$('#uDay').value,field:$('#uField').value,title:$('#uTitle').value};$('#upForm').reset();
-  setTimeout(()=>{$('#uDay').value=keep.day;$('#uField').value=keep.field;$('#uTitle').value=keep.title},0);clTitles=null;toast('올렸어요')}
+  setTimeout(()=>{$('#uDay').value=keep.day;$('#uField').value=keep.field;$('#uTitle').value=keep.title},0);clTitles=null;clRows=null;loadRows();toast('올렸어요')}
  catch(err){toast('올리지 못했어요: '+err.message)}
  b.disabled=false;b.textContent='올리기'});
 if(!API_URL){$('#lErr').textContent='admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.'}
