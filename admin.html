@@ -73,6 +73,8 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
   <label class="who">답변자 이름<input id="by" maxlength="30" placeholder="예: 박선배"></label>
   <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="notiBtn">바탕화면 알림 켜기</button><button class="btn sm" id="notiTest">알림 시험하기</button></span>
  </div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--mut)"><span id="notiState"></span><label class="chk" style="font-size:13px;min-height:32px"><input type="checkbox" id="flash"> 작업표시줄 깜빡임 알림 (바탕화면 알림이 막힌 PC용)</label>
+ </div>
  <p class="info" id="info">이 화면을 열어 두면 30초마다 새 질문을 확인해요.</p>
  <p class="info">창을 최소화해도 새 질문이 오면 바탕화면 오른쪽 아래에 알림이 떠요. 이 창(탭)은 닫지 말고 최소화만 해 두세요.</p>
 
@@ -138,11 +140,17 @@ let ac=null;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAu
 function notiLabel(){const b=$('#notiBtn');if(!('Notification' in window)){b.hidden=true;return}
  b.textContent=Notification.permission==='granted'?'바탕화면 알림 켜짐':Notification.permission==='denied'?'바탕화면 알림 막힘':'바탕화면 알림 켜기';b.disabled=Notification.permission!=='default'}
 $('#notiBtn').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}notiLabel()});
-$('#notiTest').addEventListener('click',async()=>{if(!('Notification' in window)){toast('이 브라우저는 바탕화면 알림을 지원하지 않아요');return}
- if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}notiLabel()}
- if(Notification.permission!=='granted'){toast('브라우저에서 알림이 막혀 있어요. 주소창 왼쪽 자물쇠 → 알림 → 허용으로 바꿔 주세요');return}
- toast('5초 뒤에 시험 알림이 떠요. 지금 창을 최소화해 보세요');
- setTimeout(()=>{try{const n=new Notification('신규다움 · 시험 알림',{body:'이렇게 바탕화면 오른쪽 아래에 알림이 떠요.',tag:'sgd-test',requireInteraction:true});n.onclick=()=>{window.focus();n.close()};beep()}catch(e){toast('알림을 띄우지 못했어요')}},5000)});
+let flash=ls.get('sgd-admin-flash')!=='off';$('#flash').checked=flash;
+$('#flash').addEventListener('change',e=>{flash=e.target.checked;ls.set('sgd-admin-flash',flash?'on':'off')});
+function notiState(){const t=!('Notification' in window)?'지원 안 함':Notification.permission==='granted'?'허용됨':Notification.permission==='denied'?'막힘':'아직 허용 안 함';$('#notiState').textContent='바탕화면 알림 상태: '+t}
+function flashAlert(msg){if(flash&&document.hidden)setTimeout(()=>{try{alert(msg)}catch(e){}},50)}
+$('#notiTest').addEventListener('click',async()=>{
+ if('Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}notiLabel();notiState()}
+ toast('5초 뒤에 시험 알림이 와요. 지금 창을 최소화해 보세요');
+ setTimeout(()=>{let shown=false;
+  try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification('신규다움 · 시험 알림',{body:'이렇게 바탕화면 오른쪽 아래에 알림이 떠요.',tag:'sgd-test',requireInteraction:true});n.onclick=()=>{window.focus();n.close()};shown=true}}catch(e){}
+  beep();flashAlert('[신규다움] 시험 알림이에요.\n작업표시줄 크롬 아이콘이 깜빡이면 성공!');
+  if(!document.hidden)toast(shown?'시험 알림을 보냈어요. 바탕화면 오른쪽 아래를 확인하세요':'바탕화면 알림이 막혀 있어요. 아래 깜빡임 알림을 켜 두세요')},5000)});
 
 function stats(){const w=list.filter(x=>!x.a).length;$('#sWait').textContent=w;$('#sAll').textContent=list.length;document.title=(w?'('+w+') ':'')+baseTitle}
 function render(){
@@ -158,7 +166,7 @@ function render(){
   <span style="display:flex;gap:8px;align-items:center">${x.a?`<span class="meta">${esc(x.by)} · ${esc(x.atime)}</span>`:''}<button class="btn sm" data-del="${esc(x.id)}">삭제</button><button class="btn sm y" data-save="${esc(x.id)}">${x.a?'답변 고치기':'답변 보내기'}</button></span></div></article>`}).join('')
   :`<p class="none">${filter==='wait'?'기다리는 질문이 없어요. 모두 답변했어요!':'질문이 없어요.'}</p>`;
 }
-function showPop(news){const x=news[0];$('#popT').textContent=news.length>1?'새 질문이 '+news.length+'개 왔어요!':'새 질문이 왔어요!';$('#popB').textContent='['+(x.item||'기타 질문')+'] '+x.q;$('#pop').hidden=false;$('#popGo').dataset.id=x.id;beep();
+function showPop(news){const x=news[0];$('#popT').textContent=news.length>1?'새 질문이 '+news.length+'개 왔어요!':'새 질문이 왔어요!';$('#popB').textContent='['+(x.item||'기타 질문')+'] '+x.q;$('#pop').hidden=false;$('#popGo').dataset.id=x.id;beep();flashAlert('[신규다움] 새 질문이 왔어요!\n['+(x.item||'기타 질문')+'] '+x.q.slice(0,100));
  try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(news.length>1?'신규다움 · 새 질문 '+news.length+'개':'신규다움 · 새 질문',{body:'['+(x.item||'기타 질문')+'] '+x.q.slice(0,80),tag:'sgd-'+x.id,requireInteraction:true});n.onclick=()=>{window.focus();goTo(x.id);n.close()}}}catch(e){}}
 function goTo(id){$('#pop').hidden=true;filter='wait';render();const c=document.getElementById('c-'+id);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});const ta=c.querySelector('textarea');setTimeout(()=>ta&&ta.focus(),400)}}
 $('#popX').addEventListener('click',()=>$('#pop').hidden=true);
@@ -175,7 +183,7 @@ async function load(manual){
   if(manual)toast('새로 불러왔어요');
  }catch(e){if(/비밀번호/.test(e.message)){logout(e.message)}else $('#info').textContent='불러오지 못했어요: '+e.message}}
 function logout(msg){pw='';ss.set('sgd-admin-pw','');clearInterval(timer);$('#app').hidden=true;$('#stats').hidden=true;$('#login').hidden=false;$('#lErr').textContent=msg||''}
-async function enter(){$('#login').hidden=true;$('#app').hidden=false;$('#stats').hidden=false;try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}notiLabel();await load();clearInterval(timer);timer=setInterval(()=>load(false),30000)}
+async function enter(){$('#login').hidden=true;$('#app').hidden=false;$('#stats').hidden=false;notiState();try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}notiLabel();notiState();await load();clearInterval(timer);timer=setInterval(()=>load(false),30000)}
 
 $('#login').addEventListener('submit',async e=>{e.preventDefault();pw=$('#pw').value;const b=$('#lBtn');b.disabled=true;b.textContent='확인 중…';$('#lErr').textContent='';
  try{await api({action:'login'});ss.set('sgd-admin-pw',pw);beep.ready=true;await enter()}catch(err){$('#lErr').textContent=err.message;pw=''}
