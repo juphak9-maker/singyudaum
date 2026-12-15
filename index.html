@@ -19,17 +19,30 @@ button,input{font:inherit;color:inherit}
 .pill{background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:8px 18px;display:inline-flex;align-items:center;gap:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{if(window.top===window&&window.name!=='sgdw'&&location.hash!=='#app')document.documentElement.classList.add('splash')}catch(e){}</script>
 </head>
 <body>
 
 <style>
 .hero{background:var(--sky);padding-top:10px;border-bottom:2.5px solid var(--ink)}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
-#pop{display:none;border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.go{display:none;justify-items:center;gap:10px;margin-top:26px}
+.go .start{font-family:'Jua';font-size:24px;background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:12px 40px;min-height:56px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.go .start:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.go p{margin:0;font-size:14px;color:var(--mut)}
+.go .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:14px;min-height:40px}
+html.splash body{min-height:100vh;display:flex;flex-direction:column}
+html.splash .hero{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+html.splash .hero svg{max-width:640px;margin-top:auto}
+html.splash .meta{width:100%}
+html.splash .title{flex:1;max-width:760px;padding-top:34px}
+html.splash .tiles span{flex-basis:120px;font-size:clamp(40px,11vw,76px);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
+html.splash .go{display:grid}
+html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!important}
 .hero svg{display:block;width:100%;max-width:380px;height:auto;margin:6px auto 0}
 </style>
 <header class="hero">
- <div class="wrap meta"><span>교육행정연구회 신규다움</span><span><button id="pop">작은 창으로 띄우기</button></span></div>
+ <div class="wrap meta"><span>교육행정연구회 신규다움</span></div>
  <svg viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
   <defs>
    <symbol id="p" viewBox="-45 -5 90 125" overflow="visible">
@@ -77,6 +90,7 @@ button,input{font:inherit;color:inherit}
 <section class="wrap title">
  <h1 class="tiles" aria-label="신규다움"><span>신</span><span>규</span><span>다</span><span>움</span></h1>
  <p class="sub">할 일을 눌러 체크하고, 펼쳐서 관련 자료를 확인하세요.</p>
+ <div class="go"><button class="start" id="goBtn">시작하기</button><p id="goMsg">누르면 작은 창으로 열려요.</p><button class="lnk" id="here">이 창에서 그냥 볼게요</button></div>
  <div class="ctl">
   <div class="pill"><label for="start">나의 발령일</label><input type="date" id="start"></div>
   <div class="pill prog"><span class="jua" id="pct">0%</span><span class="bar"><i id="barFill"></i></span><span id="cnt" style="font-size:14px;font-weight:600;white-space:nowrap"></span></div>
@@ -412,8 +426,9 @@ $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();rende
 $('#reset').addEventListener('click',()=>ask('체크한 기록을 모두 지울까요? (내가 추가한 할 일은 남아요)',()=>{checks={};ls.set(KEY,checks);mine.forEach(m=>m.done=false);saveMine();render()}));
 $('#no').addEventListener('click',()=>dlg.close());
 $('#yes').addEventListener('click',()=>{dlg.close();if(askFn)askFn();askFn=null});
-const pop=$('#pop');let top=false;try{top=window.top===window}catch(e){}
-if(top&&!window.opener){pop.style.display='inline-block';pop.addEventListener('click',()=>{const w=window.open(location.href,'sgdw','width=480,height=1000,left='+(screen.availWidth-500)+',top=0');if(w)w.focus()})}
+$('#goBtn').addEventListener('click',()=>{let w=null;try{w=window.open(location.pathname+location.search+'#app','sgdw','width=480,height=1000,left='+Math.max(0,screen.availWidth-500)+',top=0')}catch(e){}
+ if(w){w.focus();$('#goMsg').textContent='작은 창이 열렸어요. 이 창은 닫아도 돼요.'}else{document.documentElement.classList.remove('splash');render()}});
+$('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0)});
 render();
 }
 </script>
