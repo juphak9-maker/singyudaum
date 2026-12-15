@@ -95,6 +95,8 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .ctl{display:grid;gap:8px}
 .ctl .pill{justify-content:space-between;padding:6px 14px}
 .pill label{font-weight:600;display:flex;align-items:center;gap:10px}
+.pill select{background:var(--wht);border:2px solid var(--ink);border-radius:99px;padding:6px 12px;min-height:40px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.mvb{display:inline-block;margin-left:6px;padding:0 7px;border:1.5px solid var(--ink);border-radius:99px;background:#eee6da;font-size:11px;font-weight:600;color:var(--mut);vertical-align:2px;font-family:'Noto Sans KR'}
 .pill input{background:var(--wht);border:2px solid var(--ink);border-radius:99px;padding:6px 12px;min-height:40px;font-size:16px}
 .prog{gap:10px}
 .bar{flex:1;height:14px;border-radius:99px;background:var(--wht);border:2px solid var(--ink);overflow:hidden}
@@ -107,6 +109,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="go"><button class="start" id="goBtn">시작하기</button><p id="goMsg">누르면 작은 창으로 열려요.</p><button class="lnk" id="here">이 창에서 그냥 볼게요</button><button class="lnk sc-open">바탕화면 바로가기 만드는 법</button></div>
  <div class="ctl">
   <div class="pill"><label for="start">나의 발령일</label><input type="date" id="start"></div>
+  <div class="pill"><label for="holPref">주말·공휴일 할 일</label><select id="holPref" aria-label="주말이나 공휴일에 걸린 할 일"><option value="next">다음 평일로</option><option value="prev">전 평일로</option><option value="keep">그대로</option></select></div>
   <div class="pill fld"><span class="fl">내 업무</span><span class="fchips" id="myF"></span><button type="button" class="fbtn" data-fedit>고르기</button></div>
   <div class="pill prog"><span class="jua" id="pct">0%</span><span class="bar"><i id="barFill"></i></span><span id="cnt" style="font-size:14px;font-weight:600;white-space:nowrap"></span></div>
  </div>
@@ -468,7 +471,7 @@ dialog::backdrop{background:#3a2e2a66}
  <label>설명 <small style="font-weight:400;color:var(--mut)">(선택)</small><textarea id="eiDesc" rows="4" maxlength="1000"></textarea></label>
  <div><b style="font-size:14px">업무 <small style="font-weight:400;color:var(--mut)">(여러 개 고를 수 있어요)</small></b><div class="fpick" id="eiFieldPick" style="margin-top:6px"></div><input id="eiFieldNew" maxlength="20" placeholder="목록에 없는 업무는 여기에 적기 (예: 예산)" style="margin-top:8px"></div>
  <label class="chk2"><input type="checkbox" id="eiOn"> 신규 화면에 보이기 (O)</label>
- <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 <small style="font-weight:400;color:var(--mut)">(기간이면)</small><input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label></div>
+ <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 <small style="font-weight:400;color:var(--mut)">(기간이면)</small><input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label><label>그날이 주말·휴일이면<select id="eiHol"><option value="">신규 설정 따르기</option><option>다음 평일</option><option>전 평일</option><option>그대로</option></select></label></div>
  <div class="eg2" id="eiMonBox"><label>월 <small style="font-weight:400;color:var(--mut)">(비우면 매월)</small><input id="eiMonths" maxlength="40" placeholder="매월"></label><label>일<select id="eiMday"></select></label><label>마감일<select id="eiMend"></select></label><label>그날이 휴일이면<select id="eiShift"><option>그대로</option><option>전 평일</option><option>다음 평일</option></select></label></div>
  <div><b style="font-size:14px">자료</b><div id="eiRefs" class="eirefs"></div><button type="button" class="btn sm" id="eiAddRef">+ 자료 추가</button></div>
  <p class="qerr" id="eiErr"></p>
@@ -643,7 +646,18 @@ const HIDEKEY='onb-hide-v1';let hid=ls.get(HIDEKEY,{});if(!hid||typeof hid!=='ob
 const isHid=i=>!EDIT&&!!hid[String(i.id).split('@')[0]];
 const vis0=i=>{if(EDIT&&!edField)return true;const f=fieldsOf(i);const my=EDIT?[edField]:(myFields||[]);return !f.length||f.some(x=>my.includes(x))};
 const vis=i=>!isHid(i)&&vis0(i);
-const VD=()=>DATA.map(g=>({...g,items:g.items.filter(vis)})).filter(g=>g.items.length);
+/* 주말·공휴일에 걸린 일차 할 일 옮기기: 할 일마다 정한 값(선배) > 신규 설정 */
+const HOLKEY='onb-holpref-v1';let holPref=ls.get(HOLKEY,'next');if(!['next','prev','keep'].includes(holPref))holPref='next';
+const isOff=dt=>dt.getDay()===0||dt.getDay()===6||!!HOLIDAYS[toISO(dt)];
+function shiftOff(o,rule){if(rule!=='prev'&&rule!=='next')return o;let x=o,k=0;while(k++<20&&isOff(dateOf(x)))x+=rule==='prev'?-1:1;
+ if(x<0){x=o;k=0;while(k++<20&&isOff(dateOf(x)))x++}return x}
+const VD0=()=>DATA.map(g=>({...g,items:g.items.filter(vis)})).filter(g=>g.items.length);
+const VD=()=>{const src=VD0();if(EDIT)return src;const lab={},out={};DATA.forEach(g=>lab[g.day]=g);
+ for(const g of src)for(const it of g.items){const r=it.hol||holPref,d=shiftOff(g.day,r);let x=it;
+  if(d!==g.day||(it.end&&shiftOff(it.end,r)!==it.end)){x={...it};if(d!==g.day){x._orig=g.day}if(it.end){const e=shiftOff(it.end,r);if(e>d)x.end=e;else delete x.end}}
+  const t=out[d]=out[d]||{day:d,label:lab[d]?lab[d].label:g.label,desc:lab[d]?lab[d].desc:'',items:[]};t.items.push(x)}
+ return Object.values(out).sort((a,b)=>a.day-b.day)};
+const mvTag=i=>i._orig==null?'':`<span class="mvb" title="원래 ${i._orig+1}일차(${fmt(dateOf(i._orig))})">${HOLIDAYS[toISO(dateOf(i._orig))]?'공휴일':'주말'}이라 옮김</span>`;
 const byDay=()=>{const o={};VD().forEach(g=>o[g.day]=g);return o};
 const offOf=d=>Math.round((d-parse(startInput.value||'2027-07-01'))/864e5);
 const mOff=m=>offOf(parse(m.date));
@@ -736,7 +750,7 @@ $('#hidClose').addEventListener('click',()=>hidDlg.close());
 $('#hidList').addEventListener('click',e=>{const b=e.target.closest('[data-unhide]');if(!b)return;delete hid[b.dataset.unhide];ls.set(HIDEKEY,hid);drawHid();render();if(!hidCount())hidDlg.close()});
 document.addEventListener('click',e=>{const h=e.target.closest('[data-hide]');if(h){e.stopPropagation();const it=findItem(h.dataset.hide);if(it)hideItem(it);return}
  if(e.target.closest('[data-hidlist]')){drawHid();try{hidDlg.showModal()}catch(err){}}},true);
-function itemHTML(i,...r){const h=itemHTML0(i,...r);return EDIT?h:`<div class="irow">${h}<button class="hdb" data-hide="${esc(i.id)}" title="이 할 일 숨기기" aria-label="${esc(i.title)} 숨기기">−</button></div>`}
+function itemHTML(i,sub,nock,badge){const h=itemHTML0(i,sub,nock,(badge||'')+mvTag(i));return EDIT?h:`<div class="irow">${h}<button class="hdb" data-hide="${esc(i.id)}" title="이 할 일 숨기기" aria-label="${esc(i.title)} 숨기기">−</button></div>`}
 function itemHTML0(i,sub,nock,badge){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map((r,ri)=>`<li data-ref="${ri}"><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
  return `<div class="item${ok?' ok':''}${op?' open':''}${EDIT&&i.hidden?' hid':''}" data-item="${esc(i.id)}"><div class="top">${nock?'<span class="ck nock" aria-hidden="true"></span>':`<button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button>`}<button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}${esc(i.title)}${badge||''}${EDIT&&i.hidden?'<span class="ehid">숨김(X)</span>':''}${EDIT&&i.edited?'<span class="eedit">바뀜</span>':''}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button>${EDIT?`<button class="edb" data-edit-item="${esc(String(i.id).split('@')[0])}">고치기</button>`:''}</div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}${EDIT?'':noteHTML(i)}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
@@ -1060,7 +1074,7 @@ $('#here').addEventListener('click',()=>{document.documentElement.classList.remo
 let EM=[],edPw='';
 const edKey=it=>it.tab+'|'+(it.tab==='list'?it.f.dayText.replace(/\s/g,''):it.f.months+'|'+it.f.mday.replace(/\s/g,''))+'|'+it.f.title;
 function edLoad(data){const m={},out=[];
- const add=(tab,r)=>{const f=tab==='list'?{on:/^(o|y|○|반영)$/i.test(r.on),dayText:r.dayText,label:r.label,field:r.field,title:r.title,desc:r.desc}:{on:/^(o|y|○|반영)$/i.test(r.on),months:r.months,mday:r.mday,shift:r.shift,field:r.field,title:r.title,desc:r.desc};
+ const add=(tab,r)=>{const f=tab==='list'?{on:/^(o|y|○|반영)$/i.test(r.on),dayText:r.dayText,label:r.label,field:r.field,title:r.title,desc:r.desc,hol:r.hol||''}:{on:/^(o|y|○|반영)$/i.test(r.on),months:r.months,mday:r.mday,shift:r.shift,field:r.field,title:r.title,desc:r.desc};
   const k=edKey({tab,f});let it=m[k];if(!it){it=m[k]={key:'e'+out.length,tab,rows:[],check:r.title,by:r.by,f,refs:[]};out.push(it)}
   it.rows.push(r.row);if(r.label&&!it.f.label)it.f.label=r.label;if(r.desc&&!it.f.desc)it.f.desc=r.desc;if(r.name||r.url)it.refs.push({kind:r.kind,name:r.name,url:r.url})};
  data.list.forEach(r=>add('list',r));data.monthly.forEach(r=>add('monthly',r));EM=out}
@@ -1088,7 +1102,7 @@ function edOpen(it,day){eiIt=it;const isNew=!it;const tab=it?it.tab:'list';
  const f=it?it.f:{on:true,dayText:String(day+1),label:'',field:'공통',title:'',desc:''};
  $('#eiHd').textContent=isNew?'신규 할 일 추가':'할 일 고치기';$('#eiTitle').value=f.title;$('#eiDesc').value=f.desc||'';eiF=String(f.field||'').split(/[,·\/]/).map(x=>x.trim()).filter(x=>x&&x!=='공통');$('#eiFieldNew').value='';drawEiFields();$('#eiOn').checked=!!f.on;
  $('#eiDayBox').hidden=tab!=='list';$('#eiMonBox').hidden=tab!=='monthly';$('#eiDel').hidden=isNew;$('#eiErr').textContent='';
- if(tab==='list'){const d=pRange(f.dayText);$('#eiDay').value=d.a||'';$('#eiDayEnd').value=d.b||''}
+ if(tab==='list'){const d=pRange(f.dayText);$('#eiDay').value=d.a||'';$('#eiDayEnd').value=d.b||'';$('#eiHol').value=/전/.test(f.hol||'')?'전 평일':/다음|후/.test(f.hol||'')?'다음 평일':/그대로/.test(f.hol||'')?'그대로':''}
  else{$('#eiMday').innerHTML=mdOpts(false);$('#eiMend').innerHTML=mdOpts(true);const d=pMday(f.mday);$('#eiMonths').value=f.months||'';$('#eiMday').value=String(d.a);$('#eiMend').value=d.b?String(d.b):'';$('#eiShift').value=/전/.test(f.shift)?'전 평일':/다음|후/.test(f.shift)?'다음 평일':'그대로'}
  eiRefs=(it?it.refs:[]).map(r=>({...r}));drawRefs();eiIt=it||{tab:'list',rows:[],by:'편집',f:{...f},refs:[],isNew:true};try{$('#eiDlg').showModal()}catch(e){}}
 $('#eiRefs').addEventListener('input',e=>{const r=e.target.closest('[data-ri]');if(!r||!e.target.dataset.k)return;eiRefs[+r.dataset.ri][e.target.dataset.k]=e.target.value});
@@ -1100,7 +1114,7 @@ $('#eiCancel').addEventListener('click',()=>$('#eiDlg').close());
 $('#eiDel').addEventListener('click',()=>{if(!eiIt)return;$('#eiDlg').close();ask('이 할 일을 지울까요? 저장을 누르면 시트에서도 지워져요. (안 보이게만 하려면 \'신규 화면에 보이기\'를 끄세요)',()=>{eiIt.del=true;eiIt.dirty=true;edApply()})});
 $('#eiF').addEventListener('submit',e=>{e.preventDefault();const it=eiIt,tab=it.tab,title=$('#eiTitle').value.trim();if(!title){$('#eiErr').textContent='할 일을 적어 주세요';return}
  const nf={...it.f,title,desc:$('#eiDesc').value.trim(),field:(()=>{const nw=$('#eiFieldNew').value.trim();const a=[...eiF];if(nw&&!a.includes(nw))a.push(nw);return a.length?a.join(','):'공통'})(),on:$('#eiOn').checked};
- if(tab==='list'){const a=+$('#eiDay').value,b=+$('#eiDayEnd').value;if(!(a>0)){$('#eiErr').textContent='일차를 적어 주세요';return}if(b&&b<a){$('#eiErr').textContent='마감 일차는 시작 일차보다 뒤여야 해요';return}nf.dayText=b>a?a+'~'+b:String(a)}
+ if(tab==='list'){const a=+$('#eiDay').value,b=+$('#eiDayEnd').value;if(!(a>0)){$('#eiErr').textContent='일차를 적어 주세요';return}if(b&&b<a){$('#eiErr').textContent='마감 일차는 시작 일차보다 뒤여야 해요';return}nf.dayText=b>a?a+'~'+b:String(a);nf.hol=$('#eiHol').value}
  else{const a=$('#eiMday').value,b=$('#eiMend').value;if(b&&b!=='말일'&&(a==='말일'||+b<+a)){$('#eiErr').textContent='마감일은 시작일보다 뒤여야 해요';return}nf.months=$('#eiMonths').value.trim();nf.mday=b&&b!==a?a+'~'+b:a;nf.shift=$('#eiShift').value}
  it.f=nf;it.refs=eiRefs.filter(r=>r.name||r.url||r.file);it.dirty=true;if(it.isNew){it.isNew=false;it.key='e'+Date.now();EM.push(it)}
  $('#eiDlg').close();edApply();toast('바꿨어요. 위쪽 저장을 눌러야 시트에 반영돼요')});
@@ -1135,11 +1149,12 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
   if(r.label&&!g.label)g.label=r.label;
   let it=g._m[r.id];
   if(!it){const fl=String(r.field||'').split(/[,·\/]/).map(x=>x.trim()).filter(x=>x&&x!=='공통').map(nm=>{let f=FIELDS.find(y=>y.name===nm||y.id===nm);if(!f){f={id:nm,name:nm};FIELDS.push(f)}return f.id});
-   it=g._m[r.id]={id:r.id,title:r.title,desc:r.desc||'',refs:[]};if(+r.end>+r.day)it.end=Math.round(+r.end)-1;if(fl.length)it.field=fl;g.items.push(it)}
+   it=g._m[r.id]={id:r.id,title:r.title,desc:r.desc||'',refs:[]};{const h=String(r.hol||'');if(/전/.test(h))it.hol='prev';else if(/다음|후/.test(h))it.hol='next';else if(/그대로/.test(h))it.hol='keep'}if(+r.end>+r.day)it.end=Math.round(+r.end)-1;if(fl.length)it.field=fl;g.items.push(it)}
   else if(r.desc&&!it.desc)it.desc=r.desc;
   if(r.name||r.url)it.refs.push({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||'자료 보기',url:r.url||''})}
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
+$('#holPref').value=holPref;$('#holPref').addEventListener('change',e=>{holPref=e.target.value;ls.set(HOLKEY,holPref);render()});
 render();
 maybeParty();
 if(API_URL&&!EDIT)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
