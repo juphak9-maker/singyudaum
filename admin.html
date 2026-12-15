@@ -112,6 +112,7 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
  <section id="vQ">
  <div class="bar">
   <div class="seg" role="group" aria-label="보기"><button data-f="wait" aria-pressed="true">답변 대기</button><button data-f="done" aria-pressed="false">답변 완료</button><button data-f="all" aria-pressed="false">전체</button></div>
+  <select id="qArea" aria-label="업무 영역"><option value="">전체 영역</option></select>
   <input id="q" type="search" placeholder="질문·업무 검색">
   <button class="btn" id="reload">새로고침</button>
  </div>
@@ -130,6 +131,8 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .card{background:var(--wht);border:2.5px solid var(--ink);border-radius:18px;padding:14px 16px;margin:0}
 .card.wait{border-left-width:8px;border-left-color:var(--red)}
 .ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.ar{background:#cdeedd;border:1.5px solid var(--ink);border-radius:99px;padding:0 10px;color:var(--ink);font-weight:800}.ar.ar-c{background:var(--wht)}.ar.ar-e{background:#eee6da}
+#qArea{border:2.5px solid var(--ink);border-radius:99px;background:var(--yel);padding:6px 14px;min-height:48px;font-size:17px;font-weight:600;color:var(--ink);cursor:pointer}
 .it{background:var(--sky);border:1.5px solid var(--ink);border-radius:99px;padding:0 10px;color:var(--ink)}
 .st{border-radius:99px;padding:0 8px;border:1.5px solid var(--ink);color:var(--ink)}.st.w{background:#fde2dc}.st.d{background:var(--yel)}.st.p{background:#d6f0e3}
 .who2{border:1.5px solid var(--ink);background:var(--yel);border-radius:99px;padding:0 10px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink)}
@@ -262,6 +265,20 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* 업무 영역 */
+const AREAS=['공통','과총무','급여','지출','수입·세입','계약','물품·재산','시설','인사·복무','기타'];
+const FID={dept:'과총무',pay:'급여',spend:'지출',income:'수입·세입',contract:'계약',goods:'물품·재산',facility:'시설',hr:'인사·복무'};
+let area='',clMap=null;
+async function loadAreas(){try{const j=await api({action:'checklist'});const m={};(j.list||[]).concat(j.monthly||[]).forEach(r=>{const f=String(r.field||'');if(r.id)m['i:'+r.id]=f;if(r.title)m['t:'+r.title]=f});clMap=m;render()}catch(e){}}
+function areaOf(x){const id=String(x.itemId||''),nm=String(x.item||'');
+ if(id.startsWith('field:'))return [FID[id.slice(6)]||id.slice(6)];
+ const fm=AREAS.find(a=>nm===a+' 질문');if(fm)return [fm];if(!nm||nm==='기타 질문')return ['기타'];
+ const t=nm.split(' · ')[0];let f=clMap&&(clMap['i:'+id]??clMap['i:'+id.split('@')[0]]??clMap['t:'+t]);
+ const fl=String(f||'').split(/[,\/]/).map(v=>v.trim()).filter(v=>v&&v!=='공통');if(fl.length)return fl;
+ return ['공통']}
+const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&!AREAS.some(a=>nm===a+' 질문')};
+$('#qArea').innerHTML='<option value="">전체 영역</option>'+AREAS.map(a=>`<option>${a}</option>`).join('');
+$('#qArea').addEventListener('change',e=>{area=e.target.value;render()});
 let imgCache={},pw=ss.get('sgd-admin-pw')||'',list=[],filter='wait',q='',drafts={},pubs={},known=null,timer=null;
 const baseTitle=document.title;
 async function api(body){if(!API_URL)throw new Error('admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.');
@@ -302,10 +319,10 @@ function ansOf(x){return Array.isArray(x.answers)?x.answers:(x.a?[{aid:'q-'+x.id
 function render(){
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
  const t=q.toLowerCase();
- const v=list.filter(x=>(filter==='all'||(filter==='wait'?!x.a:!!x.a))&&(!t||(x.name+' '+x.item+' '+x.q+' '+ansOf(x).map(y=>y.a+' '+y.by).join(' ')).toLowerCase().includes(t)));
+ const v=list.filter(x=>(!area||areaOf(x).includes(area))&&(filter==='all'||(filter==='wait'?!x.a:!!x.a))&&(!t||(x.name+' '+x.item+' '+x.q+' '+ansOf(x).map(y=>y.a+' '+y.by).join(' ')).toLowerCase().includes(t)));
  if(filter==='wait')v.reverse();   // 오래 기다린 질문부터
  $('#list').innerHTML=v.length?v.map(x=>{const d=drafts[x.id]??'',p=pubs[x.id]??x.pub,as=ansOf(x);
-  return `<article class="card${x.a?'':' wait'}" id="c-${esc(x.id)}"><div class="ch">${x.name?`<button class="who2" data-who="${esc(x.name)}" title="이 사람의 질문만 보기">${esc(x.name)}</button>`:''}<span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${x.a?'<span class="st d">답변 완료</span>':'<span class="st w">답변 대기</span>'}${x.pub?'<span class="st p">Q&amp;A 공개 중</span>':''}</div>
+  return `<article class="card${x.a?'':' wait'}" id="c-${esc(x.id)}"><div class="ch">${x.name?`<button class="who2" data-who="${esc(x.name)}" title="이 사람의 질문만 보기">${esc(x.name)}</button>`:''}${areaOf(x).map(a=>`<span class="ar${a==='공통'?' ar-c':a==='기타'?' ar-e':''}">${esc(a)}</span>`).join('')}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}<span>${esc(x.time)}</span>${x.a?'<span class="st d">답변 완료</span>':'<span class="st w">답변 대기</span>'}${x.pub?'<span class="st p">Q&amp;A 공개 중</span>':''}</div>
   <p class="qq">${esc(x.q)}</p>
   ${x.imgs&&x.imgs.length?`<div class="ph">${x.imgs.every(f=>imgCache[f])?x.imgs.map((f,i)=>`<button class="phi" data-big="${esc(f)}" aria-label="사진 ${i+1} 크게 보기"><img src="${imgCache[f]}" alt=""></button>`).join(''):`<button class="btn sm" data-photos="${esc(x.id)}">사진 ${x.imgs.length}장 보기</button>`}</div>`:''}
   ${as.map(y=>`<div class="ans"><div class="ah"><b>${esc(y.by||'답변')}</b><span>${esc(y.atime)}</span><span class="sp"></span><button class="lnk2" data-edans="${esc(y.aid)}" data-q="${esc(x.id)}">고치기</button><button class="lnk2" data-delans="${esc(y.aid)}" data-q="${esc(x.id)}">삭제</button></div><p>${esc(y.a)}</p></div>`).join('')}
@@ -320,7 +337,7 @@ function goTo(id){$('#pop').hidden=true;filter='wait';render();const c=document.
 $('#popX').addEventListener('click',()=>$('#pop').hidden=true);
 $('#popGo').addEventListener('click',e=>goTo(e.currentTarget.dataset.id));
 
-async function load(manual){
+async function load(manual){if(!clMap)loadAreas();
  try{const r=await api({action:'list'});const fresh=r.list;
   const news=known?fresh.filter(x=>!x.a&&!known.has(x.id)):[];
   known=new Set(fresh.map(x=>x.id));list=fresh;stats();
