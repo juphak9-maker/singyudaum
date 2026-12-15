@@ -185,7 +185,11 @@ $('#reload').addEventListener('click',()=>load(true));
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
 $('#list').addEventListener('input',e=>{if(e.target.dataset.id)drafts[e.target.dataset.id]=e.target.value});
-$('#list').addEventListener('change',e=>{if(e.target.dataset.pub)pubs[e.target.dataset.pub]=e.target.checked});
+$('#list').addEventListener('change',async e=>{const id=e.target.dataset.pub;if(!id)return;const on=e.target.checked,x=list.find(y=>y.id===id);
+ if(!x||!x.a){pubs[id]=on;toast(on?'답변을 보내면 바로 Q&A 모음에 올라가요':'Q&A 모음에 올리지 않아요');return}
+ e.target.disabled=true;
+ try{await api({action:'pub',id,pub:on});x.pub=on;delete pubs[id];toast(on?'Q&A 모음에 올렸어요':'Q&A 모음에서 내렸어요');render()}
+ catch(err){e.target.checked=!on;e.target.disabled=false;toast('바꾸지 못했어요: '+err.message)}});
 $('#list').addEventListener('click',async e=>{
  const s=e.target.closest('[data-save]');
  if(s){const id=s.dataset.save,x=list.find(y=>y.id===id),ans=(drafts[id]??x.a).trim();

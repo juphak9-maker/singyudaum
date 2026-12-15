@@ -540,7 +540,7 @@ $('#list').addEventListener('click',e=>{
  const dl=e.target.closest('[data-del]');if(dl){const id=dl.dataset.del;ask('이 할 일을 지울까요?',()=>{mine=mine.filter(x=>x.id!==id);saveMine();render()});return}
  const qa=e.target.closest('[data-ask]');if(qa){const it=DATA.flatMap(g=>g.items).find(x=>x.id===qa.dataset.ask);openQ(it);return}
  if(e.target.closest('[data-newq]')){openQ(null);return}
- const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();if(qtab==='faq'&&!faq)loadFaq();return}
+ const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();qtab==='faq'?loadFaq():loadMine();return}
  if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():loadMine();return}
  const n=e.target.closest('[data-cal]');if(n)goCal(+n.dataset.cal);
 });
@@ -554,7 +554,7 @@ $('#fCancel').addEventListener('click',()=>{if(myFields===null){myFields=[];ls.s
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fedit]'))openFields()});
 drawFields();
 if(myFields===null&&!document.documentElement.classList.contains('splash'))setTimeout(openFields,500);
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();if(view==='qa'){qtab==='faq'?(faq||loadFaq()):loadMine()}});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();if(view==='qa'){qtab==='faq'?loadFaq():loadMine()}});
 /* ---------- 질문함 ---------- */
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
 let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
