@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:light;--sky:#b9e3f7;--cream:#fff1d2;--ink:#3a2e2a;--mut:#7a6a60;--yel:#ffd75e;--pink:#ffc6c2;--grn:#bfe3b4;--wht:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.75 'Noto Sans KR',sans-serif;overflow-x:clip}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.75 'Noto Sans KR',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
 h1,h2,.jua{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #3b8fd8;outline-offset:2px}
@@ -431,7 +431,7 @@ dialog::backdrop{background:#3a2e2a66}
   <span class="atthint">캡처 후 <b>Ctrl+V</b>로 붙여 넣어도 돼요 (3장까지)</span>
  </div>
  <p class="qwarn">사진 속 주민번호·계좌번호 같은 개인정보는 가리고 올려 주세요.</p>
- <p class="qnote">이름 없이 <b>익명</b>으로 보내져요. 같은 분의 질문은 ‘익명1’처럼 번호로 묶여 선배에게 보여요.<br>답변은 ‘질문’ 탭에서 확인할 수 있어요.</p>
+ <p class="qnote">이름 없이 <b>익명</b>으로 보내져요.<br>선배에게는 ‘익명1’처럼 번호로 보여요.<br>답변은 ‘질문’ 탭에서 확인할 수 있어요.</p>
  <p class="qerr" id="qErr"></p>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="qCancel">취소</button><button type="submit" class="btn y" id="qSend">보내기</button></div>
 </form></dialog>
