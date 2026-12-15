@@ -14,7 +14,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 'Noto Sans 
 h1,h2,h3,.jua{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #3b8fd8;outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.wrap{max-width:none;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
 .btn{border:2.5px solid var(--ink);background:var(--wht);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer;font-weight:600}
 .btn.y{background:var(--yel)}.btn.sm{min-height:38px;padding:4px 14px;font-size:14px}
 [hidden]{display:none!important}
@@ -62,6 +62,9 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 .mtabs{display:flex;gap:8px;margin:14px 0 2px}
 .mtabs button{flex:1;border:2.5px solid var(--ink);background:var(--wht);border-radius:14px;min-height:46px;font-family:'Jua';font-size:18px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
 .mtabs button[aria-pressed=true]{background:var(--yel)}
+.uplog{background:var(--wht);border:2.5px solid var(--ink);border-radius:18px;padding:14px 16px;margin-top:14px}.uplog h3{margin:0 0 6px;font-size:20px}.uplog .done:last-child{margin-bottom:0}
+#vU{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;align-items:start}
+@media(min-width:1100px){#vU{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}#vU>.seg2{grid-column:1/-1}#vU>#upDone{grid-column:2;grid-row:2/4;margin-top:14px}}
 .up{background:var(--wht);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:16px;margin:14px 0;display:grid;gap:12px}
 .up h2{margin:0;font-size:24px}
 .up label{display:grid;gap:4px;font-size:14px;font-weight:600}
@@ -105,7 +108,9 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
  <p class="info">창을 최소화해도 새 질문이 오면 바탕화면 오른쪽 아래에 알림이 떠요. 이 창(탭)은 닫지 말고 최소화만 해 두세요.</p>
 
 <style>
-.card{background:var(--wht);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:14px 16px;margin:0 0 14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px;align-items:start;padding-bottom:30px}
+#list .none{grid-column:1/-1}
+.card{background:var(--wht);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:14px 16px;margin:0}
 .card.wait{border-left-width:8px;border-left-color:var(--red)}
 .ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
 .it{background:var(--sky);border:1.5px solid var(--ink);border-radius:99px;padding:0 10px;color:var(--ink)}
@@ -175,7 +180,7 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
    <p class="warn">파일은 '링크가 있는 사람은 누구나 볼 수 있게' 올라가요. 개인정보나 내부용 공문 원문은 올리지 마세요.</p>
    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="reset" class="btn">지우기</button><button type="submit" class="btn y" id="uSend">올리기</button></div>
   </form>
-  <div id="upDone"></div>
+  <div id="upDone" class="uplog"><h3>올린 기록</h3><p class="info" id="upEmpty">이번에 올리거나 붙인 내용이 여기에 쌓여요. 시트에서 모두 보려면 <a href="#" class="sheetLink2">체크리스트 시트 열기</a></p><div id="upLog"></div></div>
  </section>
 </main>
 
@@ -342,13 +347,13 @@ $('#attForm').addEventListener('submit',async e=>{e.preventDefault();const r=doc
  const [tab,rowNo]=r.value.split(':');
  try{const body={action:'attach',tab,row:+rowNo,url};if(attFile)body.file={name:attFile.name,type:attFile.type||'application/octet-stream',data:await b64(attFile)};
   const j=await api(body);const row=clRows.find(x=>x.tab===tab&&x.row===+rowNo);
-  $('#upDone').insertAdjacentHTML('afterbegin',`<p class="done">붙였어요: ${esc(row.label)} · ${esc(row.title)} · ${esc(row.name||attFile&&attFile.name||'자료')} · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a></p>`);
+  $('#upEmpty').hidden=true;$('#upLog').insertAdjacentHTML('afterbegin',`<p class="done">붙였어요: ${esc(row.label)} · ${esc(row.title)} · ${esc(row.name||attFile&&attFile.name||'자료')} · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a></p>`);
   attFile=null;$('#aFile').value='';$('#aUrl').value='';$('#aFileName').textContent='파일을 고르거나 여기로 끌어다 놓으세요 (10MB까지)';toast('파일을 붙였어요');await loadRows()}
  catch(err){toast('붙이지 못했어요: '+err.message)}
  b.disabled=false;b.textContent='파일 붙이기'});
 function prepUp(){$('#uBy').innerHTML=byOpts(lastBy);loadRows();
  if(!clTitles)api({action:'checklist'}).then(j=>{clTitles=[...new Set(j.list.map(r=>r.title))];$('#titleList').innerHTML=clTitles.map(t=>`<option>${esc(t)}</option>`).join('')}).catch(()=>{});
- api({action:'sheeturl'}).then(j=>{$('#sheetLink').href=j.url;$('#sheetLink').target='_blank';$('#sheetLink').rel='noopener'}).catch(()=>{})}
+ api({action:'sheeturl'}).then(j=>{document.querySelectorAll('#sheetLink,.sheetLink2').forEach(l=>{l.href=j.url;l.target='_blank';l.rel='noopener'})}).catch(()=>{})}
 function setFile(f){if(!f)return;if(f.size>10*1024*1024){toast('10MB보다 작은 파일만 올릴 수 있어요');return}upFile=f;$('#uFileName').textContent='선택한 파일: '+f.name+' ('+Math.ceil(f.size/1024)+'KB)';if(!$('#uRef').value)$('#uRef').value=f.name.replace(/\.[^.]+$/,'')}
 $('#uFile').addEventListener('change',e=>setFile(e.target.files[0]));
 const drop=$('#uDrop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,()=>drop.classList.add('on')));['dragleave','drop'].forEach(t=>drop.addEventListener(t,()=>drop.classList.remove('on')));
@@ -361,7 +366,7 @@ $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const by=$('
  try{const body={action:when==='day'?'addrow':'addmonthly',months:when==='date'?$('#uMonth1').value:$('#uMonths').value.trim(),mday:$('#uMday').value+($('#uMend').value&&$('#uMend').value!==$('#uMday').value?'~'+$('#uMend').value:''),shift:$('#uShift').value,day:($('#uDayEnd').value&&+$('#uDayEnd').value>+$('#uDay').value)?$('#uDay').value+'~'+$('#uDayEnd').value:+$('#uDay').value,field:$('#uField').value.trim()||'공통',title:$('#uTitle').value.trim(),desc:$('#uDesc').value.trim(),kind:$('#uKind').value,refname:$('#uRef').value.trim(),url:$('#uUrl').value.trim(),by,pub:$('#uPub').checked};
   if(upFile)body.file={name:upFile.name,type:upFile.type||'application/octet-stream',data:await b64(upFile)};
   const j=await api(body);lastBy=by;ls.set('sgd-admin-by',by);
-  $('#upDone').insertAdjacentHTML('afterbegin',`<p class="done">올렸어요: ${when!=='day'?(body.months?body.months+'월':'매월')+' '+(body.mday==='말일'?'말일':body.mday+'일'):body.day+'일차'} · ${esc(body.title)}${j.url?` · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a>`:''} · ${body.pub?'신규 화면에 바로 보여요':'시트에서 반영 칸을 O로 바꾸면 보여요'}</p>`);
+  $('#upEmpty').hidden=true;$('#upLog').insertAdjacentHTML('afterbegin',`<p class="done">올렸어요: ${when!=='day'?(body.months?body.months+'월':'매월')+' '+(body.mday==='말일'?'말일':body.mday+'일'):body.day+'일차'} · ${esc(body.title)}${j.url?` · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a>`:''} · ${body.pub?'신규 화면에 바로 보여요':'시트에서 반영 칸을 O로 바꾸면 보여요'}</p>`);
   const keep={day:$('#uDay').value,field:$('#uField').value,title:$('#uTitle').value};$('#upForm').reset();
   setTimeout(()=>{$('#uDay').value=keep.day;$('#uField').value=keep.field;$('#uTitle').value=keep.title},0);clTitles=null;clRows=null;loadRows();toast('올렸어요')}
  catch(err){toast('올리지 못했어요: '+err.message)}
