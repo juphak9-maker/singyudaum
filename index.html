@@ -26,24 +26,30 @@ button,input{font:inherit;color:inherit}
 <style>
 .hero{background:var(--sky);padding-top:10px;border-bottom:2.5px solid var(--ink)}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
-.go{display:none;justify-items:center;gap:10px;margin-top:26px}
+.go{display:none;justify-items:center;gap:6px;margin-top:clamp(14px,3vh,30px)}
 .go .start{font-family:'Jua';font-size:24px;background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:12px 40px;min-height:56px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
 .go .start:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .go p{margin:0;font-size:14px;color:var(--mut)}
 .go .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:14px;min-height:40px}
 html.splash body{min-height:100vh;display:flex;flex-direction:column}
-html.splash .hero{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
-html.splash .hero svg{max-width:640px;margin-top:auto}
-html.splash .meta{width:100%;justify-content:center;padding-top:10px}
-html.splash .title{flex:1;max-width:760px;padding-top:34px}
-html.splash .tiles span{flex-basis:120px;font-size:clamp(40px,11vw,76px);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
+html.splash .hero{flex:0 0 52vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+html.splash .hero .art{max-width:94vw;width:auto;height:min(40vh,29vw);margin-top:auto;position:relative}
+html.splash .meta{width:100%;max-width:none;justify-content:center;padding-top:14px;font-size:clamp(13px,1.8vh,18px);position:relative}
+html.splash .title{flex:1;max-width:none;padding:clamp(18px,4vh,44px) 14px 24px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+html.splash .tiles{gap:clamp(8px,1.6vw,22px)}
+html.splash .tiles span{flex:0 0 auto;width:min(13vh,19vw);font-size:min(8.2vh,12vw);border-radius:clamp(12px,2vh,22px);box-shadow:0 5px 0 var(--ink)}
+html.splash .go .start{font-size:clamp(22px,3.6vh,36px);padding:clamp(10px,1.6vh,18px) clamp(36px,5vw,70px)}
+html.splash .go p,html.splash .go .lnk{font-size:clamp(14px,1.8vh,18px)}
+.cloud{display:none;position:absolute;height:auto}
+html.splash .cloud{display:block}
 html.splash .go{display:grid}
 html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!important}
-.hero svg{display:block;width:100%;max-width:380px;height:auto;margin:6px auto 0}
+.hero .art{display:block;width:100%;max-width:380px;height:auto;margin:6px auto 0}
 </style>
 <header class="hero">
+ <svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(90px,10vw,190px);left:9%;top:20%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(70px,8vw,150px);right:11%;top:12%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(60px,6vw,120px);left:31%;top:7%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
  <div class="wrap meta"><span>교육행정연구회 신규다움</span></div>
- <svg viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
+ <svg class="art" viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
   <defs>
    <symbol id="p" viewBox="-45 -5 90 125" overflow="visible">
     <path d="M-36 120Q-38 56 0 54Q38 56 36 120Z" fill="currentColor" stroke="#3a2e2a" stroke-width="2.5"/>
