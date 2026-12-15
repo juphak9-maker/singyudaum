@@ -192,6 +192,10 @@ p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.qph{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.qphi{padding:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;width:96px;height:72px;background:#fff;cursor:zoom-in}.qphi img{width:100%;height:100%;object-fit:cover;display:block}
+.qphb{margin-top:8px;border:2px solid var(--ink);background:var(--sky);border-radius:99px;padding:4px 14px;min-height:38px;font-weight:600;font-size:14px;cursor:pointer}
+dialog.qbig{max-width:min(900px,96vw);padding:10px}.qbig img{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:8px}
 dialog.eidlg{width:min(760px,96vw);max-width:none;max-height:94vh;padding:20px 22px;overflow-x:hidden}
 .eidlg .af{min-width:0}
 .eidlg .eg2{align-items:end}
@@ -409,6 +413,7 @@ dialog::backdrop{background:#3a2e2a66}
  <div class="fpick" id="fPick"></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button type="button" class="btn" id="fCancel">나중에</button><button type="button" class="btn y" id="fSave">저장</button></div>
 </dialog>
+<dialog id="qBig" class="qbig"><img id="qBigImg" alt="첨부 사진"><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" type="button" onclick="this.closest('dialog').close()">닫기</button></div></dialog>
 <dialog id="qDlg"><form id="qForm" class="af">
  <h3 class="jua">질문하기</h3>
  <p class="qctx" id="qCtx"></p>
@@ -681,6 +686,9 @@ $('#list').addEventListener('click',e=>{
  const dl=e.target.closest('[data-del]');if(dl){const id=dl.dataset.del;ask('이 할 일을 지울까요?',()=>{const m=mine.find(x=>x.id===id);(m&&m.files||[]).forEach(f=>fDel(f.id));mine=mine.filter(x=>x.id!==id);saveMine();render()});return}
  const qa=e.target.closest('[data-ask]');if(qa){openQ(findItem(qa.dataset.ask));return}
  if(e.target.closest('[data-newq]')){openQ(null);return}
+ const qp=e.target.closest('[data-qph]');if(qp){const x=(myQ||[]).find(y=>y.id===qp.dataset.qph);if(!x)return;qp.disabled=true;qp.textContent='불러오는 중…';
+  (async()=>{try{for(const f of x.imgs){if(!qImgCache[f])qImgCache[f]=(await api({action:'myimg',key:qkey,fid:f})).url}render()}catch(err){toast('사진을 불러오지 못했어요');qp.disabled=false;qp.textContent='다시 시도'}})();return}
+ const qb=e.target.closest('[data-qbig]');if(qb){$('#qBigImg').src=qImgCache[qb.dataset.qbig];try{$('#qBig').showModal()}catch(err){}return}
  const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();qtab==='faq'?loadFaq():loadMine();return}
  if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():loadMine();return}
  const dn=e.target.closest('[data-dnav]');if(dn){tdOff=(tdOff??baseOff())+(+dn.dataset.dnav);if(tdOff===baseOff())tdOff=null;render();return}
@@ -718,6 +726,11 @@ async function loadMine(silent){if(!API_URL)return;if(!silent){qLoading=true;qEr
 async function loadFaq(){if(!API_URL)return;qLoading=true;qErr='';if(view==='qa')render();
  try{faq=(await api({action:'faq'})).list}catch(e){qErr='Q&A를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
  qLoading=false;if(view==='qa')render()}
+const qImgCache={};
+function qPhotos(x){const n=Array.isArray(x.imgs)?x.imgs.length:+x.imgs||0;if(!n)return'';
+ if(!Array.isArray(x.imgs))return `<span class="pc">사진 ${n}장 첨부</span>`;
+ if(x.imgs.every(f=>qImgCache[f]))return `<div class="qph">${x.imgs.map((f,i)=>`<button class="qphi" data-qbig="${esc(f)}" aria-label="사진 ${i+1} 크게 보기"><img src="${qImgCache[f]}" alt=""></button>`).join('')}</div>`;
+ return `<button class="qphb" data-qph="${esc(x.id)}">사진 ${n}장 보기</button>`}
 function qaHTML(){
  let h=`<div class="qa-top"><div class="seg" role="group" aria-label="질문 보기"><button data-qtab="mine" aria-pressed="${qtab==='mine'}">내 질문</button><button data-qtab="faq" aria-pressed="${qtab==='faq'}">Q&amp;A 모음</button></div><button class="btn" data-reload>새로고침</button></div>`;
  if(!API_URL)return h+'<p class="none">질문함이 아직 연결되지 않았어요.<br>관리자가 연결하면 여기서 질문하고 답변을 볼 수 있어요.</p>';
@@ -726,7 +739,7 @@ function qaHTML(){
   h+='<button class="add" data-newq>+ 새 질문하기</button>';
   if(qLoading&&!myQ)return h+'<p class="none">불러오는 중…</p>';
   if(!myQ||!myQ.length)return h+'<p class="none">아직 보낸 질문이 없어요.<br>할 일을 펼쳐서 ‘질문하기’를 누르거나 위 버튼으로 물어보세요.</p>';
-  return h+myQ.map(x=>{const as=ansOf(x),tk=tok(x);return `<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>${seen.includes(tk)||(as.length===1&&seen.includes(x.id))?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${(Array.isArray(x.imgs)?x.imgs.length:+x.imgs||0)?`<span class="pc">사진 ${Array.isArray(x.imgs)?x.imgs.length:+x.imgs}장 첨부</span>`:''}${ansHTML(as)}</div>`}).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
+  return h+myQ.map(x=>{const as=ansOf(x),tk=tok(x);return `<div class="qcard"><div class="qh"><span class="it">${esc(x.item||'기타 질문')}</span><span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>${seen.includes(tk)||(as.length===1&&seen.includes(x.id))?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${qPhotos(x)}${ansHTML(as)}</div>`}).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
  h+=`<input id="faqQ" type="search" placeholder="Q&A 검색 (예: 급여)" value="${esc(faqText)}">`;
  if(qLoading&&!faq)return h+'<p class="none">불러오는 중…</p>';
  const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!t||(x.item+' '+x.q+' '+ansOf(x).map(y=>y.a).join(' ')).toLowerCase().includes(t));
