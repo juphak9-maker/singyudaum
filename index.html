@@ -21,6 +21,7 @@ html{scrollbar-gutter:stable}
 .pill{background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:8px 18px;display:inline-flex;align-items:center;gap:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{var _c=(new URLSearchParams(location.search).get('c')||'').trim()||JSON.parse(localStorage.getItem('onb-code')||'""');if(_c&&sessionStorage.getItem('onb-synced')!==_c&&!/[?&]edit/.test(location.search))document.documentElement.classList.add('syncing')}catch(e){}</script>
 <script>try{if(window.top===window&&window.name!=='sgdw'&&location.hash!=='#app'&&!/[?&]edit/.test(location.search))document.documentElement.classList.add('splash')}catch(e){}</script>
 </head>
 <body>
@@ -80,6 +81,8 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .chip2.t-k{background:#ffd9d2}.chip2.t-e{background:var(--yel)}.chip2.t-m{background:var(--sky)}.chip2.t-h{background:#cdeedd}
 .flt button small{font-weight:600;opacity:.7}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
+html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
+.hmcode{font-size:13px!important;color:var(--mut)!important}
 .hmc{font-size:12px;background:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:0 7px}.hmc:empty{display:none}
 html.splash .hamb,html.splash .hmenu{display:none!important}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
@@ -119,6 +122,8 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
   <button type="button" data-pg="map">고양교육지원청 배치도</button>
   <button type="button" data-pg="school">고양 관내 공립학교</button>
   <button type="button" data-pg="food">고양 맛집</button>
+  <hr>
+  <button type="button" data-code class="hmcode" id="hmCode">내 코드 정하기</button>
  </nav>
  <svg class="art" viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
   <defs>
@@ -543,6 +548,14 @@ dialog::backdrop{background:#3a2e2a66}
  <p class="qerr" id="eiErr"></p>
  <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn sm del" id="eiDel">이 할 일 지우기</button><span style="display:flex;gap:8px"><button type="button" class="btn" id="eiCancel">취소</button><button type="submit" class="btn y">확인</button></span></div>
 </form></dialog>
+<dialog id="codeDlg" style="max-width:420px"><form id="codeForm" class="af">
+ <h3 class="jua">내 코드</h3>
+ <p style="margin:0;font-size:14px;line-height:1.7">내 업무·체크·내 할 일을 <b>내 코드</b>로 저장해요.<br>창을 닫아도, 다른 PC에서도 그대로 이어져요.</p>
+ <label>내 코드 <small style="font-weight:400;color:var(--mut)">(처음이면 새로 정하고, 전에 정했으면 같은 코드)</small><input id="codeIn" maxlength="40" autocomplete="off" placeholder="예: 홍길동0701"></label>
+ <p class="hohint" style="margin:0">남이 짐작하기 어렵게 이름+숫자 4자리처럼 정해 주세요.<br>코드는 암호화해서 저장해요. 잊으면 찾을 수 없어요.</p>
+ <p class="qerr" id="codeErr"></p>
+ <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><button type="button" class="lnk" id="codeSkip">코드 없이 쓰기</button><button type="submit" class="btn y" id="codeGo">시작하기</button></div>
+</form></dialog>
 <dialog id="fDlg" style="max-width:420px">
  <h3 class="jua" style="margin:0;font-weight:400;font-size:22px">내 업무 고르기</h3>
  <p class="qnote" style="font-size:16px;line-height:1.6;color:var(--ink);margin:8px 0 12px"><span class="ln">맡은 업무를 모두 골라 주세요.</span><span class="ln">고른 업무의 할 일이 함께 보여요.</span><span class="ln"><b>공통 업무</b>는 고르지 않아도 보여요.</span></p>
@@ -681,7 +694,21 @@ let DATA = [
 const API_URL = 'https://script.google.com/macros/s/AKfycbzNRquvWXhhFVCkR7Xx8YZHUSeDLiJtvWz4_k12I-pE1KXDI1wRg72r6xwdDwoCjNYbyQ/exec';
 
 const KEY='onb-checks-v1',SKEY='onb-start-v1';
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEY(k))markDirty()}};
+/* ===== 내 코드: 기록을 구글 시트에 저장해 창을 닫아도, 다른 PC에서도 이어 쓰기 ===== */
+const CODEKEY='onb-code',SYNCT='onb-sync-t';
+const SYNC_KEY=k=>/^onb-/.test(k)&&!/^onb-(cl-v1|code|sync-t|t)$/.test(k);
+const normCode=c=>String(c||'').normalize('NFC').replace(/\s/g,'');
+let ucode=normCode(new URLSearchParams(location.search).get('c'))||normCode((()=>{try{return JSON.parse(localStorage.getItem(CODEKEY)||'""')}catch(e){return ''}})());
+if(ucode){try{localStorage.setItem(CODEKEY,JSON.stringify(ucode))}catch(e){}}
+function snapshot(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+let dirtyT=null,syncReady=false,syncPend=false;
+function markDirty(){if(!ucode||/[?&]edit/.test(location.search))return;if(!syncReady){syncPend=true;return}try{localStorage.setItem(SYNCT,String(Date.now()))}catch(e){}clearTimeout(dirtyT);dirtyT=setTimeout(()=>pushNow(),2500)}
+async function pushNow(keep){clearTimeout(dirtyT);dirtyT=null;if(!ucode||!API_URL)return;
+ const body=JSON.stringify({action:'usave',code:ucode,t:+(localStorage.getItem(SYNCT)||Date.now()),data:JSON.stringify(snapshot())});
+ try{await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!!keep&&body.length<60000})}catch(e){}}
+addEventListener('pagehide',()=>{if(dirtyT)pushNow(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirtyT)pushNow(true)});
 let checks=ls.get(KEY,{}),filter='all',q='',open=new Set();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -939,7 +966,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 drawFields();
 const canStore=(()=>{try{localStorage.setItem('onb-t','1');const ok=localStorage.getItem('onb-t')==='1';localStorage.removeItem('onb-t');return ok}catch(e){return false}})();
 if(!canStore)setTimeout(()=>toast('이 창에서는 기록이 저장되지 않아요. 바로가기나 일반 브라우저 창으로 열어 주세요'),800);
-if(canStore&&myFields===null&&!document.documentElement.classList.contains('splash'))setTimeout(openFields,500);
+function afterCode(){if(myFields===null&&!document.documentElement.classList.contains('splash'))setTimeout(openFields,400)}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();if(view==='qa'){qtab==='faq'?loadFaq():loadMine()}});
 /* ---------- 질문함 ---------- */
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
@@ -1026,7 +1053,7 @@ function party(){
    x.restore()}
   if(el<4800&&document.body.contains(cv))requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
 function maybeParty(){if(EDIT)return;const t=todayOff();if(t<SPAN-1)return;const k='onb-100party-'+(startInput.value||'');try{if(localStorage.getItem(k))return}catch(e){}
- const go=()=>{if(document.querySelector('dialog[open]'))return setTimeout(go,700);try{localStorage.setItem(k,'1')}catch(e){}party()};setTimeout(go,600)}
+ const go=()=>{if(document.querySelector('dialog[open]'))return setTimeout(go,700);try{localStorage.setItem(k,'1')}catch(e){}markDirty();party()};setTimeout(go,600)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-party]'))party()});
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 /* 오른쪽 클릭 메뉴 */
@@ -1151,7 +1178,7 @@ $('#goBtn').addEventListener('click',()=>{let w=null;try{w=window.open(location.
 const scDlg=$('#scDlg');let br='edge';
 const BR={edge:'"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"',chrome:'"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"'};
 function scText(){let inFrame=true;try{inFrame=window.top!==window}catch(e){}
- const url=(inFrame||location.protocol==='file:')?'https://아이디.github.io/저장소이름/#app':location.origin+location.pathname+'#app';
+ const url=((inFrame||location.protocol==='file:')?'https://아이디.github.io/저장소이름/':location.origin+location.pathname)+(ucode?'?c='+encodeURIComponent(ucode):'')+'#app';
  const x=Math.max(0,(screen.availWidth||1920)-500);
  return BR[br]+' --app='+url+' --window-size=480,1000 --window-position='+x+',0'}
 function scDraw(){$('#scCmd').value=scText();$('#scMsg').textContent='';scDlg.querySelectorAll('[data-br]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.br===br))}
@@ -1241,12 +1268,12 @@ $('#page').addEventListener('click',e=>{const st=e.target.closest('[data-sct]');
  hb.addEventListener('click',e=>{e.stopPropagation();const op=hm.hidden;hm.hidden=!op;hb.setAttribute('aria-expanded',String(op));if(op)hm.querySelector('button').focus()});
  document.addEventListener('click',e=>{if(!hm.hidden&&!hm.contains(e.target))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hm.hidden){close();hb.focus()}});
- hm.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;close();goPage(b.dataset.pg)})}
+ hm.addEventListener('click',e=>{if(e.target.closest('[data-code]')){close();openCode(true);return}const b=e.target.closest('[data-pg]');if(!b)return;close();goPage(b.dataset.pg)})}
 document.querySelectorAll('.sc-open').forEach(b=>b.addEventListener('click',()=>{scDraw();try{scDlg.showModal()}catch(e){}}));
 scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;scDraw()}});
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
 $('#scClose').addEventListener('click',()=>scDlg.close());
-$('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0);if(myFields===null)setTimeout(openFields,300)});
+$('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0);if(ucode){if(sessionStorage.getItem('onb-synced')===ucode)afterCode();else{document.documentElement.classList.add('syncing');pullSync()}}else setTimeout(()=>openCode(false),300)});
 /* ---------- 신규 화면 고치기 (관리자 편집 모드) ---------- */
 let EM=[],edPw='';
 const edKey=it=>it.tab+'|'+(it.tab==='list'?it.f.dayText.replace(/\s/g,''):it.f.months+'|'+it.f.mday.replace(/\s/g,''))+'|'+it.f.title;
@@ -1331,6 +1358,29 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
   if(r.name||r.url)it.refs.push({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||'자료 보기',url:r.url||''})}
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
+const codeDlg=$('#codeDlg');
+function drawCodeMenu(){const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기'}
+function openCode(change){$('#codeIn').value=change?'':'';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'코드 없이 쓰기';try{codeDlg.showModal()}catch(e){}setTimeout(()=>$('#codeIn').focus(),50)}
+function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
+async function pullSync(){const html=document.documentElement;
+ if(!ucode||EDIT||!API_URL){html.classList.remove('syncing');syncReady=true;return}
+ try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);
+  const lt=+(localStorage.getItem(SYNCT)||0);
+  if(j.data&&j.t>lt){const o=JSON.parse(j.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
+   for(const [k,v] of Object.entries(o))if(SYNC_KEY(k))localStorage.setItem(k,v);localStorage.setItem(SYNCT,String(j.t));html.classList.add('syncing');location.reload();return}
+  if(!j.data||lt>j.t){if(!lt)localStorage.setItem(SYNCT,String(Date.now()));pushNow()}}
+ catch(e){toast('내 기록을 불러오지 못했어요 ('+e.message+')')}
+ syncReady=true;if(syncPend){syncPend=false;markDirty()}html.classList.remove('syncing');afterCode()}
+$('#codeForm').addEventListener('submit',async e=>{e.preventDefault();const c=normCode($('#codeIn').value);if(c.length<4){$('#codeErr').textContent='4자 이상으로 정해 주세요';return}
+ if(ucode&&dirtyT)await pushNow();
+ syncReady=false;ucode=c;try{localStorage.setItem(CODEKEY,JSON.stringify(c));localStorage.removeItem(SYNCT)}catch(err){}sessionStorage.removeItem('onb-synced');setUrlCode();drawCodeMenu();codeDlg.close();
+ document.documentElement.classList.add('syncing');pullSync()});
+$('#codeSkip').addEventListener('click',()=>{codeDlg.close();if(!ucode){sessionStorage.setItem('onb-nocode','1');afterCode()}});
+drawCodeMenu();
+if(!EDIT&&!document.documentElement.classList.contains('splash')){
+ if(ucode){setUrlCode();if(sessionStorage.getItem('onb-synced')===ucode){syncReady=true;if(syncPend){syncPend=false;markDirty()}document.documentElement.classList.remove('syncing');afterCode()}else pullSync()}
+ else if(sessionStorage.getItem('onb-nocode'))afterCode();
+ else setTimeout(()=>openCode(false),300)}
 render();
 maybeParty();
 if(API_URL&&!EDIT)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
