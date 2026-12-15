@@ -143,7 +143,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="chd"><button id="prev" aria-label="이전 달">‹</button><h3 id="ym"></h3><button id="next" aria-label="다음 달">›</button></div>
  <div class="grid" id="grid"></div>
  <div class="tip" id="tip" role="tooltip" hidden></div>
- <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span class="lmo" id="lgMo" hidden>월별</span><span style="--b:var(--cream)">두 달</span></div>
+ <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span class="lmo" id="lgMo" hidden>날짜별</span><span style="--b:var(--cream)">두 달</span></div>
 </div></section>
 <div class="tools" id="tools" hidden>
  <div class="seg" role="group" aria-label="보기">
@@ -513,7 +513,7 @@ function monthlyOn(dt){const y=dt.getFullYear(),m=dt.getMonth(),out=[];
   for(const mm of [m-1,m,m+1]){const yy=y+Math.floor(mm/12),m2=((mm%12)+12)%12;if(r.months.length&&!r.months.includes(m2+1))continue;
    const t=monthTarget(r,yy,m2);if(t.getFullYear()===y&&t.getMonth()===m&&t.getDate()===dt.getDate())out.push({...r,id:r.id+'@'+yy+'-'+pad(m2+1),rule:r.id})}}
  return out}
-const ruleText=r=>(r.months.length?r.months.join('·')+'월':'매월')+' '+(r.day==='말일'?'말일':r.day+'일')+(r.shift==='prev'?' (휴일이면 전 평일)':r.shift==='next'?' (휴일이면 다음 평일)':'');
+const ruleText=r=>(r.months.length===1?'매년 ':'')+(r.months.length?r.months.join('·')+'월':'매월')+' '+(r.day==='말일'?'말일':r.day+'일')+(r.shift==='prev'?' (휴일이면 전 평일)':r.shift==='next'?' (휴일이면 다음 평일)':'');
 function findItem(id){const a=DATA.flatMap(g=>g.items).find(x=>x.id===id);if(a)return a;const [rid,ym]=String(id).split('@');const r=MONTHLY.find(x=>x.id===rid);return r?{...r,id}:null}
 function itemHTML(i,sub,nock){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map((r,ri)=>`<li data-ref="${ri}"><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
@@ -535,7 +535,7 @@ function todayHTML(){
  const g=VD().find(x=>x.day===o);
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
  if(g)h+=g.items.map(i=>itemHTML(i)).join('');
- const mo=monthlyOn(dateOf(o));h+=mo.map(i=>itemHTML(i,'월별 업무 · '+ruleText(i))).join('');
+ const mo=monthlyOn(dateOf(o));h+=mo.map(i=>itemHTML(i,'날짜별 업무 · '+ruleText(i))).join('');
  h+=mt.map(m=>mineHTML(m)).join('');
  if(!g&&!mt.length&&!mo.length)h+=`<p class="none">${o===t?'오늘은':'이날은'} 정해진 일이 없어요.</p>`;
  h+=addBtn(o);
@@ -547,7 +547,7 @@ function todayHTML(){
  const nx=VD().find(x=>x.day>t);
  if(nx)h+=`<button class="next" data-cal="${nx.day}"><span>다음 할 일</span><b>${nx.day+1}일차 · ${fmt(dateOf(nx.day))} · ${nx.items.length}개</b><span aria-hidden="true">›</span></button>`;
  return h}
-function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))],mo=monthlyOn(dateOf(o)),moH=mo.map(i=>itemHTML(i,'월별 업무 · '+ruleText(i))).join('');
+function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))],mo=monthlyOn(dateOf(o)),moH=mo.map(i=>itemHTML(i,'날짜별 업무 · '+ruleText(i))).join('');
  let h=g?groupHTML(g,g.items,ms).replace(/<\/section>$/,moH+'</section>'):`<section class="day"><h2>${fmt(dateOf(o))}${o===todayOff()?' <span class="tag">오늘</span>':''}</h2>`+moH+(ms.length?ms.map(m=>mineHTML(m)).join(''):(mo.length?'':'<p class="none">이날은 정해진 일이 없어요.</p>'))+'</section>';
  if(hn)h=h.replace('</h2>',` <span class="htag">${esc(hn)}</span></h2>`);
  if(isPayday(dateOf(o)))h=h.replace('</h2>',' <span class="ptag">급여일</span></h2>');
@@ -565,7 +565,7 @@ function render(){
   drawCal();html=dayHTML(sel)}
  else{
   html=VD().map(g=>{const items=g.items.filter(i=>match(i)&&(filter==='all'||!checks[i.id]));return items.length?groupHTML(g,items):''}).join('');
-  const mr=MONTHLY.filter(r=>vis(r)&&match(r));if(mr.length)html+=`<section class="day"><h2><span class="d mo">매월</span> 월별 업무 <small>달력의 그날에 체크해요</small></h2>`+mr.map(r=>itemHTML(r,ruleText(r),true)).join('')+'</section>';
+  const mr=MONTHLY.filter(r=>vis(r)&&match(r));if(mr.length)html+=`<section class="day"><h2><span class="d mo">날짜</span> 날짜별 업무 <small>달력의 그날에 체크해요</small></h2>`+mr.map(r=>itemHTML(r,ruleText(r),true)).join('')+'</section>';
   const ms=mine.filter(m=>match(m)&&(filter==='all'||!m.done)).sort((a,b)=>a.date<b.date?-1:1);
   if(ms.length)html+=`<section class="day"><h2><span class="d">내 할 일</span> <small>${ms.length}개</small></h2>`+ms.map(m=>mineHTML(m,fmt(parse(m.date)))).join('')+'</section>';
   if(!html)html='<p class="empty">'+(filter==='left'&&!q?'모두 끝냈어요! 수고 많았어요.':'찾는 항목이 없어요.')+'</p>';
@@ -719,7 +719,7 @@ function drawCal(){
   c+=(o<0||o>59)?' out':' in';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';const mon=monthlyOn(dt);
   if(o===0)c+=' first';if(o===tOff)c+=' today';if(o===sel)c+=' sel';
   let k=0,n=0;if(g){n=g.items.length;k=g.items.filter(i=>checks[i.id]).length;c+=' has'+(n&&k===n?' done':'')}
-  h+=`<button class="${c}" data-go="${o}" aria-label="${cm.m+1}월 ${d}일${hn?' '+hn:''}${pd?' 급여일':''}${g?' '+esc(g.label)+' '+k+'/'+n:''}${ms.length?' 내 할 일 '+ms.length+'개':''}${mon.length?' 월별 업무 '+mon.length+'개':''}">${d}${hn?`<small class="hn">${esc(hn.replace('대체공휴일','대체휴일'))}</small>`:''}${pd?'<small class="pdn">급여일</small>':''}<span class="dots">${g?'<i></i>':''}${mon.length?'<s></s>':''}${ms.length?'<u></u>':''}</span></button>`}
+  h+=`<button class="${c}" data-go="${o}" aria-label="${cm.m+1}월 ${d}일${hn?' '+hn:''}${pd?' 급여일':''}${g?' '+esc(g.label)+' '+k+'/'+n:''}${ms.length?' 내 할 일 '+ms.length+'개':''}${mon.length?' 날짜별 업무 '+mon.length+'개':''}">${d}${hn?`<small class="hn">${esc(hn.replace('대체공휴일','대체휴일'))}</small>`:''}${pd?'<small class="pdn">급여일</small>':''}<span class="dots">${g?'<i></i>':''}${mon.length?'<s></s>':''}${ms.length?'<u></u>':''}</span></button>`}
  $('#grid').innerHTML=h;$('#lgPay').hidden=!(myFields||[]).includes('pay');$('#lgMo').hidden=!MONTHLY.some(vis);
 }
 const tip=$('#tip'),canHover=matchMedia('(hover:hover)').matches;

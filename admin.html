@@ -145,9 +145,10 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
   <form class="up" id="upForm" hidden>
    <h2>새 할 일·자료 올리기</h2>
    <p class="info" style="margin:0">올린 내용은 구글 시트 '체크리스트'(또는 '월별업무') 탭에 한 줄로 들어가요. <a href="#" id="sheetLink">체크리스트 시트 열기</a></p>
-   <div class="seg2 when" role="group" aria-label="언제 하는 일인가요"><button type="button" data-when="day" aria-pressed="true">발령 후 ○일차에 하는 일</button><button type="button" data-when="month" aria-pressed="false">매월 정해진 날에 하는 일</button></div>
+   <div class="seg2 when" role="group" aria-label="언제 하는 일인가요"><button type="button" data-when="day" aria-pressed="true">발령 후 ○일차에 하는 일</button><button type="button" data-when="date" aria-pressed="false">정해진 날짜에 하는 일 (예: 1월 15일)</button><button type="button" data-when="month" aria-pressed="false">매월 같은 날에 하는 일</button></div>
    <div class="g2" id="mBox" hidden>
-    <label>월 <small>(비우면 매월, 예: 1 또는 3,9)</small><input id="uMonths" placeholder="매월" maxlength="40"></label>
+    <label id="mLbl">월 <small>(비우면 매월, 예: 1 또는 3,9)</small><input id="uMonths" placeholder="매월" maxlength="40"></label>
+    <label id="m1Lbl" hidden>월<select id="uMonth1"></select></label>
     <label>일<select id="uMday"></select></label>
     <label>그날이 휴일이면<select id="uShift"><option>그대로</option><option>전 평일</option><option>다음 평일</option></select></label>
    </div>
@@ -316,8 +317,9 @@ document.querySelector('.mtabs').addEventListener('click',e=>{const b=e.target.c
  document.querySelectorAll('[data-mv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mv===v));$('#vQ').hidden=v!=='q';$('#vU').hidden=v!=='u';if(v==='u')prepUp()});
 let upFile=null,clTitles=null,attFile=null,clRows=null,when='day';
 $('#uMday').innerHTML=Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('')+'<option>말일</option>';
+$('#uMonth1').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
 document.querySelector('.seg2.when').addEventListener('click',e=>{const b=e.target.closest('[data-when]');if(!b)return;when=b.dataset.when;
- document.querySelectorAll('[data-when]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.when===when));$('#mBox').hidden=when!=='month';$('#dayLbl').hidden=when!=='day';$('#uDay').required=when==='day'});
+ document.querySelectorAll('[data-when]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.when===when));$('#mBox').hidden=when==='day';$('#mLbl').hidden=when!=='month';$('#m1Lbl').hidden=when!=='date';$('#dayLbl').hidden=when!=='day';$('#uDay').required=when==='day'});
 document.querySelector('.seg2').addEventListener('click',e=>{const b=e.target.closest('[data-um]');if(!b)return;const m=b.dataset.um;
  document.querySelectorAll('[data-um]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.um===m));$('#attForm').hidden=m!=='att';$('#upForm').hidden=m!=='new'});
 async function loadRows(){try{const j=await api({action:'cllist'});clRows=j.list.map(r=>({...r,tab:'list',key:r.day+'|'+r.title,label:r.day+'일차',ord:r.day})).concat((j.monthly||[]).map(r=>({...r,tab:'monthly',key:'m|'+r.months+'|'+r.mday+'|'+r.title,label:(r.months?r.months+'월':'매월')+' '+(/말/.test(r.mday)?'말일':r.mday+'일'),ord:1000+(parseInt(r.mday)||31)})))}catch(e){$('#aTask').innerHTML='<option value="">불러오지 못했어요 (Apps Script 버전 8 필요)</option>';return}
@@ -350,10 +352,10 @@ $('#upForm').addEventListener('reset',()=>{upFile=null;setTimeout(()=>{$('#uFile
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const by=$('#uBy').value;if(!by){toast('적은 사람(선배 번호)을 골라 주세요');return}
  const b=$('#uSend');b.disabled=true;b.textContent=upFile?'파일 올리는 중…':'올리는 중…';
- try{const body={action:when==='month'?'addmonthly':'addrow',months:$('#uMonths').value.trim(),mday:$('#uMday').value,shift:$('#uShift').value,day:+$('#uDay').value,field:$('#uField').value.trim()||'공통',title:$('#uTitle').value.trim(),desc:$('#uDesc').value.trim(),kind:$('#uKind').value,refname:$('#uRef').value.trim(),url:$('#uUrl').value.trim(),by,pub:$('#uPub').checked};
+ try{const body={action:when==='day'?'addrow':'addmonthly',months:when==='date'?$('#uMonth1').value:$('#uMonths').value.trim(),mday:$('#uMday').value,shift:$('#uShift').value,day:+$('#uDay').value,field:$('#uField').value.trim()||'공통',title:$('#uTitle').value.trim(),desc:$('#uDesc').value.trim(),kind:$('#uKind').value,refname:$('#uRef').value.trim(),url:$('#uUrl').value.trim(),by,pub:$('#uPub').checked};
   if(upFile)body.file={name:upFile.name,type:upFile.type||'application/octet-stream',data:await b64(upFile)};
   const j=await api(body);lastBy=by;ls.set('sgd-admin-by',by);
-  $('#upDone').insertAdjacentHTML('afterbegin',`<p class="done">올렸어요: ${when==='month'?(body.months?body.months+'월':'매월')+' '+(body.mday==='말일'?'말일':body.mday+'일'):body.day+'일차'} · ${esc(body.title)}${j.url?` · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a>`:''} · ${body.pub?'신규 화면에 바로 보여요':'시트에서 반영 칸을 O로 바꾸면 보여요'}</p>`);
+  $('#upDone').insertAdjacentHTML('afterbegin',`<p class="done">올렸어요: ${when!=='day'?(body.months?body.months+'월':'매월')+' '+(body.mday==='말일'?'말일':body.mday+'일'):body.day+'일차'} · ${esc(body.title)}${j.url?` · <a href="${esc(j.url)}" target="_blank" rel="noopener">자료 링크</a>`:''} · ${body.pub?'신규 화면에 바로 보여요':'시트에서 반영 칸을 O로 바꾸면 보여요'}</p>`);
   const keep={day:$('#uDay').value,field:$('#uField').value,title:$('#uTitle').value};$('#upForm').reset();
   setTimeout(()=>{$('#uDay').value=keep.day;$('#uField').value=keep.field;$('#uTitle').value=keep.title},0);clTitles=null;clRows=null;loadRows();toast('올렸어요')}
  catch(err){toast('올리지 못했어요: '+err.message)}
