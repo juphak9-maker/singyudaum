@@ -82,7 +82,8 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .flt button small{font-weight:600;opacity:.7}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
-.hmcode{font-size:13px!important;color:var(--mut)!important}
+.hmcode{font-size:13px!important;color:var(--mut)!important}.hmadm{color:#7a4fd0!important}
+#edExit{background:var(--wht)}
 .hmc{font-size:12px;background:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:0 7px}.hmc:empty{display:none}
 html.splash .hamb,html.splash .hmenu{display:none!important}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
@@ -110,7 +111,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <b>신규 화면 고치기</b>
  <select id="edView" aria-label="어떤 업무로 볼지"><option value="">모든 업무 보기</option></select>
  <span id="edCount">바뀐 것 없음</span>
- <span class="edbtns"><button type="button" id="edUndo">되돌리기</button><button type="button" id="edSave" class="y">저장</button></span>
+ <span class="edbtns"><button type="button" id="edUndo">되돌리기</button><button type="button" id="edSave" class="y">저장</button><button type="button" id="edExit">고치기 끝내기</button></span>
 </div>
 <header class="hero">
  <svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(90px,10vw,190px);left:9%;top:20%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(70px,8vw,150px);right:11%;top:12%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(60px,6vw,120px);left:31%;top:7%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
@@ -123,6 +124,8 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
   <button type="button" data-pg="school">고양 관내 공립학교</button>
   <button type="button" data-pg="food">고양 맛집</button>
   <hr>
+  <button type="button" data-adm="edit" class="hmadm" hidden>관리자 · 이 화면 고치기</button>
+  <button type="button" data-adm="page" class="hmadm" hidden>관리자 · 질문 답변 페이지</button>
   <button type="button" data-code class="hmcode" id="hmCode">내 코드 정하기</button>
  </nav>
  <svg class="art" viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
@@ -1268,7 +1271,7 @@ $('#page').addEventListener('click',e=>{const st=e.target.closest('[data-sct]');
  hb.addEventListener('click',e=>{e.stopPropagation();const op=hm.hidden;hm.hidden=!op;hb.setAttribute('aria-expanded',String(op));if(op)hm.querySelector('button').focus()});
  document.addEventListener('click',e=>{if(!hm.hidden&&!hm.contains(e.target))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hm.hidden){close();hb.focus()}});
- hm.addEventListener('click',e=>{if(e.target.closest('[data-code]')){close();openCode(true);return}const b=e.target.closest('[data-pg]');if(!b)return;close();goPage(b.dataset.pg)})}
+ hm.addEventListener('click',e=>{const ad=e.target.closest('[data-adm]');if(ad){close();if(ad.dataset.adm==='edit'){const u=new URL(location.href);u.searchParams.set('edit','1');if(ucode)u.searchParams.set('c',ucode);u.hash='app';location.href=u.toString()}else window.open('./admin.html','_blank');return}if(e.target.closest('[data-code]')){close();openCode(true);return}const b=e.target.closest('[data-pg]');if(!b)return;close();goPage(b.dataset.pg)})}
 document.querySelectorAll('.sc-open').forEach(b=>b.addEventListener('click',()=>{scDraw();try{scDlg.showModal()}catch(e){}}));
 scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;scDraw()}});
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
@@ -1337,7 +1340,8 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-edit-ite
  const n=e.target.closest('[data-newitem]');if(n){edOpen(null,+n.dataset.newitem)}},true);
 $('#edLoginF').addEventListener('submit',async e=>{e.preventDefault();edPw=$('#edPw').value;try{await api({action:'login',pw:edPw});try{sessionStorage.setItem('sgd-admin-pw',edPw)}catch(x){}$('#edLogin').close();edFetch()}catch(err){$('#edLErr').textContent=err.message}});
 if(EDIT){document.documentElement.classList.add('editing');$('#edBar').hidden=false;document.title='고치기 · '+document.title;
- if(!API_URL)toast('질문함 주소(API_URL)가 없어서 고칠 수 없어요');else{try{edPw=sessionStorage.getItem('sgd-admin-pw')||''}catch(e){}edPw?edFetch():edAsk()}}
+ if(!API_URL)toast('질문함 주소(API_URL)가 없어서 고칠 수 없어요');else{try{edPw=sessionStorage.getItem('sgd-admin-pw')||''}catch(e){}if(!edPw&&ucode&&sessionStorage.getItem('onb-admin')===ucode)edPw=ucode;edPw?edFetch():edAsk()}}
+$('#edExit').addEventListener('click',()=>{const u=new URL(location.href);u.searchParams.delete('edit');location.href=u.toString()});
 /* ---------- 선배들이 시트에 적은 체크리스트 불러오기 ---------- */
 const CLKEY='onb-cl-v1';
 function fieldIds(v){return String(v||'').split(/[,·\/]/).map(x=>x.trim()).filter(x=>x&&x!=='공통').map(nm=>{let f=FIELDS.find(y=>y.name===nm||y.id===nm);if(!f){f={id:nm,name:nm};FIELDS.push(f)}return f.id})}
@@ -1359,12 +1363,12 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 const codeDlg=$('#codeDlg');
-function drawCodeMenu(){const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기'}
+function drawCodeMenu(){const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기';const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT)}
 function openCode(change){$('#codeIn').value=change?'':'';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'코드 없이 쓰기';try{codeDlg.showModal()}catch(e){}setTimeout(()=>$('#codeIn').focus(),50)}
 function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
 async function pullSync(){const html=document.documentElement;
  if(!ucode||EDIT||!API_URL){html.classList.remove('syncing');syncReady=true;return}
- try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);
+ try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);if(j.admin)sessionStorage.setItem('onb-admin',ucode);else sessionStorage.removeItem('onb-admin');drawCodeMenu();
   const lt=+(localStorage.getItem(SYNCT)||0);
   if(j.data&&j.t>lt){const o=JSON.parse(j.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
    for(const [k,v] of Object.entries(o))if(SYNC_KEY(k))localStorage.setItem(k,v);localStorage.setItem(SYNCT,String(j.t));html.classList.add('syncing');location.reload();return}
