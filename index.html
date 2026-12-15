@@ -164,6 +164,8 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .cbox{position:relative;background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;padding:10px 10px 12px}
 .chd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .chd h3{margin:0;font-family:'Jua';font-weight:400;font-size:20px}
+.ymsel{display:flex;gap:6px}.ymsel select{font-family:'Jua';font-size:20px;color:var(--ink);background:var(--cream);border:2px solid var(--ink);border-radius:99px;padding:2px 26px 2px 12px;min-height:38px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233a2e2a' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:11px}
+.ymsel select:hover{background-color:var(--yel)}
 .chd button{width:40px;height:40px;border:2px solid var(--ink);background:var(--cream);border-radius:99px;cursor:pointer;font-weight:800;display:grid;place-items:center;padding:0 0 3px;line-height:1}
 .chd button:disabled{opacity:.3;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
@@ -196,7 +198,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 </div>
 <p class="note ctip" id="calTip" hidden><span class="ln">달력에서는 <b>날짜 위에서 오른쪽 클릭</b>하면 일정을 추가할 수 있어요.</span></p>
 <section class="cal" id="calWrap" hidden><div class="cbox">
- <div class="chd"><button id="prev" aria-label="이전 달">‹</button><h3 id="ym"></h3><button id="next" aria-label="다음 달">›</button></div>
+ <div class="chd"><button id="prev" aria-label="이전 달">‹</button><h3 id="ym" class="ymsel"><select id="ySel" aria-label="연도"></select><select id="mSel" aria-label="월"></select></h3><button id="next" aria-label="다음 달">›</button></div>
  <div class="grid" id="grid"></div>
  <div class="tip" id="tip" role="tooltip" hidden></div>
  <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span class="lmo" id="lgMo" hidden>날짜별</span><span style="--b:var(--cream)">100일</span></div>
@@ -1074,13 +1076,13 @@ function drawCal(){
  if(!cm)initMonth();
  const s0=dateOf(0),bd=byDay(),mo={};mineX().filter(m=>!(m.end&&m.end>m.date)).forEach(m=>{const o=mOff(m);mo[o]=mo[o]||[];mo[o].push(m)});
  const tOff=todayOff(),first=new Date(cm.y,cm.m,1),last=new Date(cm.y,cm.m+1,0).getDate();
- $('#ym').textContent=cm.y+'년 '+(cm.m+1)+'월';
- $('#prev').disabled=new Date(cm.y,cm.m,1)<=new Date(s0.getFullYear(),s0.getMonth(),1);
+ {const sy=parse(startInput.value||'2027-07-01').getFullYear(),cy=new Date().getFullYear(),y0=Math.min(sy,cy,cm.y)-3,y1=Math.max(sy,cy,cm.y)+5;let yo='';for(let y=y0;y<=y1;y++)yo+=`<option value="${y}"${y===cm.y?' selected':''}>${y}년</option>`;$('#ySel').innerHTML=yo;$('#mSel').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}"${i===cm.m?' selected':''}>${i+1}월</option>`).join('')}
+ $('#prev').disabled=false;
  $('#next').disabled=false;
  let h=[...W].map(w=>`<div class="wk">${w}</div>`).join('');
  for(let i=0;i<first.getDay();i++)h+='<div></div>';
  for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),g=bd[o],ms=mo[o]||[];let c='c'+(dt.getDay()===0?' sun':'');
-  c+=o<0?' out':o<SPAN?' in':' aft';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';const mall=monthlyAll(dt),mon=mall.filter(x=>!x.range);
+  c+=o<0?' aft pre':o<SPAN?' in':' aft';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';const mall=monthlyAll(dt),mon=mall.filter(x=>!x.range);
   const T=dt.getTime(),spans=[...VD().flatMap(gg=>gg.items.filter(it=>it.end&&gg.day<=o&&o<=it.end).map(it=>({s:gg.day===o,e:it.end===o,dn:!!checks[it.id]}))),...mall.filter(x=>x.range).map(x=>({s:x.s.getTime()===T,e:x.e.getTime()===T,dn:!!checks[x.id]})),...mineX().filter(m=>m.end&&m.end>m.date&&mOff(m)<=o&&o<=mEnd(m)).map(m=>({s:mOff(m)===o,e:mEnd(m)===o,dn:!!m.done}))];
   const pbar=spans.length?`<b class="pb${spans.some(x=>x.s)?' s':''}${spans.some(x=>x.e)?' e':''}${spans.every(x=>x.dn)?' dn':''}"></b>`:'';
   if(o===0)c+=' first';if(o===tOff)c+=' today';if(o===sel)c+=' sel';
@@ -1103,6 +1105,12 @@ if(canHover){$('#grid').addEventListener('mouseover',e=>{const b=e.target.closes
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sel=+b.dataset.go;render()});
 $('#prev').addEventListener('click',()=>{cm.m--;if(cm.m<0){cm.m=11;cm.y--}drawCal()});
 $('#next').addEventListener('click',()=>{cm.m++;if(cm.m>11){cm.m=0;cm.y++}drawCal()});
+$('#ySel').addEventListener('change',e=>{cm.y=+e.target.value;drawCal()});$('#mSel').addEventListener('change',e=>{cm.m=+e.target.value;drawCal()});
+/* 달력 넘기기: 휴대폰은 좌우로 밀기, 컴퓨터는 ← → 키 */
+{let sx=null,sy=null;const g=$('#grid');
+ g.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+ g.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)$(dx<0?'#next':'#prev').click()},{passive:true});
+ document.addEventListener('keydown',e=>{if(view!=='cal'||page!=='home'||e.target.closest('input,textarea,select,dialog'))return;if(e.key==='ArrowLeft')$('#prev').click();else if(e.key==='ArrowRight')$('#next').click()})}
 startInput.addEventListener('change',()=>{ls.set(SKEY,startInput.value);cm=null;sel=null;render()});
 const setF=f=>{filter=f;$('#fAll').setAttribute('aria-pressed',f==='all');$('#fLeft').setAttribute('aria-pressed',f==='left');render()};
 $('#fAll').addEventListener('click',()=>setF('all'));$('#fLeft').addEventListener('click',()=>setF('left'));
