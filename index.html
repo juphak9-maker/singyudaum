@@ -27,6 +27,18 @@ html{scrollbar-gutter:stable}
 
 <style>
 .hero{background:var(--sky);padding-top:10px;border-bottom:2.5px solid var(--ink)}
+.hamb{position:relative;width:40px;height:36px;border:2.5px solid var(--ink);border-radius:12px;background:var(--wht);display:grid;align-content:center;justify-items:center;gap:4px;padding:0;cursor:pointer;flex:0 0 auto}
+.hamb i{display:block;width:18px;height:2.5px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+.hamb[aria-expanded=true]{background:var(--yel)}.hamb[aria-expanded=true] i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}.hamb[aria-expanded=true] i:nth-child(2){opacity:0}.hamb[aria-expanded=true] i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.hero{position:relative}
+.hmenu{position:absolute;z-index:40;top:52px;right:max(var(--gut),calc((100% - 520px)/2 + var(--gut)));width:220px;background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;padding:6px;display:grid}
+.hmenu[hidden]{display:none}
+.hmenu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.hmenu button:hover,.hmenu button:focus-visible{background:var(--cream)}
+.hmenu button.warn{color:#c0392b}
+.hmenu hr{border:0;border-top:2px dashed #e6d6bd;margin:4px 6px}
+.hmc{font-size:12px;background:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:0 7px}.hmc:empty{display:none}
+html.splash .hamb,html.splash .hmenu{display:none!important}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
 .go{display:none;justify-items:center;gap:6px;margin-top:clamp(14px,3vh,30px)}
 .go .start{font-family:'Jua';font-size:24px;background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:12px 40px;min-height:56px;cursor:pointer;padding-top:calc(clamp(10px,1.6vh,18px) + .1em)}
@@ -56,7 +68,16 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 </div>
 <header class="hero">
  <svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(90px,10vw,190px);left:9%;top:20%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(70px,8vw,150px);right:11%;top:12%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(60px,6vw,120px);left:31%;top:7%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
- <div class="wrap meta"><span>교육행정연구회 신규다움</span></div>
+ <div class="wrap meta"><span>교육행정연구회 신규다움</span><button type="button" class="hamb" id="hamb" aria-label="메뉴" aria-expanded="false" aria-controls="hmenu"><i></i><i></i><i></i></button></div>
+ <nav class="hmenu" id="hmenu" hidden aria-label="메뉴">
+  <button type="button" data-hm="field">내 업무 고르기</button>
+  <button type="button" data-hm="ask">질문하기</button>
+  <button type="button" data-hm="hid">숨긴 할 일 보기<span class="hmc" id="hmHid"></span></button>
+  <button type="button" data-hm="ho">인수인계</button>
+  <button type="button" data-hm="sc">바로가기 만들기</button>
+  <hr>
+  <button type="button" data-hm="reset" class="warn">체크 모두 지우기</button>
+ </nav>
  <svg class="art" viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
   <defs>
    <symbol id="p" viewBox="-45 -5 90 125" overflow="visible">
@@ -1074,6 +1095,19 @@ function scText(){let inFrame=true;try{inFrame=window.top!==window}catch(e){}
  const x=Math.max(0,(screen.availWidth||1920)-500);
  return BR[br]+' --app='+url+' --window-size=480,1000 --window-position='+x+',0'}
 function scDraw(){$('#scCmd').value=scText();$('#scMsg').textContent='';scDlg.querySelectorAll('[data-br]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.br===br))}
+/* 오른쪽 위 메뉴 */
+{const hb=$('#hamb'),hm=$('#hmenu');
+ const close=()=>{hm.hidden=true;hb.setAttribute('aria-expanded','false')};
+ hb.addEventListener('click',e=>{e.stopPropagation();const op=hm.hidden;if(op){const n=Object.keys(hid).length;$('#hmHid').textContent=n?n:'';}hm.hidden=!op;hb.setAttribute('aria-expanded',String(op));if(op)hm.querySelector('button').focus()});
+ document.addEventListener('click',e=>{if(!hm.hidden&&!hm.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hm.hidden){close();hb.focus()}});
+ hm.addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(!b)return;close();const m=b.dataset.hm;
+  if(m==='field')openFields();
+  else if(m==='ask')openQ(null);
+  else if(m==='hid'){drawHid();try{$('#hidDlg').showModal()}catch(err){}}
+  else if(m==='ho')$('#hoOpen').click();
+  else if(m==='sc'){scDraw();try{scDlg.showModal()}catch(err){}}
+  else if(m==='reset')$('#reset').click()})}
 document.querySelectorAll('.sc-open').forEach(b=>b.addEventListener('click',()=>{scDraw();try{scDlg.showModal()}catch(e){}}));
 scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;scDraw()}});
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
