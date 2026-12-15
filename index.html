@@ -934,29 +934,33 @@ function openFields(){fTmp=[...(myFields||[])];const grps=[...new Set(FIELDS.map
 $('#fPick').addEventListener('click',e=>{const b=e.target.closest('[data-fid]');if(!b)return;const id=b.dataset.fid;fTmp=fTmp.includes(id)?fTmp.filter(x=>x!==id):[...fTmp,id];b.setAttribute('aria-pressed',fTmp.includes(id))});
 $('#fSave').addEventListener('click',()=>{myFields=fTmp;ls.set(FKEY,myFields);fDlg.close();drawFields();sel=null;render()});
 $('#fCancel').addEventListener('click',()=>{if(myFields===null){myFields=[];ls.set(FKEY,myFields)}fDlg.close();render()});
+fDlg.addEventListener('close',()=>{if(myFields===null){myFields=[];ls.set(FKEY,myFields);render()}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fedit]'))openFields()});
 drawFields();
-if(myFields===null&&!document.documentElement.classList.contains('splash'))setTimeout(openFields,500);
+const canStore=(()=>{try{localStorage.setItem('onb-t','1');const ok=localStorage.getItem('onb-t')==='1';localStorage.removeItem('onb-t');return ok}catch(e){return false}})();
+if(!canStore)setTimeout(()=>toast('이 창에서는 기록이 저장되지 않아요. 바로가기나 일반 브라우저 창으로 열어 주세요'),800);
+if(canStore&&myFields===null&&!document.documentElement.classList.contains('splash'))setTimeout(openFields,500);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();if(view==='qa'){qtab==='faq'?loadFaq():loadMine()}});
 /* ---------- 질문함 ---------- */
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
 let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
 let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqArea='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
-async function api(body){let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
- let j;try{j=await r.json()}catch(e){throw new Error('질문함(구글)이 응답하지 않아요. 관리자에게 알려 주세요.')}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
+async function api(body,retry){try{return await api1(body)}catch(e){if(retry===false||/비밀번호|찾을 수 없|적어 주세요/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500));return api1(body)}}
+async function api1(body){let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
+ let j;try{j=await r.json()}catch(e){throw new Error('질문함(구글)이 이상한 답을 보냈어요 · 상태 '+r.status)}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
 const ansOf=x=>Array.isArray(x.answers)?x.answers:(x.a?[{a:x.a,by:x.by,atime:x.atime}]:[]);
 const tok=x=>x.id+'#'+ansOf(x).length;
 const ansHTML=as=>as.map(y=>`<p class="aa" data-by="${esc(y.by?y.by+'의 답변':'답변')}">${esc(y.a)}</p>`).join('');
 function badge(){const n=(myQ||[]).filter(x=>ansOf(x).length&&!seen.includes(tok(x))&&!(ansOf(x).length===1&&seen.includes(x.id))).length;const b=$('#qBadge');b.hidden=!n;b.textContent=n}
 const NKEY='onb-qnoti-v1';let notified=ls.get(NKEY,[]);if(!Array.isArray(notified))notified=[];
 async function loadMine(silent){if(!API_URL)return;if(!silent){qLoading=true;qErr='';if(view==='qa')render()}
- try{myQ=(await api({action:'mine',key:qkey})).list}catch(e){if(!silent)qErr='질문을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
+ try{myQ=(await api({action:'mine',key:qkey})).list}catch(e){if(!silent)qErr='질문을 불러오지 못했어요. ('+e.message+')'}
  qLoading=false;badge();if(view==='qa'&&!(silent&&document.activeElement&&document.activeElement.id==='faqQ'))render();
  const fresh=(myQ||[]).filter(x=>ansOf(x).length&&!seen.includes(tok(x))&&!notified.includes(tok(x))&&!(ansOf(x).length===1&&(seen.includes(x.id)||notified.includes(x.id))));
  if(fresh.length){notified=[...notified,...fresh.map(tok)];ls.set(NKEY,notified);answerPop(fresh)}
  if(view==='qa'&&qtab==='mine'&&myQ){const ids=myQ.filter(x=>ansOf(x).length).map(tok);if(ids.some(i=>!seen.includes(i))){setTimeout(()=>{seen=[...new Set([...seen,...ids])];ls.set(SEENKEY,seen);badge()},1500)}}}
 async function loadFaq(){if(!API_URL)return;qLoading=true;qErr='';if(view==='qa')render();
- try{faq=(await api({action:'faq'})).list}catch(e){qErr='Q&A를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
+ try{faq=(await api({action:'faq'})).list}catch(e){qErr='Q&A를 불러오지 못했어요. ('+e.message+')'}
  qLoading=false;if(view==='qa')render()}
 const qImgCache={};
 function qPhotos(x){const n=Array.isArray(x.imgs)?x.imgs.length:+x.imgs||0;if(!n)return'';
