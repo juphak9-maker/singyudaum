@@ -186,6 +186,11 @@ p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.flist{display:flex;flex-wrap:wrap;gap:6px;width:100%}.flist:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--wht);border:2px solid var(--ink);border-radius:99px;padding:2px 4px 2px 12px;font-size:13px;font-weight:600;max-width:100%}
+.fchip small{color:var(--mut);font-weight:400}
+.fchip button{width:22px;height:22px;border-radius:99px;border:1.5px solid var(--ink);background:var(--cream);font-weight:800;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.flink{border:0;background:none;padding:0;color:#1f6fb8;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left;font-size:inherit}
 .dlb{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;line-height:1.5;border-radius:99px;padding:0 8px;background:#EEEDFE;color:#3C3489;border:1.5px solid #534AB7;vertical-align:1px}
 .dlb.r{background:#FCEBEB;color:#791F1F;border-color:#A32D2D}
 .c{overflow:visible}.c .dots{bottom:9px!important}
@@ -373,6 +378,7 @@ dialog::backdrop{background:#3a2e2a66}
  <label>날짜<input type="date" id="aDate" required></label>
  <label>할 일<input id="aTitle" required maxlength="60" placeholder="예: 동기 모임, 선배에게 질문하기"></label>
  <label>마감일 <small style="font-weight:400;color:var(--mut)">(며칠에 걸쳐 할 일이면)</small><input type="date" id="aEnd"></label>
+ <div class="att" id="mAtt"><div class="flist" id="mFiles"></div><label class="attbtn" for="mFile">+ 파일 첨부</label><input type="file" id="mFile" multiple hidden><span class="atthint">이 브라우저에만 저장돼요 (한 파일 10MB까지)</span></div>
  <label>메모 (선택)<textarea id="aMemo" rows="3" maxlength="300"></textarea></label>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="aCancel">취소</button><button type="submit" class="btn y">저장</button></div>
 </form></dialog>
@@ -538,7 +544,7 @@ function itemHTML(i,sub,nock,badge){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map((r,ri)=>`<li data-ref="${ri}"><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
  return `<div class="item${ok?' ok':''}${op?' open':''}" data-item="${esc(i.id)}"><div class="top">${nock?'<span class="ck nock" aria-hidden="true"></span>':`<button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button>`}<button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}${esc(i.title)}${badge||''}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
 function mineHTML(m,sub,badge){const k='m'+m.id,op=open.has(k);if(sub===undefined&&m.end&&m.end>m.date)sub='기간 · '+fmt(parse(m.date))+' ~ '+fmt(parse(m.end));
- return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}${badge||''}</b></span><span class="n"><span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
+ return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}${badge||''}</b></span><span class="n">${m.files&&m.files.length?'파일 '+m.files.length+' ':''}<span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}${m.files&&m.files.length?`<ul class="refs">${m.files.map(f=>`<li><span class="kind k-첨부">파일</span><div><button class="flink" data-mfile="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button><small>${kb(f.size)}</small></div></li>`).join('')}</ul>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
  return `<section class="day" id="d${g.day}"><h2><span class="d">${g.day+1}일차</span> ${esc(g.label)} <small>${fmt(dateOf(g.day))}</small>${g.day===t?'<span class="tag">오늘</span>':''}</h2>${g.desc?`<p class="dd">${esc(g.desc)}</p>`:''}`+items.map(i=>itemHTML(i,i.end?periodText(g.day,i.end):undefined,false,i.end&&g.day===todayOff()?dlBadge(dateOf(i.end),dateOf(g.day)):'')).join('')+mines.map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),dateOf(g.day)):'')).join('')+'</section>'}
 let tdOff=null;
@@ -592,10 +598,24 @@ function render(){
 }
 function goCal(day){view='cal';sel=day;const d=dateOf(day);cm={y:d.getFullYear(),m:d.getMonth()};render();window.scrollTo({top:$('#calWrap').offsetTop-70,behavior:'smooth'})}
 const addDlg=$('#addDlg');let editId=null;
-function openAdd(date,m){editId=m?m.id:null;$('#aHd').textContent=m?'내 할 일 고치기':'내 할 일 추가';$('#aDate').value=m?m.date:date;$('#aTitle').value=m?m.title:'';$('#aMemo').value=m?(m.memo||''):'';$('#aEnd').value=m?(m.end||''):'';try{addDlg.showModal()}catch(e){}setTimeout(()=>$('#aTitle').focus(),50)}
-$('#addForm').addEventListener('submit',e=>{e.preventDefault();const title=$('#aTitle').value.trim(),date=$('#aDate').value;let end=$('#aEnd').value;if(!title||!date)return;if(end&&end<date){toast('마감일은 시작 날짜보다 뒤여야 해요');return}if(end===date)end='';
- if(editId){const m=mine.find(x=>x.id===editId);if(m){m.title=title;m.date=date;m.end=end;m.memo=$('#aMemo').value.trim()}}
- else mine.push({id:Date.now().toString(36),date,end,title,memo:$('#aMemo').value.trim(),done:false});
+/* 내 할 일 첨부파일: 이 브라우저(IndexedDB)에만 저장 */
+const idb=new Promise(ok=>{try{const r=indexedDB.open('onb-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
+const fx=(mode,fn)=>idb.then(db=>db?new Promise((ok,no)=>{const tx=db.transaction('f',mode),q=fn(tx.objectStore('f'));tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>no(tx.error)}):Promise.reject(new Error('no db')));
+const fPut=(id,b)=>fx('readwrite',st=>st.put(b,id)),fGet=id=>fx('readonly',st=>st.get(id)),fDel=id=>fx('readwrite',st=>st.delete(id)).catch(()=>{});
+let mPend=[],mDrop=[];
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.ceil(n/1024)+'KB';
+function drawMFiles(){$('#mFiles').innerHTML=mPend.map((f,i)=>`<span class="fchip">${esc(f.name)} <small>${kb(f.size)}</small><button type="button" data-mrm="${i}" aria-label="${esc(f.name)} 빼기">×</button></span>`).join('')}
+$('#mFile').addEventListener('change',e=>{for(const f of e.target.files){if(f.size>10*1024*1024){toast(f.name+'은(는) 10MB가 넘어요');continue}mPend.push({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,size:f.size,type:f.type,blob:f})}e.target.value='';drawMFiles()});
+$('#mFiles').addEventListener('click',e=>{const b=e.target.closest('[data-mrm]');if(!b)return;const f=mPend.splice(+b.dataset.mrm,1)[0];if(f&&!f.blob)mDrop.push(f.id);drawMFiles()});
+async function openMFile(fid,name){try{const b=await fGet(fid);if(!b){toast('파일을 찾을 수 없어요. 다른 브라우저에서 넣은 파일일 수 있어요');return}
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';if(!/^(image\/|application\/pdf|text\/)/.test(b.type))a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+ catch(e){toast('파일을 열지 못했어요')}}
+function openAdd(date,m){editId=m?m.id:null;mPend=m&&m.files?m.files.map(f=>({...f})):[];mDrop=[];drawMFiles();$('#aHd').textContent=m?'내 할 일 고치기':'내 할 일 추가';$('#aDate').value=m?m.date:date;$('#aTitle').value=m?m.title:'';$('#aMemo').value=m?(m.memo||''):'';$('#aEnd').value=m?(m.end||''):'';try{addDlg.showModal()}catch(e){}setTimeout(()=>$('#aTitle').focus(),50)}
+$('#addForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#aTitle').value.trim(),date=$('#aDate').value;let end=$('#aEnd').value;if(!title||!date)return;if(end&&end<date){toast('마감일은 시작 날짜보다 뒤여야 해요');return}if(end===date)end='';
+ try{for(const f of mPend)if(f.blob)await fPut(f.id,f.blob)}catch(err){toast('파일을 저장하지 못했어요. 이 브라우저는 파일 저장을 지원하지 않을 수 있어요');return}
+ mDrop.forEach(fDel);const files=mPend.map(f=>({id:f.id,name:f.name,size:f.size,type:f.type}));
+ if(editId){const m=mine.find(x=>x.id===editId);if(m){m.title=title;m.date=date;m.end=end;m.memo=$('#aMemo').value.trim();m.files=files}}
+ else mine.push({id:Date.now().toString(36),date,end,title,memo:$('#aMemo').value.trim(),files,done:false});
  saveMine();addDlg.close();render()});
 $('#aCancel').addEventListener('click',()=>addDlg.close());
 let askFn=null;const dlg=$('#dlg');
@@ -606,7 +626,8 @@ $('#list').addEventListener('click',e=>{
  const o=e.target.closest('[data-op]');if(o){const id=o.dataset.op;open.has(id)?open.delete(id):open.add(id);render();return}
  const ad=e.target.closest('[data-add]');if(ad){openAdd(ad.dataset.add);return}
  const ed=e.target.closest('[data-edit]');if(ed){openAdd('',mine.find(x=>x.id===ed.dataset.edit));return}
- const dl=e.target.closest('[data-del]');if(dl){const id=dl.dataset.del;ask('이 할 일을 지울까요?',()=>{mine=mine.filter(x=>x.id!==id);saveMine();render()});return}
+ const mf=e.target.closest('[data-mfile]');if(mf){openMFile(mf.dataset.mfile,mf.dataset.name);return}
+ const dl=e.target.closest('[data-del]');if(dl){const id=dl.dataset.del;ask('이 할 일을 지울까요?',()=>{const m=mine.find(x=>x.id===id);(m&&m.files||[]).forEach(f=>fDel(f.id));mine=mine.filter(x=>x.id!==id);saveMine();render()});return}
  const qa=e.target.closest('[data-ask]');if(qa){openQ(findItem(qa.dataset.ask));return}
  if(e.target.closest('[data-newq]')){openQ(null);return}
  const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();qtab==='faq'?loadFaq():loadMine();return}
