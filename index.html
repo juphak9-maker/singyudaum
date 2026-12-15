@@ -61,6 +61,16 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .room.hl{background:var(--yel)}
 .food .meta2{font-size:13px;color:var(--mut);font-weight:600;margin-top:2px}
 .food a{font-size:13px;font-weight:600}
+.org{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;padding:14px;margin-bottom:8px}
+.orgh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.orgh b{font-family:'Jua';font-weight:400;font-size:20px}
+.orgall{font-size:13px;font-weight:600;color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:3px 12px;text-decoration:none;background:var(--sky)}
+.orgtop{width:max-content;margin:0 auto 10px;background:var(--ink);color:var(--wht);border-radius:99px;padding:4px 18px;font-weight:600}
+.orgb{border:2px solid var(--ink);border-radius:14px;background:var(--cream);padding:10px;margin-top:8px}
+.orgbn{display:inline-block;font-family:'Jua';font-size:18px;color:var(--ink);text-decoration:none;margin-bottom:6px}.orgbn:hover{text-decoration:underline}
+.orgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.orgd a{display:block;text-align:center;background:var(--wht);border:2px solid var(--ink);border-radius:10px;padding:7px 4px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+.orgd a:hover{background:var(--yel)}
+.orgn{margin:10px 0 0;font-size:13px;color:var(--mut);font-weight:600}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 .hmc{font-size:12px;background:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:0 7px}.hmc:empty{display:none}
 html.splash .hamb,html.splash .hmenu{display:none!important}
@@ -1141,6 +1151,14 @@ const DEPTS = [   // 업무별 담당 부서: work 업무, dept 부서, who 담�
  {work:'예) 공유재산·시설 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
  {work:'예) 인사·복무 문의', dept:'예) ○○과', who:'', tel:'', ex:true}
 ];
+const ORG_URL='https://www.goegy.kr/goegy/cm/cntnts/cntntsView.do?mi=20618&cntntsId=2682', ORG_TEL='031-900-2800';
+const GO='https://www.goegy.kr/goegy/cm/cntnts/cntntsView.do?';
+const ORG = [   // 고양교육지원청 홈페이지 조직도 (과를 누르면 홈페이지의 과별 업무·전화번호 화면이 열려요)
+ {name:'교육국', url:GO+'mi=21155&cntntsId=2535', deps:[
+  ['초등교육지원과','mi=20621&cntntsId=2707'],['중등교육지원과','mi=20622&cntntsId=2706'],['지역교육과','mi=20633&cntntsId=2683'],['생활교육과','mi=20629&cntntsId=2684'],['평생교육건강과','mi=20623&cntntsId=2457']]},
+ {name:'행정국', url:GO+'mi=21156&cntntsId=2536', deps:[
+  ['기획경영과','mi=20624&cntntsId=2705'],['학생배치과','mi=20622&cntntsId=2685'],['재무관리과','mi=20625&cntntsId=2459'],['교육시설과','mi=20626&cntntsId=2460'],['학교시설개선과','mi=20627&cntntsId=2461'],['감사과','mi=20628&cntntsId=2462'],['학교행정지원과','mi=20627&cntntsId=2704']]}
+];
 const FLOORS = [   // 배치도: img에 배치도 그림 주소를 넣거나, rooms에 사무실을 적어요
  {name:'1층', img:'', rooms:[{name:'예) 민원실', note:'정문 들어와서 오른쪽'},{name:'예) ○○과'}], ex:true},
  {name:'2층', img:'', rooms:[{name:'예) 누리마루', note:'회의실'},{name:'예) ○○과'}], ex:true},
@@ -1163,6 +1181,11 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
   h+=L.length?L.map(t=>`<div class="card2"><h3><span class="chip2">${esc(t.field||'공통')}</span>${esc(t.title)}${exTag(t)}</h3><p>${esc(t.body||'')}</p></div>`).join(''):'<p class="empty2">찾는 TIP이 없어요.</p>'}
  else if(page==='dept'){h=pgHead('어떤 일을 어느 부서에 물어보면 되는지 찾아보세요.')+`<div class="pgbar"><input type="search" data-pgq placeholder="업무나 부서 검색 (예: 급여)" value="${esc(pgQ)}"></div>`;
   const L=DEPTS.filter(d=>!q||(d.work+' '+d.dept+' '+(d.who||'')+' '+(d.note||'')).toLowerCase().includes(q));
+  const OL=ORG.map(b=>({...b,deps:b.deps.filter(d=>!q||d[0].includes(q)||b.name.includes(q))})).filter(b=>b.deps.length);
+  h+=`<section class="org"><div class="orgh"><b>조직도</b><a class="orgall" href="${ORG_URL}" target="_blank" rel="noopener">홈페이지에서 보기 ↗</a></div>
+   <div class="orgtop">교육장</div>${OL.map(b=>`<div class="orgb"><a class="orgbn" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a><div class="orgd">${b.deps.map(d=>`<a href="${GO+d[1]}" target="_blank" rel="noopener">${esc(d[0])}</a>`).join('')}</div></div>`).join('')}
+   <p class="orgn">과를 누르면 홈페이지에서 그 과의 업무·전화번호가 열려요.<br>대표전화 <a href="tel:${ORG_TEL}">${ORG_TEL}</a></p></section>
+   <h3 class="sh" style="margin-top:22px">업무별로 찾기</h3>`;
   h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}</td><td>${esc(d.dept)}${d.who?`<small>${esc(d.who)}</small>`:''}</td><td>${d.tel?`<a href="tel:${esc(d.tel)}">${esc(d.tel)}</a>`:'-'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
  else if(page==='map'){const f=FLOORS[pgFloor]||FLOORS[0];
   h=pgHead('층을 골라 사무실 위치를 확인하세요.')+`<div class="flt">${FLOORS.map((x,i)=>`<button data-floor="${i}" aria-pressed="${i===pgFloor}">${esc(x.name)}</button>`).join('')}</div>`;
