@@ -142,7 +142,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="chd"><button id="prev" aria-label="이전 달">‹</button><h3 id="ym"></h3><button id="next" aria-label="다음 달">›</button></div>
  <div class="grid" id="grid"></div>
  <div class="tip" id="tip" role="tooltip" hidden></div>
- <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일 있는 날</span><span style="--b:var(--yel)">다 끝낸 날</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span style="--b:var(--cream)">두 달 기간</span></div>
+ <div class="legend"><span style="--b:var(--sky)">발령일</span><span style="--b:var(--wht)">할 일</span><span style="--b:var(--yel)">완료</span><span class="lm">내 할 일</span><span class="lh">공휴일</span><span class="lp" id="lgPay">급여일</span><span style="--b:var(--cream)">두 달</span></div>
 </div></section>
 <div class="tools" id="tools" hidden>
  <div class="seg" role="group" aria-label="보기">
@@ -183,6 +183,8 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.legend{flex-wrap:nowrap!important;gap:0 9px!important;font-size:11.5px!important;white-space:nowrap;overflow:hidden}
+.legend span::before{width:9px!important;height:9px!important;margin-right:3px!important}
 .c.payd{box-shadow:inset 0 0 0 2.5px #3aa37a}
 .c .pdn{display:block;font-size:9px;line-height:1.1;font-weight:800;color:#fff;background:#3aa37a;border-radius:99px;padding:0 5px}
 .legend .lp::before{background:#3aa37a;border-color:#3aa37a}
