@@ -184,6 +184,15 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.dnav{display:flex;align-items:center;gap:8px;background:var(--sky);border:2.5px solid var(--ink);border-radius:16px;padding:8px;margin:0 0 10px}
+.hero2+.dnav{background:var(--wht)}
+.dnav button{flex:none;width:42px;height:42px;border-radius:99px;border:2px solid var(--ink);background:var(--wht);font-size:14px;cursor:pointer;color:var(--ink)}
+.dnav button:hover{background:var(--yel)}
+.dl{flex:1;text-align:center;display:grid;line-height:1.25}
+.dl b{font-family:'Jua';font-weight:400;font-size:24px}
+.dl span{font-size:13px;font-weight:600;color:var(--mut)}
+.dl em{font-style:normal}.hn2{color:#d4553f}.pd2{color:#22704f}
+.back{display:block;margin:-4px auto 10px;border:0;background:none;color:var(--mut);text-decoration:underline;font-weight:600;font-size:14px;cursor:pointer;min-height:36px}
 .att{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border:2px dashed #d8c4a6;border-radius:12px;background:var(--cream)}
 .att.drag{border-color:var(--ink);background:var(--sky)}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs:empty{display:none}
@@ -495,19 +504,23 @@ function mineHTML(m,sub){const k='m'+m.id,op=open.has(k);
  return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}</b></span><span class="n"><span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
  return `<section class="day" id="d${g.day}"><h2><span class="d">${g.day+1}일차</span> ${esc(g.label)} <small>${fmt(dateOf(g.day))}</small>${g.day===t?'<span class="tag">오늘</span>':''}</h2>${g.desc?`<p class="dd">${esc(g.desc)}</p>`:''}`+items.map(i=>itemHTML(i)).join('')+mines.map(m=>mineHTML(m)).join('')+'</section>'}
+let tdOff=null;
+const baseOff=()=>{const t=todayOff();return t<0?0:t};
+function dayLabel(o){const t=todayOff();if(t<0)return o===0?'오늘 할 일':(o+1)+'일차 할 일';const r=o-t;
+ return r===0?'오늘 할 일':r===1?'내일 할 일':r===-1?'어제 할 일':r===2?'모레 할 일':(dateOf(o).getMonth()+1)+'월 '+dateOf(o).getDate()+'일 할 일'}
+function navRow(o){const hn=HOLIDAYS[toISO(dateOf(o))],pd=isPayday(dateOf(o));
+ return `<div class="dnav"><button data-dnav="-1" aria-label="전날 할 일">◀</button><div class="dl"><b>${dayLabel(o)}</b><span>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}${hn?` · <em class="hn2">${esc(hn)}</em>`:''}${pd?' · <em class="pd2">급여일</em>':''}</span></div><button data-dnav="1" aria-label="다음 날 할 일">▶</button></div>${tdOff!==null?'<button class="back" data-dtoday>오늘로 돌아가기</button>':''}`}
 function todayHTML(){
- const t=todayOff(),mt=mineOn(t);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
- if(t<0){
-  h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
-  h+=`<h3 class="sh">오늘 할 일</h3>`+((VD()[0]||{items:[]}).items).map(i=>itemHTML(i)).join('')+mt.map(m=>mineHTML(m)).join('')+addBtn(t);
-  return h}
- const g=VD().find(x=>x.day===t);
- h+=`<div class="hero2"><b>오늘 할 일</b><span>${fmt(dateOf(t))}${t<=59?' · '+(t+1)+'일차':''}</span></div>`;
+ const t=todayOff(),o=tdOff??baseOff(),mt=mineOn(o);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
+ if(t<0)h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
+ h+=navRow(o);
+ const g=VD().find(x=>x.day===o);
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
  if(g)h+=g.items.map(i=>itemHTML(i)).join('');
  h+=mt.map(m=>mineHTML(m)).join('');
- if(!g&&!mt.length)h+=`<p class="none">오늘은 정해진 일이 없어요.</p>`;
- h+=addBtn(t);
+ if(!g&&!mt.length)h+=`<p class="none">${o===t?'오늘은':'이날은'} 정해진 일이 없어요.</p>`;
+ h+=addBtn(o);
+ if(o!==t||t<0)return h;
  const late=[...VD().filter(x=>x.day<t).flatMap(x=>x.items.filter(i=>!checks[i.id]).map(i=>({o:x.day,h:itemHTML(i,`${x.day+1}일차 · ${fmt(dateOf(x.day))}`)}))),
   ...mine.filter(m=>!m.done&&mOff(m)<t).map(m=>({o:mOff(m),h:mineHTML(m,fmt(parse(m.date)))}))].sort((a,b)=>a.o-b.o);
  if(late.length)h+=`<h3 class="sh">아직 못 한 일 <small>${late.length}개</small></h3>`+late.map(x=>x.h).join('');
@@ -559,6 +572,8 @@ $('#list').addEventListener('click',e=>{
  if(e.target.closest('[data-newq]')){openQ(null);return}
  const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();qtab==='faq'?loadFaq():loadMine();return}
  if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():loadMine();return}
+ const dn=e.target.closest('[data-dnav]');if(dn){tdOff=(tdOff??baseOff())+(+dn.dataset.dnav);if(tdOff===baseOff())tdOff=null;render();return}
+ if(e.target.closest('[data-dtoday]')){tdOff=null;render();return}
  const n=e.target.closest('[data-cal]');if(n)goCal(+n.dataset.cal);
 });
 /* ---------- 내 업무 ---------- */
