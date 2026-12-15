@@ -37,6 +37,31 @@ html{scrollbar-gutter:stable}
 .hmenu button:hover,.hmenu button:focus-visible{background:var(--cream)}
 .hmenu button.warn{color:#c0392b}
 .hmenu hr{border:0;border-top:2px dashed #e6d6bd;margin:4px 6px}
+.hmenu{width:min(300px,calc(100vw - 2 * var(--gut)))}
+.hmenu button[aria-current=page]{background:var(--yel)}
+html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){display:none!important}
+#page{padding:18px var(--gut) 50px}
+.pgh{display:flex;align-items:center;gap:10px;margin:0 0 6px}.pgh h2{font-family:'Jua';font-weight:400;font-size:24px;margin:0;line-height:1.2}
+.pgs{margin:0 0 16px;font-size:14px;color:var(--mut);font-weight:600}
+.pgback{white-space:nowrap;flex:0 0 auto;border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px;margin-left:auto}
+.pgbar{display:flex;gap:8px;margin-bottom:12px}.pgbar input{flex:1;min-width:0;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-size:16px}
+.pgbar select{border:2.5px solid var(--ink);border-radius:99px;background:var(--yel);padding:6px 12px;min-height:44px;font-size:15px;font-weight:600;color:var(--ink)}
+.card2{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.card2 h3{margin:0 0 4px;font-size:17px}.card2 p{margin:4px 0 0;font-size:15px;white-space:pre-wrap}
+.chip2{display:inline-block;border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;font-size:12px;font-weight:600;background:var(--sky);margin-right:6px;vertical-align:2px}
+.ex{display:inline-block;border:1.5px dashed var(--mut);border-radius:99px;padding:0 7px;font-size:11px;font-weight:600;color:var(--mut);margin-left:6px;vertical-align:2px}
+.dtab{width:100%;border-collapse:separate;border-spacing:0;background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;overflow:hidden;font-size:15px}
+.dtab th,.dtab td{padding:10px 12px;text-align:left;border-bottom:1.5px solid #ead9bf;vertical-align:top}.dtab th{background:var(--yel);font-size:13px}.dtab tr:last-child td{border-bottom:0}
+.dtab td small{display:block;color:var(--mut);font-size:12px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.flt button{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:4px 14px;min-height:38px;font-weight:600;cursor:pointer}.flt button[aria-pressed=true]{background:var(--ink);color:var(--wht)}
+.fmap{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;padding:12px}
+.fmap img{display:block;width:100%;border-radius:10px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.room{border:2px solid var(--ink);border-radius:12px;background:var(--cream);padding:10px;min-height:64px}.room b{display:block;font-size:15px}.room small{color:var(--mut);font-size:12px;font-weight:600}
+.room.hl{background:var(--yel)}
+.food .meta2{font-size:13px;color:var(--mut);font-weight:600;margin-top:2px}
+.food a{font-size:13px;font-weight:600}
+.empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 .hmc{font-size:12px;background:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:0 7px}.hmc:empty{display:none}
 html.splash .hamb,html.splash .hmenu{display:none!important}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
@@ -70,13 +95,11 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(90px,10vw,190px);left:9%;top:20%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(70px,8vw,150px);right:11%;top:12%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(60px,6vw,120px);left:31%;top:7%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
  <div class="wrap meta"><span>교육행정연구회 신규다움</span><button type="button" class="hamb" id="hamb" aria-label="메뉴" aria-expanded="false" aria-controls="hmenu"><i></i><i></i><i></i></button></div>
  <nav class="hmenu" id="hmenu" hidden aria-label="메뉴">
-  <button type="button" data-hm="field">내 업무 고르기</button>
-  <button type="button" data-hm="ask">질문하기</button>
-  <button type="button" data-hm="hid">숨긴 할 일 보기<span class="hmc" id="hmHid"></span></button>
-  <button type="button" data-hm="ho">인수인계</button>
-  <button type="button" data-hm="sc">바로가기 만들기</button>
-  <hr>
-  <button type="button" data-hm="reset" class="warn">체크 모두 지우기</button>
+  <button type="button" data-pg="home">업무 일정</button>
+  <button type="button" data-pg="tip">업무 TIP</button>
+  <button type="button" data-pg="dept">고양교육지원청 업무별 담당 부서</button>
+  <button type="button" data-pg="map">고양교육지원청 배치도</button>
+  <button type="button" data-pg="food">고양 맛집</button>
  </nav>
  <svg class="art" viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
   <defs>
@@ -417,6 +440,7 @@ html.editing .bar2{top:var(--edh,52px)}
 
 </style>
 <main class="wrap" id="list"></main>
+<main class="wrap pg" id="page" hidden></main>
 
 <style>
 body{display:flex;flex-direction:column;min-height:100vh}body>:not(dialog){width:100%;flex-shrink:0}main{flex:1 0 auto}
@@ -1095,19 +1119,64 @@ function scText(){let inFrame=true;try{inFrame=window.top!==window}catch(e){}
  const x=Math.max(0,(screen.availWidth||1920)-500);
  return BR[br]+' --app='+url+' --window-size=480,1000 --window-position='+x+',0'}
 function scDraw(){$('#scCmd').value=scText();$('#scMsg').textContent='';scDlg.querySelectorAll('[data-br]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.br===br))}
+/* ============================================================
+   ✏️ 메뉴 페이지 내용 — 여기만 고치면 돼요. (지금은 모두 예시예요)
+   ============================================================ */
+const TIPS = [   // 업무 TIP: field는 업무 이름(공통/급여/지출 ...)
+ {field:'공통', title:'공문은 받은 날 바로 담당자 지정부터', body:'접수만 해 두고 잊기 쉬워요. 받은 날 처리 기한을 달력에 같이 적어 두세요.', ex:true},
+ {field:'급여', title:'급여 마감 전 변동 사항 모으기', body:'수당·공제 변동은 마감 며칠 전에 한 번에 모아서 확인하면 실수가 줄어요.', ex:true},
+ {field:'지출', title:'지출 전에 품의부터', body:'물건을 먼저 사고 품의를 나중에 올리면 안 돼요. 순서를 꼭 지키세요.', ex:true}
+];
+const DEPTS = [   // 업무별 담당 부서: work 업무, dept 부서, who 담당(선택), tel 전화(선택), note 메모(선택)
+ {work:'예) 급여·연말정산 문의', dept:'예) ○○과', who:'', tel:'', note:'실제 부서와 전화번호를 넣어 주세요', ex:true},
+ {work:'예) 학교회계·지출 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
+ {work:'예) 공유재산·시설 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
+ {work:'예) 인사·복무 문의', dept:'예) ○○과', who:'', tel:'', ex:true}
+];
+const FLOORS = [   // 배치도: img에 배치도 그림 주소를 넣거나, rooms에 사무실을 적어요
+ {name:'1층', img:'', rooms:[{name:'예) 민원실', note:'정문 들어와서 오른쪽'},{name:'예) ○○과'}], ex:true},
+ {name:'2층', img:'', rooms:[{name:'예) 누리마루', note:'회의실'},{name:'예) ○○과'}], ex:true},
+ {name:'3층', img:'', rooms:[{name:'예) ○○과'},{name:'예) ○○과'}], ex:true}
+];
+const FOODS = [   // 고양 맛집: kind 종류, where 위치·거리, memo 한 줄 평, url 지도 링크(선택)
+ {name:'예) ○○식당', kind:'한식', where:'지원청에서 걸어서 5분', memo:'점심 메뉴가 매일 바뀌어요', url:'', ex:true},
+ {name:'예) ○○국수', kind:'분식', where:'걸어서 10분', memo:'빨리 먹고 오기 좋아요', url:'', ex:true},
+ {name:'예) ○○카페', kind:'카페', where:'바로 앞', memo:'회의 전 커피', url:'', ex:true}
+];
+/* ---------- 메뉴 페이지 ---------- */
+const PAGES={home:'업무 일정',tip:'업무 TIP',dept:'고양교육지원청 업무별 담당 부서',map:'고양교육지원청 배치도',food:'고양 맛집'};
+let page='home',pgQ='',pgF='',pgFloor=0,pgKind='';
+const exTag=x=>x.ex?'<span class="ex">예시</span>':'';
+function pgHead(sub){return `<div class="pgh"><h2>${esc(PAGES[page])}</h2><button class="pgback" data-pg="home">업무 일정으로</button></div>${sub?`<p class="pgs">${sub}</p>`:''}`}
+function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase();
+ if(page==='tip'){const fs=[...new Set(TIPS.map(t=>t.field||'공통'))];
+  h=pgHead('선배들이 알려 주는 업무 요령이에요.')+`<div class="pgbar"><select data-pgf aria-label="업무"><option value="">전체 업무</option>${fs.map(f=>`<option${pgF===f?' selected':''}>${esc(f)}</option>`).join('')}</select><input type="search" data-pgq placeholder="TIP 검색" value="${esc(pgQ)}"></div>`;
+  const L=TIPS.filter(t=>(!pgF||(t.field||'공통')===pgF)&&(!q||(t.title+' '+t.body).toLowerCase().includes(q)));
+  h+=L.length?L.map(t=>`<div class="card2"><h3><span class="chip2">${esc(t.field||'공통')}</span>${esc(t.title)}${exTag(t)}</h3><p>${esc(t.body||'')}</p></div>`).join(''):'<p class="empty2">찾는 TIP이 없어요.</p>'}
+ else if(page==='dept'){h=pgHead('어떤 일을 어느 부서에 물어보면 되는지 찾아보세요.')+`<div class="pgbar"><input type="search" data-pgq placeholder="업무나 부서 검색 (예: 급여)" value="${esc(pgQ)}"></div>`;
+  const L=DEPTS.filter(d=>!q||(d.work+' '+d.dept+' '+(d.who||'')+' '+(d.note||'')).toLowerCase().includes(q));
+  h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}</td><td>${esc(d.dept)}${d.who?`<small>${esc(d.who)}</small>`:''}</td><td>${d.tel?`<a href="tel:${esc(d.tel)}">${esc(d.tel)}</a>`:'-'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
+ else if(page==='map'){const f=FLOORS[pgFloor]||FLOORS[0];
+  h=pgHead('층을 골라 사무실 위치를 확인하세요.')+`<div class="flt">${FLOORS.map((x,i)=>`<button data-floor="${i}" aria-pressed="${i===pgFloor}">${esc(x.name)}</button>`).join('')}</div>`;
+  h+=f?`<div class="fmap">${f.img?`<img src="${esc(f.img)}" alt="${esc(f.name)} 배치도">`:''}${f.rooms&&f.rooms.length?`<div class="rooms"${f.img?' style="margin-top:10px"':''}>${f.rooms.map(r=>`<div class="room"><b>${esc(r.name)}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</div>`).join('')}</div>`:''}${f.ex?'<p class="pgs" style="margin:10px 0 0">지금은 예시예요. 실제 배치도를 넣어 주세요.</p>':''}</div>`:'<p class="empty2">배치도를 준비하고 있어요.</p>'}
+ else if(page==='food'){const ks=[...new Set(FOODS.map(f=>f.kind).filter(Boolean))];
+  h=pgHead('선배들이 추천하는 고양 맛집이에요.')+`<div class="flt"><button data-kind="" aria-pressed="${!pgKind}">전체</button>${ks.map(k=>`<button data-kind="${esc(k)}" aria-pressed="${pgKind===k}">${esc(k)}</button>`).join('')}</div>`;
+  const L=FOODS.filter(f=>!pgKind||f.kind===pgKind);
+  h+=L.length?L.map(f=>`<div class="card2 food"><h3>${f.kind?`<span class="chip2">${esc(f.kind)}</span>`:''}${esc(f.name)}${exTag(f)}</h3>${f.where?`<div class="meta2">${esc(f.where)}</div>`:''}${f.memo?`<p>${esc(f.memo)}</p>`:''}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">지도에서 보기</a>`:''}</div>`).join(''):'<p class="empty2">맛집을 모으고 있어요.</p>'}
+ el.innerHTML=h}
+function goPage(p){page=PAGES[p]?p:'home';pgQ='';pgF='';pgKind='';document.documentElement.classList.toggle('pgo',page!=='home');$('#page').hidden=page==='home';
+ document.querySelectorAll('#hmenu [data-pg]').forEach(b=>b.setAttribute('aria-current',b.dataset.pg===page?'page':'false'));
+ if(page!=='home')drawPage();else render();window.scrollTo({top:0})}
+$('#page').addEventListener('input',e=>{if(e.target.matches('[data-pgq]')){pgQ=e.target.value;const pos=e.target.selectionStart;drawPage();const n=$('#page [data-pgq]');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
+$('#page').addEventListener('change',e=>{if(e.target.matches('[data-pgf]')){pgF=e.target.value;drawPage()}});
+$('#page').addEventListener('click',e=>{const f=e.target.closest('[data-floor]');if(f){pgFloor=+f.dataset.floor;drawPage();return}const k=e.target.closest('[data-kind]');if(k){pgKind=k.dataset.kind;drawPage();return}const b=e.target.closest('[data-pg]');if(b)goPage(b.dataset.pg)});
 /* 오른쪽 위 메뉴 */
 {const hb=$('#hamb'),hm=$('#hmenu');
  const close=()=>{hm.hidden=true;hb.setAttribute('aria-expanded','false')};
- hb.addEventListener('click',e=>{e.stopPropagation();const op=hm.hidden;if(op){const n=Object.keys(hid).length;$('#hmHid').textContent=n?n:'';}hm.hidden=!op;hb.setAttribute('aria-expanded',String(op));if(op)hm.querySelector('button').focus()});
+ hb.addEventListener('click',e=>{e.stopPropagation();const op=hm.hidden;hm.hidden=!op;hb.setAttribute('aria-expanded',String(op));if(op)hm.querySelector('button').focus()});
  document.addEventListener('click',e=>{if(!hm.hidden&&!hm.contains(e.target))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hm.hidden){close();hb.focus()}});
- hm.addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(!b)return;close();const m=b.dataset.hm;
-  if(m==='field')openFields();
-  else if(m==='ask')openQ(null);
-  else if(m==='hid'){drawHid();try{$('#hidDlg').showModal()}catch(err){}}
-  else if(m==='ho')$('#hoOpen').click();
-  else if(m==='sc'){scDraw();try{scDlg.showModal()}catch(err){}}
-  else if(m==='reset')$('#reset').click()})}
+ hm.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;close();goPage(b.dataset.pg)})}
 document.querySelectorAll('.sc-open').forEach(b=>b.addEventListener('click',()=>{scDraw();try{scDlg.showModal()}catch(e){}}));
 scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;scDraw()}});
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
