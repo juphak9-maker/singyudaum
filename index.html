@@ -252,10 +252,10 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .sc textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--cream);resize:none;overflow-wrap:anywhere}
 .tipline{font-size:13px;font-weight:600;color:#3aa37a}
 .sc details{margin-top:10px;font-size:14px}.sc summary{cursor:pointer;font-weight:600;min-height:32px}.sc details p{margin:6px 0;color:var(--mut)}
-.tip{position:absolute;z-index:10;width:230px;background:var(--wht);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;pointer-events:none;font-size:14px}
+.tip{position:absolute;z-index:10;width:max-content;min-width:200px;max-width:calc(100% - 12px);background:var(--wht);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;pointer-events:none;font-size:14px}
 .tip b{font-family:'Jua';font-weight:400;font-size:17px;display:block;margin-bottom:4px}
 .tip ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
-.tip li{display:flex;gap:6px;align-items:flex-start;line-height:1.4}
+.tip li{display:flex;gap:6px;align-items:flex-start;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tip li::before{content:'';flex:none;width:12px;height:12px;margin-top:3px;border:2px solid var(--ink);border-radius:4px;background:var(--wht)}
 .tip li.ok{color:var(--mut);text-decoration:line-through}.tip li.ok::before{background:var(--yel)}
 .tip li.m::before{border-radius:9px;border-color:#3aa37a}.tip li.m.ok::before{background:#3aa37a}
