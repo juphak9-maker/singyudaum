@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:light;--sky:#b9e3f7;--cream:#fff1d2;--ink:#3a2e2a;--mut:#7a6a60;--yel:#ffd75e;--pink:#ffc6c2;--grn:#bfe3b4;--wht:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif;overflow-x:clip}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.75 'Noto Sans KR',sans-serif;overflow-x:clip}
 h1,h2,.jua{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #3b8fd8;outline-offset:2px}
@@ -156,27 +156,27 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 
 <style>
 main{padding:10px var(--gut) 50px}
-.day{margin:0 0 30px}
+.day{margin:0 0 40px}
 .day h2{font-size:20px;margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .day h2 .d{background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:0 12px;font-size:17px}
 .day h2 small{font-family:'Noto Sans KR';font-size:14px;font-weight:600;color:var(--mut)}
 .day .tag{font-size:14px;background:var(--sky);border:2px solid var(--ink);border-radius:99px;padding:0 10px}
-p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
-.item{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;margin:0 0 10px;overflow:hidden}
+p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
+.item{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;margin:0 0 14px;overflow:hidden}
 .item.ok{background:#fbf6ea}
 .top{display:flex;align-items:center;gap:4px}
 .ck{flex:none;width:54px;height:54px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .ck span{width:28px;height:28px;border-radius:9px;border:2.5px solid var(--ink);background:var(--wht);display:grid;place-items:center;transition:.2s}
 .item.ok .ck span{background:var(--yel)}
 .ck svg{width:16px;height:16px;opacity:0}.item.ok .ck svg{opacity:1}
-.tt{flex:1;border:0;background:none;text-align:left;padding:12px 8px 12px 0;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:54px}
+.tt{flex:1;border:0;background:none;text-align:left;padding:15px 8px 15px 0;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:54px}
 .tt b{font-weight:600}.item.ok .tt b{text-decoration:line-through;color:var(--mut)}
 .tt .n{flex:none;font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;font-weight:600}
 .tt .n svg{width:14px;transition:transform .2s}.item.open .tt .n svg{transform:rotate(180deg)}
 .body{display:none;padding:2px 14px 14px;border-top:2px dashed #e6d6bd}
 .item.open .body{display:block}
-.body p{margin:10px 0}
-.refs{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.body p{margin:12px 0}
+.refs{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .refs li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--cream);border:2px solid var(--ink)}
 .kind{flex:none;font-size:13px;font-weight:800;border-radius:99px;padding:1px 10px;border:2px solid var(--ink);margin-top:1px}
 .k-공문{background:var(--sky)}.k-첨부{background:var(--yel)}.k-지침{background:var(--pink)}.k-링크{background:var(--grn)}
@@ -184,7 +184,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
-.dnav{display:flex;align-items:center;gap:8px;background:var(--sky);border:2.5px solid var(--ink);border-radius:16px;padding:8px;margin:0 0 10px}
+.dnav{display:flex;align-items:center;gap:8px;background:var(--sky);border:2.5px solid var(--ink);border-radius:16px;padding:10px 8px;margin:0 0 16px}
 .hero2+.dnav{background:var(--wht)}
 .dnav button{flex:none;width:42px;height:42px;border-radius:99px;border:2px solid var(--ink);background:var(--wht);font-size:14px;cursor:pointer;color:var(--ink)}
 .dnav button:hover{background:var(--yel)}
@@ -192,7 +192,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .dl b{font-family:'Jua';font-weight:400;font-size:24px}
 .dl span{font-size:13px;font-weight:600;color:var(--mut)}
 .dl em{font-style:normal}.hn2{color:#d4553f}.pd2{color:#22704f}
-.back{display:block;margin:-4px auto 10px;border:0;background:none;color:var(--mut);text-decoration:underline;font-weight:600;font-size:14px;cursor:pointer;min-height:36px}
+.back{display:block;margin:6px auto 10px;border:0;background:none;color:var(--mut);text-decoration:underline;font-weight:600;font-size:14px;cursor:pointer;min-height:36px}
 .att{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border:2px dashed #d8c4a6;border-radius:12px;background:var(--cream)}
 .att.drag{border-color:var(--ink);background:var(--sky)}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs:empty{display:none}
@@ -246,7 +246,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .qnote{margin:0;font-size:13px;color:var(--mut)}.qerr{margin:0;font-size:13px;font-weight:600;color:#c4402a}.qerr:empty{display:none}
 .qa-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .qa-top .seg{flex:1 1 220px}.qa-top .seg button{flex:1}
-.qcard{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.qcard{background:var(--wht);border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;margin:0 0 14px}
 .qcard .qh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:6px}
 .qcard .it{background:var(--cream);border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;color:var(--ink)}
 .st{border-radius:99px;padding:0 8px;border:1.5px solid var(--ink);color:var(--ink)}.st.w{background:#fde2dc}.st.d{background:var(--yel)}
@@ -274,7 +274,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .c.has i{width:14px}
 .c u{display:block;width:6px;height:6px;border-radius:9px;background:#3aa37a}
 .legend .lm::before{background:#3aa37a;border-radius:9px;border:0}
-.add{width:100%;margin:2px 0 10px;border:2.5px dashed var(--ink);background:transparent;border-radius:16px;min-height:48px;font-weight:600;cursor:pointer;color:var(--ink)}
+.add{width:100%;margin:4px 0 14px;border:2.5px dashed var(--ink);background:transparent;border-radius:16px;min-height:48px;font-weight:600;cursor:pointer;color:var(--ink)}
 .add:hover{background:var(--wht)}
 .item.mine{border-style:dashed}
 .me{background:#d6f0e3;border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;font-size:12px;color:var(--ink)}
@@ -289,7 +289,7 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .hero2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sky);border:2.5px solid var(--ink);border-radius:16px;padding:12px 16px;margin:0 0 10px}
 .hero2 b{font-family:'Jua';font-weight:400;font-size:26px;line-height:1.1}
 .hero2 span{font-weight:600}
-.sh{font-family:'Jua';font-weight:400;font-size:19px;margin:22px 0 8px}.sh small{font-family:'Noto Sans KR';font-size:13px;color:var(--mut)}
+.sh{font-family:'Jua';font-weight:400;font-size:19px;margin:30px 0 12px}.sh small{font-family:'Noto Sans KR';font-size:13px;color:var(--mut)}
 .none{background:var(--wht);border:2.5px dashed #d8c4a6;border-radius:16px;padding:16px;text-align:center;color:var(--mut);font-weight:600;margin:0 0 10px}
 .sub2{display:block;font-style:normal;font-size:12px;font-weight:600;color:#c4614f}
 .next{width:100%;margin-top:18px;display:flex;align-items:center;gap:10px;background:var(--yel);border:2.5px solid var(--ink);border-radius:99px;padding:10px 18px;min-height:48px;cursor:pointer;text-align:left}
@@ -509,7 +509,7 @@ const baseOff=()=>{const t=todayOff();return t<0?0:t};
 function dayLabel(o){const t=todayOff();if(t<0)return o===0?'오늘 할 일':(o+1)+'일차 할 일';const r=o-t;
  return r===0?'오늘 할 일':r===1?'내일 할 일':r===-1?'어제 할 일':r===2?'모레 할 일':(dateOf(o).getMonth()+1)+'월 '+dateOf(o).getDate()+'일 할 일'}
 function navRow(o){const hn=HOLIDAYS[toISO(dateOf(o))],pd=isPayday(dateOf(o));
- return `<div class="dnav"><button data-dnav="-1" aria-label="전날 할 일">◀</button><div class="dl"><b>${dayLabel(o)}</b><span>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}${hn?` · <em class="hn2">${esc(hn)}</em>`:''}${pd?' · <em class="pd2">급여일</em>':''}</span></div><button data-dnav="1" aria-label="다음 날 할 일">▶</button></div>${tdOff!==null?'<button class="back" data-dtoday>오늘로 돌아가기</button>':''}`}
+ return `<div class="dnav"><button data-dnav="-1" aria-label="전날 할 일">◀</button><div class="dl"><b>${dayLabel(o)}</b><span>${fmt(dateOf(o))}${o>=0&&o<=59?' · '+(o+1)+'일차':''}${hn?` · <em class="hn2">${esc(hn)}</em>`:''}${pd?' · <em class="pd2">급여일</em>':''}</span></div><button data-dnav="1" aria-label="다음 날 할 일">▶</button></div>`}
 function todayHTML(){
  const t=todayOff(),o=tdOff??baseOff(),mt=mineOn(o);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
  if(t<0)h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
@@ -520,6 +520,7 @@ function todayHTML(){
  h+=mt.map(m=>mineHTML(m)).join('');
  if(!g&&!mt.length)h+=`<p class="none">${o===t?'오늘은':'이날은'} 정해진 일이 없어요.</p>`;
  h+=addBtn(o);
+ if(tdOff!==null)h+='<button class="back" data-dtoday>오늘로 돌아가기</button>';
  if(o!==t||t<0)return h;
  const late=[...VD().filter(x=>x.day<t).flatMap(x=>x.items.filter(i=>!checks[i.id]).map(i=>({o:x.day,h:itemHTML(i,`${x.day+1}일차 · ${fmt(dateOf(x.day))}`)}))),
   ...mine.filter(m=>!m.done&&mOff(m)<t).map(m=>({o:mOff(m),h:mineHTML(m,fmt(parse(m.date)))}))].sort((a,b)=>a.o-b.o);
