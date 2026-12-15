@@ -657,7 +657,7 @@ const VD=()=>{const src=VD0();if(EDIT)return src;const lab={},out={};DATA.forEac
   if(d!==g.day||(it.end&&shiftOff(it.end,r)!==it.end)){x={...it};if(d!==g.day){x._orig=g.day}if(it.end){const e=shiftOff(it.end,r);if(e>d)x.end=e;else delete x.end}}
   const t=out[d]=out[d]||{day:d,label:lab[d]?lab[d].label:g.label,desc:lab[d]?lab[d].desc:'',items:[]};t.items.push(x)}
  return Object.values(out).sort((a,b)=>a.day-b.day)};
-const mvTag=i=>i._orig==null?'':`<span class="mvb" title="원래 ${i._orig+1}일차(${fmt(dateOf(i._orig))})">${HOLIDAYS[toISO(dateOf(i._orig))]?'공휴일':'주말'}이라 옮김</span>`;
+const mvTag=i=>i._orig==null?'':`<span class="mvb" title="${fmt(dateOf(i._orig))}이 ${HOLIDAYS[toISO(dateOf(i._orig))]?'공휴일':'주말'}이라 옮겼어요">${i._orig+1}일차 업무</span>`;
 const byDay=()=>{const o={};VD().forEach(g=>o[g.day]=g);return o};
 const offOf=d=>Math.round((d-parse(startInput.value||'2027-07-01'))/864e5);
 const mOff=m=>offOf(parse(m.date));
