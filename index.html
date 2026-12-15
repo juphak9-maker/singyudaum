@@ -109,7 +109,6 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="go"><button class="start" id="goBtn">시작하기</button><p id="goMsg">누르면 작은 창으로 열려요.</p><button class="lnk" id="here">이 창에서 그냥 볼게요</button><button class="lnk sc-open">바탕화면 바로가기 만드는 법</button></div>
  <div class="ctl">
   <div class="pill"><label for="start">나의 발령일</label><input type="date" id="start"></div>
-  <div class="pill"><label for="holPref">주말·공휴일 할 일</label><select id="holPref" aria-label="주말이나 공휴일에 걸린 할 일"><option value="next">다음 평일로</option><option value="prev">전 평일로</option><option value="keep">그대로</option></select></div>
   <div class="pill fld"><span class="fl">내 업무</span><span class="fchips" id="myF"></span><button type="button" class="fbtn" data-fedit>고르기</button></div>
   <div class="pill prog"><span class="jua" id="pct">0%</span><span class="bar"><i id="barFill"></i></span><span id="cnt" style="font-size:14px;font-weight:600;white-space:nowrap"></span></div>
  </div>
@@ -471,7 +470,7 @@ dialog::backdrop{background:#3a2e2a66}
  <label>설명 <small style="font-weight:400;color:var(--mut)">(선택)</small><textarea id="eiDesc" rows="4" maxlength="1000"></textarea></label>
  <div><b style="font-size:14px">업무 <small style="font-weight:400;color:var(--mut)">(여러 개 고를 수 있어요)</small></b><div class="fpick" id="eiFieldPick" style="margin-top:6px"></div><input id="eiFieldNew" maxlength="20" placeholder="목록에 없는 업무는 여기에 적기 (예: 예산)" style="margin-top:8px"></div>
  <label class="chk2"><input type="checkbox" id="eiOn"> 신규 화면에 보이기 (O)</label>
- <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 (기간이면)<input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label><label>주말·휴일이면<select id="eiHol"><option value="">신규 설정 따르기</option><option>다음 평일</option><option>전 평일</option><option>그대로</option></select></label></div>
+ <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 (기간이면)<input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label><label>주말·휴일이면<select id="eiHol"><option value="">다음 평일 (기본)</option><option>전 평일</option><option>그대로</option></select></label></div>
  <div class="eg2" id="eiMonBox"><label>월 <small style="font-weight:400;color:var(--mut)">(비우면 매월)</small><input id="eiMonths" maxlength="40" placeholder="매월"></label><label>일<select id="eiMday"></select></label><label>마감일<select id="eiMend"></select></label><label>그날이 휴일이면<select id="eiShift"><option>그대로</option><option>전 평일</option><option>다음 평일</option></select></label></div>
  <div><b style="font-size:14px">자료</b><div id="eiRefs" class="eirefs"></div><button type="button" class="btn sm" id="eiAddRef">+ 자료 추가</button></div>
  <p class="qerr" id="eiErr"></p>
@@ -647,7 +646,7 @@ const isHid=i=>!EDIT&&!!hid[String(i.id).split('@')[0]];
 const vis0=i=>{if(EDIT&&!edField)return true;const f=fieldsOf(i);const my=EDIT?[edField]:(myFields||[]);return !f.length||f.some(x=>my.includes(x))};
 const vis=i=>!isHid(i)&&vis0(i);
 /* 주말·공휴일에 걸린 일차 할 일 옮기기: 할 일마다 정한 값(선배) > 신규 설정 */
-const HOLKEY='onb-holpref-v1';let holPref=ls.get(HOLKEY,'next');if(!['next','prev','keep'].includes(holPref))holPref='next';
+const holPref='next';   // 선배가 따로 정하지 않은 할 일은 다음 평일로
 const isOff=dt=>dt.getDay()===0||dt.getDay()===6||!!HOLIDAYS[toISO(dt)];
 function shiftOff(o,rule){if(rule!=='prev'&&rule!=='next')return o;let x=o,k=0;while(k++<20&&isOff(dateOf(x)))x+=rule==='prev'?-1:1;
  if(x<0){x=o;k=0;while(k++<20&&isOff(dateOf(x)))x++}return x}
@@ -1154,7 +1153,6 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
   if(r.name||r.url)it.refs.push({kind:r.kind||(r.url?'링크':'첨부'),name:r.name||'자료 보기',url:r.url||''})}
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
-$('#holPref').value=holPref;$('#holPref').addEventListener('change',e=>{holPref=e.target.value;ls.set(HOLKEY,holPref);render()});
 render();
 maybeParty();
 if(API_URL&&!EDIT)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
