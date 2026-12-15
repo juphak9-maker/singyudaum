@@ -204,7 +204,7 @@ p.dd{margin:8px 0 16px;color:var(--mut);font-size:15px}
 dialog.qbig{max-width:min(900px,96vw);padding:10px}.qbig img{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:8px}
 dialog.eidlg{width:min(760px,96vw);max-width:none;max-height:94vh;padding:20px 22px;overflow-x:hidden}
 .eidlg .af{min-width:0}
-.eidlg .eg2{align-items:end}
+.eidlg .eg2{align-items:end}#eiHol{min-height:52px}
 #eiFieldNew{width:100%}
 .eidlg .rr{grid-template-columns:110px minmax(0,1fr) auto auto}
 .eidlg .rr .u{grid-column:1/3}
@@ -471,7 +471,7 @@ dialog::backdrop{background:#3a2e2a66}
  <label>설명 <small style="font-weight:400;color:var(--mut)">(선택)</small><textarea id="eiDesc" rows="4" maxlength="1000"></textarea></label>
  <div><b style="font-size:14px">업무 <small style="font-weight:400;color:var(--mut)">(여러 개 고를 수 있어요)</small></b><div class="fpick" id="eiFieldPick" style="margin-top:6px"></div><input id="eiFieldNew" maxlength="20" placeholder="목록에 없는 업무는 여기에 적기 (예: 예산)" style="margin-top:8px"></div>
  <label class="chk2"><input type="checkbox" id="eiOn"> 신규 화면에 보이기 (O)</label>
- <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 <small style="font-weight:400;color:var(--mut)">(기간이면)</small><input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label><label>그날이 주말·휴일이면<select id="eiHol"><option value="">신규 설정 따르기</option><option>다음 평일</option><option>전 평일</option><option>그대로</option></select></label></div>
+ <div class="eg2" id="eiDayBox"><label>일차<input id="eiDay" type="number" min="1" max="120"></label><label>마감 일차 (기간이면)<input id="eiDayEnd" type="number" min="1" max="120" placeholder="하루"></label><label>주말·휴일이면<select id="eiHol"><option value="">신규 설정 따르기</option><option>다음 평일</option><option>전 평일</option><option>그대로</option></select></label></div>
  <div class="eg2" id="eiMonBox"><label>월 <small style="font-weight:400;color:var(--mut)">(비우면 매월)</small><input id="eiMonths" maxlength="40" placeholder="매월"></label><label>일<select id="eiMday"></select></label><label>마감일<select id="eiMend"></select></label><label>그날이 휴일이면<select id="eiShift"><option>그대로</option><option>전 평일</option><option>다음 평일</option></select></label></div>
  <div><b style="font-size:14px">자료</b><div id="eiRefs" class="eirefs"></div><button type="button" class="btn sm" id="eiAddRef">+ 자료 추가</button></div>
  <p class="qerr" id="eiErr"></p>
