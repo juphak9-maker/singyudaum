@@ -71,10 +71,10 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .orgd a{display:block;text-align:center;background:var(--wht);border:2px solid var(--ink);border-radius:10px;padding:7px 4px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
 .orgd a:hover{background:var(--yel)}
 .orgn{margin:10px 0 0;font-size:13px;color:var(--mut);font-weight:600}
-.sch{padding:0;overflow:hidden}.schh{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:12px 14px 4px;cursor:pointer;color:var(--ink)}
-.schh b{font-size:16px}.schh .chip2{margin:0}.schm{grid-column:2;font-size:13px;color:var(--mut);font-weight:600}
-.schi{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 14px 12px;font-size:13px;font-weight:600;color:var(--mut)}.schi a{color:var(--ink)}
-.sch.open{background:var(--cream)}.schmap{display:block;width:100%;height:260px;border:0;border-top:2px solid var(--ink)}
+.sch{padding:0;overflow:hidden;margin:0 0 6px;border-radius:12px;border-width:2px}.schh{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:7px 12px;cursor:pointer;color:var(--ink);min-height:40px}
+.schh b{font-size:15px;white-space:nowrap;flex:0 0 auto}.schh .chip2{margin:0;flex:0 0 auto;font-size:11px;padding:0 6px}.schm{flex:1;min-width:0;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schi{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 12px 8px;font-size:13px;font-weight:600;color:var(--mut)}.schi a{color:var(--ink)}
+.sch.open{background:var(--cream)}.schmap{display:block;width:100%;height:240px;border:0;border-top:2px solid var(--ink)}
 .chip2.t-k{background:#ffd9d2}.chip2.t-e{background:var(--yel)}.chip2.t-m{background:var(--sky)}.chip2.t-h{background:#cdeedd}
 .flt button small{font-weight:600;opacity:.7}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
@@ -1210,7 +1210,7 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
    +`<div class="pgbar"><select data-scg aria-label="구"><option value="">고양시 전체</option>${gus.map(g=>`<option${scG===g?' selected':''}>${g}</option>`).join('')}</select><input type="search" data-pgq placeholder="학교 이름·주소 검색" value="${esc(pgQ)}"></div>`
    +`<p class="pgs">${L.length}곳</p>`;
   h+=L.length?L.map((x,i)=>{const id=x[1],op=scOpen===id,fa=fullAddr(x[2]);return `<div class="card2 sch${op?' open':''}"><button class="schh" data-sch="${esc(id)}" aria-expanded="${op}"><span class="chip2 t-${x[0]}">${SCT[x[0]]}</span><b>${esc(x[1])}</b><span class="schm">${esc(x[2])}</span></button>
-    <div class="schi"><a href="tel:${esc(x[5].split('~')[0])}">${esc(x[5])}</a>${x[3]?`<span>학급 ${esc(x[3])}${x[4]&&x[4]!=='0'?` · 특수 ${esc(x[4])}`:''}</span>`:''}<a href="https://map.kakao.com/link/search/${encodeURIComponent(fa)}" target="_blank" rel="noopener">카카오맵 ↗</a></div>
+    ${op?`<div class="schi"><a href="tel:${esc(x[5].split('~')[0])}">${esc(x[5])}</a>${x[3]?`<span>학급 ${esc(x[3])}${x[4]&&x[4]!=='0'?` · 특수 ${esc(x[4])}`:''}</span>`:''}<a href="https://map.kakao.com/link/search/${encodeURIComponent(fa)}" target="_blank" rel="noopener">카카오맵 ↗</a></div>`:''}
     ${op?`<iframe class="schmap" title="${esc(x[1])} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(fa+' '+x[1])}&z=16&output=embed"></iframe>`:''}</div>`}).join(''):'<p class="empty2">찾는 학교가 없어요.</p>';
   h+=`<p class="pgs" style="margin-top:14px">출처: <a href="${SCHOOLS_SRC}" target="_blank" rel="noopener">고양교육지원청 학교현황</a></p>`}
  else if(page==='food'){const ks=[...new Set(FOODS.map(f=>f.kind).filter(Boolean))];
