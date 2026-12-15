@@ -564,8 +564,6 @@ function todayHTML(){
  const late=[...VD().filter(x=>x.day<t).flatMap(x=>x.items.filter(i=>!checks[i.id]&&!(i.end&&i.end>=t)).map(i=>({o:i.end||x.day,h:itemHTML(i,i.end?`${periodText(x.day,i.end)} · ${fmt(dateOf(i.end))} 마감`:`${x.day+1}일차 · ${fmt(dateOf(x.day))}`)}))),
   ...mine.filter(m=>!m.done&&mEnd(m)<t).map(m=>({o:mEnd(m),h:mineHTML(m,m.end&&m.end>m.date?fmt(parse(m.end))+' 마감':fmt(parse(m.date)))}))].sort((a,b)=>a.o-b.o);
  if(late.length)h+=`<h3 class="sh">아직 못 한 일 <small>${late.length}개</small></h3>`+late.map(x=>x.h).join('');
- const nx=VD().find(x=>x.day>t);
- if(nx)h+=`<button class="next" data-cal="${nx.day}"><span>다음 할 일</span><b>${nx.day+1}일차 · ${fmt(dateOf(nx.day))} · ${nx.items.length}개</b><span aria-hidden="true">›</span></button>`;
  return h}
 function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))],mo=monthlyOn(dateOf(o)),sp=spanOn(o),moH=sp.map(i=>itemHTML(i,periodText(i._s,i.end),false,dlBadge(dateOf(i.end),dateOf(o)))).join('')+mo.map(i=>moItem(i,dateOf(o))).join('');
  let h=g?groupHTML(g,g.items,ms).replace(/<\/section>$/,moH+'</section>'):`<section class="day"><h2>${fmt(dateOf(o))}${o===todayOff()?' <span class="tag">오늘</span>':''}</h2>`+moH+(ms.length?ms.map(m=>mineHTML(m)).join(''):(mo.length||sp.length?'':'<p class="none">이날은 정해진 일이 없어요.</p>'))+'</section>';
