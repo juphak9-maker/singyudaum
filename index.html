@@ -99,6 +99,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <div class="go"><button class="start" id="goBtn">시작하기</button><p id="goMsg">누르면 작은 창으로 열려요.</p><button class="lnk" id="here">이 창에서 그냥 볼게요</button><button class="lnk sc-open">바탕화면 바로가기 만드는 법</button></div>
  <div class="ctl">
   <div class="pill"><label for="start">나의 발령일</label><input type="date" id="start"></div>
+  <div class="pill fld"><span class="fl">내 업무</span><span class="fchips" id="myF"></span><button type="button" class="fbtn" data-fedit>고르기</button></div>
   <div class="pill prog"><span class="jua" id="pct">0%</span><span class="bar"><i id="barFill"></i></span><span id="cnt" style="font-size:14px;font-weight:600;white-space:nowrap"></span></div>
  </div>
 </section>
@@ -182,6 +183,18 @@ p.dd{margin:6px 0 12px;color:var(--mut);font-size:15px}
 .refs small{display:block;color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-family:'Jua';font-size:22px}
 [hidden]{display:none!important}
+.pill.fld{justify-content:flex-start;flex-wrap:wrap;gap:6px 8px}
+.fl{font-weight:600}
+.fchips{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.fchips span{background:var(--wht);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-size:13px;font-weight:600}
+.fchips em{font-style:normal;font-size:13px;color:#7a5a20}
+.fbtn{border:2px solid var(--ink);background:var(--wht);border-radius:99px;padding:2px 12px;min-height:36px;font-weight:600;font-size:14px;cursor:pointer}
+.fpick{display:flex;flex-wrap:wrap;gap:8px}
+.fpick button{border:2.5px solid var(--ink);background:var(--wht);border-radius:99px;padding:6px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.fpick button[aria-pressed=true]{background:var(--yel)}
+.fpick button[aria-pressed=true]::before{content:'✓ '}
+.ftag{display:inline-block;font-style:normal;font-size:11px;font-weight:800;background:#e7dcff;border:1.5px solid var(--ink);border-radius:99px;padding:0 7px;margin-right:6px;vertical-align:2px}
+.nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--wht);border:2.5px dashed var(--ink);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-weight:600;font-size:14px}
 .ap{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;z-index:32;width:min(400px,calc(100% - 24px));background:var(--yel);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:12px 16px;animation:apu .3s ease-out}
 @keyframes apu{from{opacity:0;transform:translate(-50%,16px)}}
 .ap b{font-family:'Jua';font-weight:400;font-size:21px;display:block}
@@ -287,6 +300,12 @@ dialog::backdrop{background:#3a2e2a66}
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="ap" id="ap" role="alert" hidden><b id="apT">선배가 답변을 달았어요!</b><p id="apB"></p>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" id="apX">나중에</button><button class="btn sm" id="apGo" style="background:var(--wht)">답변 보기</button></div></div>
+<dialog id="fDlg" style="max-width:420px">
+ <h3 class="jua" style="margin:0;font-weight:400;font-size:22px">내 업무 고르기</h3>
+ <p class="qnote" style="font-size:14px">맡은 업무를 모두 골라 주세요. 고른 업무의 할 일이 함께 보여요.<br>인증서 발급처럼 <b>공통 업무</b>는 고르지 않아도 모두에게 보여요.</p>
+ <div class="fpick" id="fPick"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button type="button" class="btn" id="fCancel">나중에</button><button type="button" class="btn y" id="fSave">저장</button></div>
+</dialog>
 <dialog id="qDlg"><form id="qForm" class="af">
  <h3 class="jua">질문하기</h3>
  <p class="qctx" id="qCtx"></p>
@@ -315,7 +334,19 @@ dialog::backdrop{background:#3a2e2a66}
      desc  : 설명 (없으면 비워도 됨)
      refs  : 관련 자료  kind 는 공문 / 첨부 / 지침 / 링크 중 하나
              name 자료 이름, note 작은 설명, url 주소(있으면 클릭 가능)
+     field : 어느 업무 분야의 할 일인지 (아래 FIELDS 의 id). 안 적으면 '공통'이라 모두에게 보여요.
+             여러 분야에 보이게 하려면 field:['pay','spend'] 처럼 적어요.
    ============================================================ */
+/* 업무 분야 목록: 신규가 '내 업무'에서 고르는 이름이에요. 늘리거나 줄여도 돼요. */
+const FIELDS = [
+ {id:'pay',name:'급여'},
+ {id:'spend',name:'지출'},
+ {id:'income',name:'수입·세입'},
+ {id:'contract',name:'계약'},
+ {id:'goods',name:'물품·재산'},
+ {id:'facility',name:'시설'},
+ {id:'hr',name:'인사·복무'}
+];
 const DATA = [
  {day:0,label:'발령 당일',desc:'임용장 받고, 업무에 필요한 기본 계정부터 만들어요.',items:[
   {id:'cert',title:'행정전자서명(EPKI) 인증서 발급',desc:'업무포털·K-에듀파인 로그인에 꼭 필요해요. 행정실 담당자에게 발급 신청서를 받아 진행하세요.',refs:[
@@ -328,6 +359,9 @@ const DATA = [
   {id:'oath',title:'임용장 수령과 공무원 선서',desc:'',refs:[]}
  ]},
  {day:1,label:'둘째 날',desc:'매일 쓰게 될 시스템에 익숙해지는 날이에요.',items:[
+  {id:'pay-auth',field:'pay',title:'나이스 급여 메뉴 권한 신청',desc:'급여 담당자 권한이 있어야 급여 자료를 볼 수 있어요.',refs:[
+   {kind:'지침',name:'나이스 급여 업무 처리 지침'}]},
+  {id:'spend-auth',field:'spend',title:'K-에듀파인 지출 담당 권한 확인',desc:'',refs:[]},
   {id:'edufine',title:'K-에듀파인 권한 신청',desc:'맡은 업무(회계·물품 등)에 맞는 권한을 신청해요.',refs:[
    {kind:'공문',name:'K-에듀파인 사용자 권한 신청 안내'},
    {kind:'첨부',name:'권한 신청서',note:'담당자 서명 필요'}]},
@@ -342,6 +376,13 @@ const DATA = [
    {kind:'첨부',name:'보안서약서 양식'}]}
  ]},
  {day:14,label:'2주 차',desc:'내 업무를 제대로 파악하는 시기예요.',items:[
+  {id:'pay-sched',field:'pay',title:'월 급여 지급 일정과 마감일 확인',desc:'급여 마감 전 처리할 일(수당 변동, 공제 등)을 달력에 적어 두세요.',refs:[
+   {kind:'공문',name:'2027년 급여 지급 일정 안내'}]},
+  {id:'spend-flow',field:'spend',title:'지출 결의 절차 익히기',desc:'품의 → 지출 결의 → 지급 명령 흐름을 선배와 한 번 따라 해 보세요.',refs:[
+   {kind:'지침',name:'학교회계 지출 업무 매뉴얼'},
+   {kind:'첨부',name:'지출 결의 체크리스트'}]},
+  {id:'contract-basic',field:'contract',title:'수의계약 기준 금액 확인',desc:'',refs:[
+   {kind:'지침',name:'계약 업무 처리 지침'}]},
   {id:'duty',title:'사무분장표에서 내 업무 확인',desc:'모르는 업무는 목록으로 적어 선배에게 물어보세요.',refs:[
    {kind:'공문',name:'2027학년도 행정실 사무분장 알림'}]},
   {id:'handover',title:'업무 인수인계서 읽어 보기',desc:'',refs:[]},
@@ -349,6 +390,8 @@ const DATA = [
    {kind:'지침',name:'맞춤형복지제도 운영 지침'}]}
  ]},
  {day:30,label:'한 달',desc:'첫 월급과 필수 교육을 챙겨요.',items:[
+  {id:'spend-card',field:'spend',title:'법인카드 사용·정산 방법 익히기',desc:'',refs:[
+   {kind:'지침',name:'법인카드 사용 지침'}]},
   {id:'payslip',title:'첫 급여명세서 확인',desc:'수당과 공제 항목이 맞는지 살펴보세요.',refs:[]},
   {id:'edu1',title:'청렴·폭력예방 등 법정의무교육 이수',desc:'',refs:[
    {kind:'공문',name:'법정의무교육 이수 안내'},
@@ -379,7 +422,7 @@ startInput.value=ls.get(SKEY,'2027-07-01');
 const dateOf=off=>{const d=parse(startInput.value||'2027-07-01');d.setDate(d.getDate()+off);return d};
 const fmt=d=>(d.getMonth()+1)+'. '+d.getDate()+'.('+W[d.getDay()]+')';
 const todayOff=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((t-parse(startInput.value||'2027-07-01'))/864e5)};
-const curGroup=()=>{const t=todayOff();let g=null;for(const x of DATA)if(x.day<=t)g=x;return t<0||t>62?null:g};
+const curGroup=()=>{const t=todayOff();let g=null;for(const x of VD())if(x.day<=t)g=x;return t<0||t>62?null:g};
 const chk='<svg viewBox="0 0 16 16" fill="none" stroke="#3a2e2a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 const arr='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 5l4 4 4-4"/></svg>';
 
@@ -389,42 +432,47 @@ const saveMine=()=>ls.set(MKEY,mine);
 const pad=n=>String(n).padStart(2,'0');
 const toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 let view='today',sel=null,cm=null;
-const byDay=()=>{const o={};DATA.forEach(g=>o[g.day]=g);return o};
+const FKEY='onb-fields-v1';let myFields=ls.get(FKEY,null);
+const fname=id=>(FIELDS.find(f=>f.id===id)||{}).name||id;
+const fieldsOf=i=>i.field?[].concat(i.field):[];
+const vis=i=>{const f=fieldsOf(i);return !f.length||f.some(x=>(myFields||[]).includes(x))};
+const VD=()=>DATA.map(g=>({...g,items:g.items.filter(vis)})).filter(g=>g.items.length);
+const byDay=()=>{const o={};VD().forEach(g=>o[g.day]=g);return o};
 const offOf=d=>Math.round((d-parse(startInput.value||'2027-07-01'))/864e5);
 const mOff=m=>offOf(parse(m.date));
 const mineOn=o=>mine.filter(m=>mOff(m)===o);
 const addBtn=o=>`<button class="add" data-add="${toISO(dateOf(o))}">+ 내 할 일 추가</button>`;
 function itemHTML(i,sub){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map((r,ri)=>`<li data-ref="${ri}"><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
- return `<div class="item${ok?' ok':''}${op?' open':''}" data-item="${esc(i.id)}"><div class="top"><button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(i.title)}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
+ return `<div class="item${ok?' ok':''}${op?' open':''}" data-item="${esc(i.id)}"><div class="top"><button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}${esc(i.title)}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button></div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
 function mineHTML(m,sub){const k='m'+m.id,op=open.has(k);
  return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b>${esc(m.title)}</b></span><span class="n"><span class="me">내 할 일</span>${arr}</span></button></div><div class="body">${m.memo?`<p>${esc(m.memo)}</p>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m.id)}">고치기</button><button class="btn sm" data-del="${esc(m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
  return `<section class="day" id="d${g.day}"><h2><span class="d">${g.day+1}일차</span> ${esc(g.label)} <small>${fmt(dateOf(g.day))}</small>${g.day===t?'<span class="tag">오늘</span>':''}</h2>${g.desc?`<p class="dd">${esc(g.desc)}</p>`:''}`+items.map(i=>itemHTML(i)).join('')+mines.map(m=>mineHTML(m)).join('')+'</section>'}
 function todayHTML(){
- const t=todayOff(),mt=mineOn(t);let h='';
+ const t=todayOff(),mt=mineOn(t);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
  if(t<0){
   h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
-  h+=`<h3 class="sh">오늘 할 일</h3>`+DATA[0].items.map(i=>itemHTML(i)).join('')+mt.map(m=>mineHTML(m)).join('')+addBtn(t);
+  h+=`<h3 class="sh">오늘 할 일</h3>`+((VD()[0]||{items:[]}).items).map(i=>itemHTML(i)).join('')+mt.map(m=>mineHTML(m)).join('')+addBtn(t);
   return h}
- const g=DATA.find(x=>x.day===t);
+ const g=VD().find(x=>x.day===t);
  h+=`<div class="hero2"><b>오늘 할 일</b><span>${fmt(dateOf(t))}${t<=59?' · '+(t+1)+'일차':''}</span></div>`;
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
  if(g)h+=g.items.map(i=>itemHTML(i)).join('');
  h+=mt.map(m=>mineHTML(m)).join('');
  if(!g&&!mt.length)h+=`<p class="none">오늘은 정해진 일이 없어요.</p>`;
  h+=addBtn(t);
- const late=[...DATA.filter(x=>x.day<t).flatMap(x=>x.items.filter(i=>!checks[i.id]).map(i=>({o:x.day,h:itemHTML(i,`${x.day+1}일차 · ${fmt(dateOf(x.day))}`)}))),
+ const late=[...VD().filter(x=>x.day<t).flatMap(x=>x.items.filter(i=>!checks[i.id]).map(i=>({o:x.day,h:itemHTML(i,`${x.day+1}일차 · ${fmt(dateOf(x.day))}`)}))),
   ...mine.filter(m=>!m.done&&mOff(m)<t).map(m=>({o:mOff(m),h:mineHTML(m,fmt(parse(m.date)))}))].sort((a,b)=>a.o-b.o);
  if(late.length)h+=`<h3 class="sh">아직 못 한 일 <small>${late.length}개</small></h3>`+late.map(x=>x.h).join('');
- const nx=DATA.find(x=>x.day>t);
+ const nx=VD().find(x=>x.day>t);
  if(nx)h+=`<button class="next" data-cal="${nx.day}"><span>다음 할 일</span><b>${nx.day+1}일차 · ${fmt(dateOf(nx.day))} · ${nx.items.length}개</b><span aria-hidden="true">›</span></button>`;
  return h}
 function dayHTML(o){const g=byDay()[o],ms=mineOn(o);
  let h=g?groupHTML(g,g.items,ms):`<section class="day"><h2>${fmt(dateOf(o))}${o===todayOff()?' <span class="tag">오늘</span>':''}</h2>`+(ms.length?ms.map(m=>mineHTML(m)).join(''):'<p class="none" style="margin-top:10px">이날은 정해진 일이 없어요.</p>')+'</section>';
  return h.replace(/<\/section>$/,addBtn(o)+'</section>')}
 function render(){
- const all=DATA.flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
+ const all=VD().flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
  $('#pct').textContent=p+'%';$('#cnt').textContent=done+' / '+all.length;$('#barFill').style.width=p+'%';
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
  $('#calWrap').hidden=view!=='cal';$('#tools').hidden=view!=='all';$('.note').hidden=view==='qa';
@@ -435,7 +483,7 @@ function render(){
   if(sel==null){const t=todayOff();sel=(t>=0&&t<=59)?t:0}
   drawCal();html=dayHTML(sel)}
  else{
-  html=DATA.map(g=>{const items=g.items.filter(i=>match(i)&&(filter==='all'||!checks[i.id]));return items.length?groupHTML(g,items):''}).join('');
+  html=VD().map(g=>{const items=g.items.filter(i=>match(i)&&(filter==='all'||!checks[i.id]));return items.length?groupHTML(g,items):''}).join('');
   const ms=mine.filter(m=>match(m)&&(filter==='all'||!m.done)).sort((a,b)=>a.date<b.date?-1:1);
   if(ms.length)html+=`<section class="day"><h2><span class="d">내 할 일</span> <small>${ms.length}개</small></h2>`+ms.map(m=>mineHTML(m,fmt(parse(m.date)))).join('')+'</section>';
   if(!html)html='<p class="empty">'+(filter==='left'&&!q?'모두 끝냈어요! 수고 많았어요.':'찾는 항목이 없어요.')+'</p>';
@@ -465,6 +513,16 @@ $('#list').addEventListener('click',e=>{
  if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():loadMine();return}
  const n=e.target.closest('[data-cal]');if(n)goCal(+n.dataset.cal);
 });
+/* ---------- 내 업무 ---------- */
+const fDlg=$('#fDlg');let fTmp=[];
+function drawFields(){const f=(myFields||[]).filter(x=>FIELDS.some(y=>y.id===x));$('#myF').innerHTML=f.length?f.map(x=>`<span>${esc(fname(x))}</span>`).join(''):'<em>아직 안 골랐어요</em>'}
+function openFields(){fTmp=[...(myFields||[])];$('#fPick').innerHTML=FIELDS.map(f=>`<button type="button" data-fid="${esc(f.id)}" aria-pressed="${fTmp.includes(f.id)}">${esc(f.name)}</button>`).join('');try{fDlg.showModal()}catch(e){}}
+$('#fPick').addEventListener('click',e=>{const b=e.target.closest('[data-fid]');if(!b)return;const id=b.dataset.fid;fTmp=fTmp.includes(id)?fTmp.filter(x=>x!==id):[...fTmp,id];b.setAttribute('aria-pressed',fTmp.includes(id))});
+$('#fSave').addEventListener('click',()=>{myFields=fTmp;ls.set(FKEY,myFields);fDlg.close();drawFields();sel=null;render()});
+$('#fCancel').addEventListener('click',()=>{if(myFields===null){myFields=[];ls.set(FKEY,myFields)}fDlg.close();render()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fedit]'))openFields()});
+drawFields();
+if(myFields===null&&!document.documentElement.classList.contains('splash'))setTimeout(openFields,500);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();if(view==='qa'){qtab==='faq'?(faq||loadFaq()):loadMine()}});
 /* ---------- 질문함 ---------- */
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
@@ -597,7 +655,7 @@ document.querySelectorAll('.sc-open').forEach(b=>b.addEventListener('click',()=>
 scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;scDraw()}});
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
 $('#scClose').addEventListener('click',()=>scDlg.close());
-$('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0)});
+$('#here').addEventListener('click',()=>{document.documentElement.classList.remove('splash');window.scrollTo(0,0);if(myFields===null)setTimeout(openFields,300)});
 render();
 }
 </script>
