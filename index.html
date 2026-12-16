@@ -22,6 +22,7 @@ html{scrollbar-gutter:stable}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>try{var _c=(new URLSearchParams(location.search).get('c')||'').trim()||JSON.parse(localStorage.getItem('onb-code')||'""');if(_c&&sessionStorage.getItem('onb-synced')!==_c&&!/[?&]edit/.test(location.search))document.documentElement.classList.add('syncing')}catch(e){}</script>
+<script>try{if(window.name==='sgdw'||/[?&]w=1/.test(location.search)||(window.top===window&&window.toolbar&&window.toolbar.visible===false)||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('inapp')}catch(e){}</script>
 <script>try{if(window.top===window&&window.name!=='sgdw'&&location.hash!=='#app'&&!/[?&]edit/.test(location.search))document.documentElement.classList.add('splash')}catch(e){}</script>
 </head>
 <body>
@@ -564,6 +565,7 @@ html:not(.splash) h1.tiles{position:absolute;width:1px;height:1px;overflow:hidde
 .item .acts{gap:6px;margin-top:6px!important}.item.mine .body{padding-top:8px!important;padding-bottom:8px!important}.item.mine .body>.acts:first-child{margin-top:0!important}.item .acts .btn{font-size:12px!important;font-weight:600;min-height:26px!important;height:26px;padding:0 12px!important;line-height:1}
 .fpath code{cursor:copy}.runtip{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:61;width:min(420px,calc(100vw - 24px));background:var(--ink);color:var(--wht);border-radius:14px;padding:10px 14px;display:grid;gap:4px;font-size:13px;line-height:1.6;animation:moFade var(--mo) var(--me)}.runtip[hidden]{display:none}.runtip b{font-size:14px}.runtip kbd{display:inline-block;background:var(--wht);color:var(--ink);border-radius:5px;padding:0 6px;font:700 12px/1.6 'Noto Sans KR',sans-serif;margin:0 1px}
 .ftip{position:fixed;z-index:70;max-width:min(260px,calc(100vw - 16px));background:var(--ink);color:var(--wht);font-size:12.5px;font-weight:500;line-height:1.55;border-radius:10px;padding:8px 11px;word-break:keep-all;pointer-events:none;animation:moFade var(--mo) var(--me)}.ftip[hidden]{display:none}.ftip::after{content:'';position:absolute;bottom:-5px;left:var(--ax,50%);width:10px;height:10px;margin-left:-5px;background:var(--ink);transform:rotate(45deg);border-radius:2px}
+html.inapp .sc-open{display:none!important}
 /* ===== polish: 브라우저 표면·포커스·상호작용 상태 ===== */
 ::selection{background:var(--yel);color:var(--ink)}
 html{accent-color:var(--ink);caret-color:var(--ink);scrollbar-color:#b9a58f transparent}
@@ -1600,7 +1602,7 @@ $('#goBtn').addEventListener('click',()=>{let w=null;try{w=window.open(location.
 const scDlg=$('#scDlg');let br='edge';
 const BR={edge:'"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"',chrome:'"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"'};
 function scText(){let inFrame=true;try{inFrame=window.top!==window}catch(e){}
- const url=((inFrame||location.protocol==='file:')?'https://아이디.github.io/저장소이름/':location.origin+location.pathname)+(ucode?'?c='+encodeURIComponent(ucode):'')+'#app';
+ const url=((inFrame||location.protocol==='file:')?'https://아이디.github.io/저장소이름/':location.origin+location.pathname)+(ucode?'?c='+encodeURIComponent(ucode)+'&w=1':'?w=1')+'#app';
  const x=Math.max(0,(screen.availWidth||1920)-500);
  return BR[br]+' --app='+url+' --window-size=480,1000 --window-position='+x+',0'}
 function scDraw(){$('#scCmd').value=scText();$('#scMsg').textContent='';scDlg.querySelectorAll('[data-br]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.br===br))}
