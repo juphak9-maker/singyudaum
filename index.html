@@ -90,6 +90,10 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .ct1{display:flex;flex-direction:column;margin-bottom:4px}.ct1:last-child{margin-bottom:0}.ct1 span{font-size:12px;color:var(--mut);font-weight:600}.ct1 a{white-space:nowrap}
 .pgaddrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.pgaddrow .pgadd{margin:0}.pghint{font-size:12px;color:var(--mut);font-weight:600}
 .grip{cursor:grab;color:var(--mut);margin-right:6px;font-size:16px;user-select:none}[draggable=true]{cursor:grab}.dragging{opacity:.45;outline:2px dashed var(--ink)}
+.awn{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#e34b3c;color:#fff;font-size:11px;line-height:18px}
+.acard .aform{margin-top:10px;display:grid;gap:6px}.acard textarea{width:100%;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;background:var(--cream)}
+.arow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.arow select{border:2px solid var(--ink);border-radius:99px;padding:4px 10px;min-height:34px;font-weight:600;background:var(--wht)}.arow .btn{margin-left:auto}
+.who2{background:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;font-weight:800}.aimgs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.aimgs img{max-width:120px;max-height:120px;border:2px solid var(--ink);border-radius:8px}
 .pgadd{margin:0 0 12px;background:var(--yel)!important}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
@@ -226,7 +230,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;border:1.5px solid var(--ink);margin-right:4px;vertical-align:-1px;background:var(--b)}
 .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px var(--gut);max-width:520px;margin:0 auto;position:sticky;top:0;z-index:5;background:var(--cream)}
 .seg{display:flex;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:3px}
-.seg button{border:0;background:none;padding:6px 16px;border-radius:99px;min-height:38px;cursor:pointer;font-weight:600;color:var(--mut)}
+.seg button{border:0;background:none;padding:6px 12px;white-space:nowrap;border-radius:99px;min-height:38px;cursor:pointer;font-weight:600;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--wht)}
 #q{flex:1 1 130px;background:var(--wht);border:2.5px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-size:16px}
 .btn{border:2.5px solid var(--ink);background:var(--wht);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer;font-weight:600}
@@ -1004,8 +1008,8 @@ $('#list').addEventListener('click',e=>{
  const qp=e.target.closest('[data-qph]');if(qp){const x=(myQ||[]).find(y=>y.id===qp.dataset.qph);if(!x)return;qp.disabled=true;qp.textContent='불러오는 중…';
   (async()=>{try{for(const f of x.imgs){if(!qImgCache[f])qImgCache[f]=(await api({action:'myimg',key:qkey,fid:f})).url}render()}catch(err){toast('사진을 불러오지 못했어요');qp.disabled=false;qp.textContent='다시 시도'}})();return}
  const qb=e.target.closest('[data-qbig]');if(qb){$('#qBigImg').src=qImgCache[qb.dataset.qbig];try{$('#qBig').showModal()}catch(err){}return}
- const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();qtab==='faq'?loadFaq():loadMine();return}
- if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():loadMine();return}
+ const qt=e.target.closest('[data-qtab]');if(qt){qtab=qt.dataset.qtab;render();qtab==='faq'?loadFaq():qtab==='ans'?loadAns():loadMine();return}
+ if(e.target.closest('[data-reload]')){qtab==='faq'?loadFaq():qtab==='ans'?loadAns():loadMine();return}
  const dn=e.target.closest('[data-dnav]');if(dn){tdOff=(tdOff??baseOff())+(+dn.dataset.dnav);if(tdOff===baseOff())tdOff=null;render();return}
  if(e.target.closest('[data-dtoday]')){tdOff=null;render();return}
  const n=e.target.closest('[data-cal]');if(n)goCal(+n.dataset.cal);
@@ -1058,10 +1062,32 @@ function areaOf(x){const id=String(x.itemId||'');if(id.startsWith('field:'))retu
 const areaName=a=>a==='common'?'공통':a==='etc'?'기타':(FIELDS.find(f=>f.id===a)||{name:a}).name;
 const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&!FIELDS.some(f=>nm===f.name+' 질문')};
 const areaChips=x=>areaOf(x).map(a=>`<span class="ar ar-${a==='common'||a==='etc'?a:'f'}">${esc(areaName(a))}</span>`).join('');
+/* ===== 관리자 코드: 일반 화면 '질문' 탭에서 바로 답변 ===== */
+const isAdmCode=()=>{try{return !!ucode&&sessionStorage.getItem('onb-admin')===ucode}catch(e){return false}};
+let ansList=null,ansErr='',ansF='wait',ansBy=(()=>{try{return localStorage.getItem('sgd-admin-by')||'선배1'}catch(e){return '선배1'}})(),ansImgs={};
+const ansWait=()=>(ansList||[]).filter(x=>!ansOf(x).length).length;
+async function loadAns(){if(!isAdmCode())return;ansErr='';try{ansList=(await api({action:'list',pw:ucode})).list}catch(e){ansErr='질문을 불러오지 못했어요 ('+e.message+')'}if(view==='qa')render()}
+function ansTabHTML(){if(ansErr)return `<p class="none">${esc(ansErr)}</p>`;if(!ansList)return '<p class="none">불러오는 중…</p>';
+ const L=ansList.filter(x=>ansF==='all'||(ansF==='wait'?!ansOf(x).length:ansOf(x).length)).slice().reverse();
+ let h=`<div class="flt"><button data-ansf="wait" aria-pressed="${ansF==='wait'}">답변 대기 ${ansWait()}</button><button data-ansf="done" aria-pressed="${ansF==='done'}">답변 완료</button><button data-ansf="all" aria-pressed="${ansF==='all'}">전체</button></div>`;
+ if(!L.length)return h+`<p class="none">${ansF==='wait'?'기다리는 질문이 없어요.':'질문이 없어요.'}</p>`;
+ const bys=Array.from({length:10},(_,i)=>'선배'+(i+1));
+ return h+L.map(x=>{const as=ansOf(x);return `<div class="qcard acard"><div class="qh"><span class="who2">${esc(x.name||'익명')}</span>${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}<span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>`:'<span class="st w">대기</span>'}</div>
+  <p class="qq">Q. ${esc(x.q)}</p>${(x.imgs||[]).length?`<div class="aimgs">${x.imgs.map(f=>ansImgs[f]?`<a href="${ansImgs[f]}" target="_blank" rel="noopener"><img src="${ansImgs[f]}" alt="질문 사진"></a>`:`<button class="lnk" data-aimg="${esc(f)}">사진 보기</button>`).join('')}</div>`:''}${ansHTML(as)}
+  <div class="aform"><textarea data-atext="${esc(x.id)}" rows="2" maxlength="4000" placeholder="답변을 적어 주세요"></textarea>
+  <div class="arow"><select data-aby aria-label="답변자">${bys.map(b=>`<option${b===ansBy?' selected':''}>${b}</option>`).join('')}</select><label class="hck"><input type="checkbox" data-apub="${esc(x.id)}"${x.pub?' checked':''}> Q&amp;A 공개</label><button class="btn sm y" data-asend="${esc(x.id)}">답변 달기</button></div></div></div>`}).join('')}
+$('#list').addEventListener('click',async e=>{
+ const f=e.target.closest('[data-ansf]');if(f){ansF=f.dataset.ansf;render();return}
+ const im=e.target.closest('[data-aimg]');if(im){im.textContent='불러오는 중…';try{const j=await api({action:'img',pw:ucode,fid:im.dataset.aimg});ansImgs[im.dataset.aimg]=j.url;render()}catch(err){im.textContent='사진을 못 불러왔어요'}return}
+ const sd=e.target.closest('[data-asend]');if(sd){const id=sd.dataset.asend,card=sd.closest('.acard'),ta=card.querySelector('[data-atext]'),a=ta.value.trim();if(!a){ta.focus();return}
+  const by=card.querySelector('[data-aby]').value,pub=card.querySelector('[data-apub]').checked;ansBy=by;try{localStorage.setItem('sgd-admin-by',by)}catch(x){}
+  sd.disabled=true;sd.textContent='보내는 중…';try{await api({action:'answer',pw:ucode,id,answer:a,by,pub});toast('답변을 달았어요');await loadAns()}catch(err){toast('답변을 달지 못했어요: '+err.message);sd.disabled=false;sd.textContent='답변 달기'}}});
+$('#list').addEventListener('change',async e=>{const p=e.target.closest('[data-apub]');if(!p)return;try{await api({action:'pub',pw:ucode,id:p.dataset.apub,pub:p.checked});const x=(ansList||[]).find(v=>v.id===p.dataset.apub);if(x)x.pub=p.checked;toast(p.checked?'Q&A 모음에 올렸어요':'Q&A 모음에서 내렸어요')}catch(err){p.checked=!p.checked;toast('바꾸지 못했어요: '+err.message)}});
 function qaHTML(){
- let h=`<div class="qa-top"><div class="seg" role="group" aria-label="질문 보기"><button data-qtab="mine" aria-pressed="${qtab==='mine'}">내 질문</button><button data-qtab="faq" aria-pressed="${qtab==='faq'}">Q&amp;A 모음</button></div><button class="btn" data-reload>새로고침</button></div>`;
+ let h=`<div class="qa-top"><div class="seg" role="group" aria-label="질문 보기"><button data-qtab="mine" aria-pressed="${qtab==='mine'}">내 질문</button>${isAdmCode()?`<button data-qtab="ans" aria-pressed="${qtab==='ans'}">답변하기${ansWait()?` <b class="awn">${ansWait()}</b>`:''}</button>`:''}<button data-qtab="faq" aria-pressed="${qtab==='faq'}">Q&amp;A 모음</button></div><button class="btn" data-reload title="새로고침" aria-label="새로고침">↻</button></div>`;
  if(!API_URL)return h+'<p class="none">질문함이 아직 연결되지 않았어요.<br>관리자가 연결하면 여기서 질문하고 답변을 볼 수 있어요.</p>';
  if(qErr)h+=`<p class="none">${esc(qErr)}</p>`;
+ if(qtab==='ans'&&isAdmCode())return h+ansTabHTML();
  if(qtab==='mine'){
   h+='<button class="add" data-newq>+ 새 질문하기</button>';
   if(qLoading&&!myQ)return h+'<p class="none">불러오는 중…</p>';
@@ -1477,7 +1503,7 @@ function openCode(change){$('#codeIn').value=change?'':'';$('#codeErr').textCont
 function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
 async function pullSync(){const html=document.documentElement;
  if(!ucode||EDIT||!API_URL){html.classList.remove('syncing');syncReady=true;return}
- try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);if(j.admin)sessionStorage.setItem('onb-admin',ucode);else sessionStorage.removeItem('onb-admin');drawCodeMenu();
+ try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);if(j.admin){sessionStorage.setItem('onb-admin',ucode);setTimeout(loadAns,500)}else sessionStorage.removeItem('onb-admin');drawCodeMenu();
   const lt=+(localStorage.getItem(SYNCT)||0);
   if(j.data&&j.t>lt){const o=JSON.parse(j.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
    for(const [k,v] of Object.entries(o))if(SYNC_KEY(k))localStorage.setItem(k,v);localStorage.setItem(SYNCT,String(j.t));html.classList.add('syncing');location.reload();return}
@@ -1497,6 +1523,8 @@ if(!EDIT&&!document.documentElement.classList.contains('splash')){
 render();
 maybeParty();
 loadPages();
+if(isAdmCode())setTimeout(loadAns,800);
+setInterval(()=>{if(isAdmCode()&&!document.hidden)loadAns()},60000);
 if(API_URL&&!EDIT)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
 }
 </script>
