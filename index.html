@@ -88,6 +88,8 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .tagset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}.tagset legend{font-weight:700;font-size:14px;margin-bottom:4px;padding:0}
 .cset{border:0;padding:0;margin:0}.cset legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}.crows{display:grid;gap:6px}.crow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}.crow input{min-width:0}.crm{width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:var(--wht);font-weight:800;cursor:pointer}.cadd{margin-top:6px}
 .ct1{display:flex;flex-direction:column;margin-bottom:4px}.ct1:last-child{margin-bottom:0}.ct1 span{font-size:12px;color:var(--mut);font-weight:600}.ct1 a{white-space:nowrap}
+.pgaddrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.pgaddrow .pgadd{margin:0}.pghint{font-size:12px;color:var(--mut);font-weight:600}
+.grip{cursor:grab;color:var(--mut);margin-right:6px;font-size:16px;user-select:none}[draggable=true]{cursor:grab}.dragging{opacity:.45;outline:2px dashed var(--ink)}
 .pgadd{margin:0 0 12px;background:var(--yel)!important}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
@@ -1271,8 +1273,17 @@ $('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const cw=$('
 function gotPages(j,tab){if(!j)return;const L=j[KEYOF[tab]];setList(tab,Array.isArray(L)?L:[]);for(const t of ['tip','dept','food'])if(t!==tab&&Array.isArray(j[KEYOF[t]])&&j[KEYOF[t]].length)setList(t,j[KEYOF[t]]);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts,foods:j.foods}))}catch(x){}}
 async function delPg(tab,id){if(!confirm('지울까요? 모든 신규 화면에서 사라져요.'))return;try{const ex=listOf(tab).find(x=>x.ex&&x.id===id);let j;if(ex){j=await seedEx(tab,ex);if(!j){setList(tab,[]);drawPage();toast('지웠어요');return}}else j=await api({action:'pdel',pw:admPw(),tab,id});gotPages(j,tab);drawPage();toast('지웠어요')}catch(e){toast('지우지 못했어요: '+e.message)}}
 const contactsHTML=d=>{const ws=String(d.who||'').split('\n'),ts=String(d.tel||'').split('\n'),n=Math.max(ws.length,ts.length);const rs=Array.from({length:n},(_,i)=>[ws[i]||'',ts[i]||'']).filter(r=>r[0]||r[1]);return rs.length?rs.map(([w,t])=>`<div class="ct1">${w?`<span>${esc(w)}</span>`:''}${t?`<a href="tel:${esc(t.replace(/[^0-9+]/g,''))}">${esc(t)}</a>`:''}</div>`).join(''):'-'};
+/* 순서 바꾸기 (관리자): ⠿ 잡고 끌어 놓기 */
+let dragEl=null;
+$('#page').addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[data-oid][draggable=true]');if(!el)return;dragEl=el;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',el.dataset.oid)}catch(x){}});
+$('#page').addEventListener('dragover',e=>{if(!dragEl)return;const box=dragEl.parentElement,over=e.target.closest&&e.target.closest('[data-oid]');if(!over||over===dragEl||over.parentElement!==box)return;e.preventDefault();const r=over.getBoundingClientRect();box.insertBefore(dragEl,(e.clientY-r.top)>r.height/2?over.nextSibling:over)});
+$('#page').addEventListener('drop',e=>{if(dragEl)e.preventDefault()});
+$('#page').addEventListener('dragend',async()=>{if(!dragEl)return;const el=dragEl;dragEl=null;el.classList.remove('dragging');const box=el.parentElement,tab=box.dataset.olist;if(!tab)return;
+ const ids=[...box.querySelectorAll(':scope>[data-oid]')].map(x=>x.dataset.oid),cur=listOf(tab).map(x=>x.id);if(ids.join()===cur.join())return;
+ try{let j;if(listOf(tab).some(x=>x.ex)){const ord=ids.map(id=>cur.indexOf(id));const seeded=await seedEx(tab,null);const L=seeded[KEYOF[tab]];j=await api({action:'porder',pw:admPw(),tab,ids:ord.map(i=>L[i]&&L[i].id).filter(Boolean)})}
+  else j=await api({action:'porder',pw:admPw(),tab,ids});gotPages(j,tab);drawPage();toast('순서를 바꿨어요')}catch(err){toast('순서를 저장하지 못했어요: '+err.message);drawPage()}});
 const admBtns=(tab,x)=>isAdm()&&x.id?`<span class="pgadm"><button class="lnk" data-pged="${tab}:${esc(x.id)}">고치기</button><button class="lnk" data-pgdel="${tab}:${esc(x.id)}">지우기</button></span>`:'';
-const addBtn2=(tab,l)=>isAdm()?`<button class="btn sm pgadd" data-pgadd="${tab}">+ ${l} 추가</button>`:'';
+const addBtn2=(tab,l)=>isAdm()?`<div class="pgaddrow"><button class="btn sm pgadd" data-pgadd="${tab}">+ ${l} 추가</button><span class="pghint">⠿ 를 잡고 끌면 순서가 바뀌어요</span></div>`:'';
 /* ---------- 메뉴 페이지 ---------- */
 const PAGES={home:'업무 일정',tip:'업무 TIP',dept:'고양교육지원청 업무별 담당 부서',map:'고양교육지원청 배치도',school:'고양 관내 공립학교',food:'고양 맛집'};
 const FTAGS=['회식 추천','룸 예약 가능','단체석','주차 가능','점심 추천'];let fTags=[],foodOpen=null;
@@ -1286,7 +1297,7 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
   h=pgHead('선배들이 알려 주는 업무 요령이에요.')+`<div class="pgbar"><select data-pgf aria-label="업무"><option value="">전체 업무</option>${fs.map(f=>`<option${pgF===f?' selected':''}>${esc(f)}</option>`).join('')}</select><input type="search" data-pgq placeholder="TIP 검색" value="${esc(pgQ)}"></div>`;
   const L=TIPS.filter(t=>(!pgF||(t.field||'공통')===pgF)&&(!q||(t.title+' '+t.body).toLowerCase().includes(q)));
   h+=addBtn2('tip','TIP');
-  h+=L.length?L.map(t=>`<div class="card2"><h3><span class="chip2">${esc(t.field||'공통')}</span>${esc(t.title)}${exTag(t)}</h3><p>${esc(t.body||'')}</p>${admBtns('tip',t)}</div>`).join(''):'<p class="empty2">찾는 TIP이 없어요.</p>'}
+  h+=L.length?`<div data-olist="tip">`+L.map(t=>`<div class="card2" data-oid="${esc(t.id)}"${isAdm()&&!q&&!pgF?' draggable="true"':''}><h3>${isAdm()&&!q&&!pgF?'<span class="grip" title="끌어서 순서 바꾸기">⠿</span>':''}<span class="chip2">${esc(t.field||'공통')}</span>${esc(t.title)}${exTag(t)}</h3><p>${esc(t.body||'')}</p>${admBtns('tip',t)}</div>`).join('')+'</div>':'<p class="empty2">찾는 TIP이 없어요.</p>'}
  else if(page==='dept'){h=pgHead('어떤 일을 어느 부서에 물어보면 되는지 찾아보세요.')+`<div class="pgbar"><input type="search" data-pgq placeholder="업무나 부서 검색 (예: 급여)" value="${esc(pgQ)}"></div>`;
   const L=DEPTS.filter(d=>!q||(d.work+' '+d.dept+' '+(d.who||'')+' '+(d.note||'')).toLowerCase().includes(q));
   const OL=ORG.map(b=>({...b,deps:b.deps.filter(d=>!q||d[0].includes(q)||b.name.includes(q))})).filter(b=>b.deps.length);
@@ -1295,7 +1306,7 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
    <p class="orgn">과를 누르면 홈페이지에서 그 과의 업무·전화번호가 열려요.<br>대표전화 <a href="tel:${ORG_TEL}">${ORG_TEL}</a></p></section>
    <h3 class="sh" style="margin-top:22px">업무별로 찾기</h3>`;
   h+=addBtn2('dept','업무');
-  h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}${admBtns('dept',d)}</td><td>${esc(d.dept)}</td><td>${contactsHTML(d)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
+  h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody data-olist="dept">${L.map(d=>`<tr data-oid="${esc(d.id)}"${isAdm()&&!q?' draggable="true"':''}><td>${isAdm()&&!q?'<span class="grip" title="끌어서 순서 바꾸기">⠿</span>':''}${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}${admBtns('dept',d)}</td><td>${esc(d.dept)}</td><td>${contactsHTML(d)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
  else if(page==='map'){const f=FLOORS[pgFloor]||FLOORS[0];
   h=pgHead('층을 골라 사무실 위치를 확인하세요.')+`<div class="flt">${FLOORS.map((x,i)=>`<button data-floor="${i}" aria-pressed="${i===pgFloor}">${esc(x.name)}</button>`).join('')}</div>`;
   h+=f?`<div class="fmap">${f.img?`<img src="${esc(f.img)}" alt="${esc(f.name)} 배치도">`:''}${f.rooms&&f.rooms.length?`<div class="rooms"${f.img?' style="margin-top:10px"':''}>${f.rooms.map(r=>`<div class="room"><b>${esc(r.name)}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</div>`).join('')}</div>`:''}${f.ex?'<p class="pgs" style="margin:10px 0 0">지금은 예시예요. 실제 배치도를 넣어 주세요.</p>':''}</div>`:'<p class="empty2">배치도를 준비하고 있어요.</p>'}
@@ -1315,12 +1326,12 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
   const tg=f=>String(f.tags||'').split(',').map(x=>x.trim()).filter(Boolean);
   const L=FOODS.filter(f=>(!pgKind||f.kind===pgKind)&&fTags.every(t=>tg(f).includes(t)));
   h+=addBtn2('food','맛집');
-  h+=L.length?L.map(f=>{const op=foodOpen===f.id,q=f.addr?(/고양|경기/.test(f.addr)?f.addr:'경기도 고양시 '+f.addr):'고양시 '+f.name;
-   return `<div class="card2 food${op?' open':''}"><h3><button class="fname" data-food="${esc(f.id)}" aria-expanded="${op}">${f.kind?`<span class="chip2">${esc(f.kind)}</span>`:''}${esc(f.name)}</button>${exTag(f)}</h3>
+  h+=L.length?'<div data-olist="food">'+L.map(f=>{const op=foodOpen===f.id,q=f.addr?(/고양|경기/.test(f.addr)?f.addr:'경기도 고양시 '+f.addr):'고양시 '+f.name;
+   return `<div class="card2 food${op?' open':''}" data-oid="${esc(f.id)}"${isAdm()&&!pgKind&&!fTags.length?' draggable="true"':''}><h3>${isAdm()&&!pgKind&&!fTags.length?'<span class="grip" title="끌어서 순서 바꾸기">⠿</span>':''}<button class="fname" data-food="${esc(f.id)}" aria-expanded="${op}">${f.kind?`<span class="chip2">${esc(f.kind)}</span>`:''}${esc(f.name)}</button>${exTag(f)}</h3>
    ${tg(f).length?`<div class="ftags">${tg(f).map(t=>`<span class="ft${t==='회식 추천'?' hot':''}">${esc(t)}</span>`).join('')}</div>`:''}
    ${f.addr||f.where?`<div class="meta2">${esc([f.addr,f.where].filter(Boolean).join(' · '))}</div>`:''}${f.memo?`<p>${esc(f.memo)}</p>`:''}
    <div class="flinks"><a href="https://map.kakao.com/link/search/${encodeURIComponent(f.addr?q:f.name+' 고양')}" target="_blank" rel="noopener">카카오맵 ↗</a>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">링크 ↗</a>`:''}</div>
-   ${op?`<iframe class="schmap fmap2" title="${esc(f.name)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(q+(f.addr?' '+f.name:''))}&z=17&output=embed"></iframe>`:''}${admBtns('food',f)}</div>`}).join(''):'<p class="empty2">조건에 맞는 맛집이 없어요.</p>'}
+   ${op?`<iframe class="schmap fmap2" title="${esc(f.name)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(q+(f.addr?' '+f.name:''))}&z=17&output=embed"></iframe>`:''}${admBtns('food',f)}</div>`}).join('')+'</div>':'<p class="empty2">조건에 맞는 맛집이 없어요.</p>'}
  el.innerHTML=h}
 function goPage(p){page=PAGES[p]?p:'home';pgQ='';pgF='';pgKind='';document.documentElement.classList.toggle('pgo',page!=='home');$('#page').hidden=page==='home';
  document.querySelectorAll('#hmenu [data-pg]').forEach(b=>b.setAttribute('aria-current',b.dataset.pg===page?'page':'false'));
