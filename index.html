@@ -80,6 +80,12 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .sch.open{background:var(--cream)}.schmap{display:block;width:100%;height:240px;border:0;border-top:2px solid var(--ink)}
 .chip2.t-k{background:#ffd9d2}.chip2.t-e{background:var(--yel)}.chip2.t-m{background:var(--sky)}.chip2.t-h{background:#cdeedd}
 .flt button small{font-weight:600;opacity:.7}
+.fname{border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.fname:hover{text-decoration:underline}
+.ftags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.ft{font-size:12px;font-weight:600;border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;background:var(--cream)}.ft.hot{background:var(--yel)}
+.flinks{display:flex;gap:14px;margin-top:6px;font-size:13px;font-weight:600}.flinks a{color:var(--ink)}
+.card2.food.open{background:var(--cream)}.fmap2{margin:10px -16px 0;width:calc(100% + 32px);border-top:2px solid var(--ink)}
+.fftag button{font-size:13px;min-height:32px;padding:2px 12px}
+.tagset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}.tagset legend{font-weight:700;font-size:14px;margin-bottom:4px;padding:0}
 .pgadd{margin:0 0 12px;background:var(--yel)!important}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
@@ -1225,7 +1231,7 @@ const FLOORS = [   // 배치도: img에 배치도 그림 주소를 넣거나, ro
  {name:'3층', img:'', rooms:[{name:'예) ○○과'},{name:'예) ○○과'}], ex:true}
 ];
 let FOODS = [   // 고양 맛집: kind 종류, where 위치·거리, memo 한 줄 평, url 지도 링크(선택)
- {id:'ex-f1',name:'예) ○○식당', kind:'한식', where:'지원청에서 걸어서 5분', memo:'점심 메뉴가 매일 바뀌어요', url:'', ex:true},
+ {id:'ex-f1',name:'예) ○○식당', kind:'한식', addr:'', tags:'회식 추천,룸 예약 가능', where:'지원청에서 걸어서 5분', memo:'점심 메뉴가 매일 바뀌어요', url:'', ex:true},
  {id:'ex-f2',name:'예) ○○국수', kind:'분식', where:'걸어서 10분', memo:'빨리 먹고 오기 좋아요', url:'', ex:true},
  {id:'ex-f3',name:'예) ○○카페', kind:'카페', where:'바로 앞', memo:'회의 전 커피', url:'', ex:true}
 ];
@@ -1237,12 +1243,12 @@ const isAdm=()=>{try{return !!sessionStorage.getItem('sgd-admin-pw')||(!!ucode&&
 const admPw=()=>{try{return sessionStorage.getItem('sgd-admin-pw')||ucode}catch(e){return ucode}};
 async function loadPages(){if(!API_URL)return;try{const j=await api({action:'pages'});applyPages(j);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts,foods:j.foods}))}catch(e){}if(['tip','dept','food'].includes(page))drawPage()}catch(e){}}
 const PFORM={tip:{t:'업무 TIP',f:[['field','업무','field'],['title','제목'],['body','내용','area']]},
- food:{t:'고양 맛집',f:[['name','가게 이름'],['kind','종류 (예: 한식·분식·카페)'],['where','위치·거리 (선택)'],['memo','한 줄 평 (선택)','area'],['url','지도 링크 (선택)']]},
+ food:{t:'고양 맛집',f:[['name','가게 이름'],['kind','종류 (예: 한식·분식·카페)'],['addr','주소 (지도에 쓰여요. 예: 일산동구 중앙로 1234)'],['where','거리 (선택, 예: 지원청에서 걸어서 5분)'],['tags','추천','tags'],['memo','한 줄 평 (선택)','area'],['url','링크 (선택, 예약·메뉴 페이지)']]},
  dept:{t:'업무별 담당 부서',f:[['work','업무 (예: 급여·연말정산 문의)'],['dept','담당 부서'],['who','담당자 (선택)'],['tel','전화 (선택)'],['note','메모 (선택)','area']]}};
 let pgEdit=null;const pgDlg=$('#pgDlg');
 function openPg(tab,row){pgEdit={tab,id:row&&row.id&&!row.ex?row.id:'',ex:row&&row.ex?row:null};const c=PFORM[tab];$('#pgDlgT').textContent=c.t+(pgEdit.id?' 고치기':' 추가');$('#pgErr').textContent='';
  const fo=['공통',...FIELDS.map(f=>f.name)];
- $('#pgFields').innerHTML=c.f.map(([k,l,ty])=>{const v=esc(row?row[k]||'':'');return `<label>${esc(l)}${ty==='field'?`<select data-pk="${k}">${fo.map(o=>`<option${(row&&row[k]===o)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea data-pk="${k}" rows="4" maxlength="2000">${v}</textarea>`:`<input data-pk="${k}" maxlength="200" value="${v}">`}</label>`}).join('');
+ $('#pgFields').innerHTML=c.f.map(([k,l,ty])=>{const v=esc(row?row[k]||'':'');return ty==='tags'?`<fieldset class="tagset"><legend>${esc(l)}</legend>${FTAGS.map(t=>`<label class="hck"><input type="checkbox" data-tag value="${esc(t)}"${String(row&&row.tags||'').split(',').map(x=>x.trim()).includes(t)?' checked':''}> ${esc(t)}</label>`).join('')}<input type="hidden" data-pk="tags"></fieldset>`:`<label>${esc(l)}${ty==='field'?`<select data-pk="${k}">${fo.map(o=>`<option${(row&&row[k]===o)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea data-pk="${k}" rows="4" maxlength="2000">${v}</textarea>`:`<input data-pk="${k}" maxlength="200" value="${v}">`}</label>`}).join('');
  try{pgDlg.showModal()}catch(e){}}
 $('#pgCancel').addEventListener('click',()=>pgDlg.close());
 /* 예시만 있는 페이지를 처음 고칠 때: 나머지 예시도 시트에 옮겨 둬서 사라지지 않게 해요 */
@@ -1252,7 +1258,7 @@ async function seedEx(tab,skip){const L=listOf(tab).filter(x=>x.ex&&x!==skip);le
 const listOf=tab=>tab==='tip'?TIPS:tab==='food'?FOODS:DEPTS;
 const setList=(tab,L)=>{if(tab==='tip')TIPS=L;else if(tab==='food')FOODS=L;else DEPTS=L};
 const KEYOF={tip:'tips',dept:'depts',food:'foods'};
-$('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const f={};$('#pgFields').querySelectorAll('[data-pk]').forEach(x=>f[x.dataset.pk]=x.value.trim());
+$('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const tgi=$('#pgFields [data-pk=tags]');if(tgi)tgi.value=[...$('#pgFields').querySelectorAll('[data-tag]:checked')].map(x=>x.value).join(',');const f={};$('#pgFields').querySelectorAll('[data-pk]').forEach(x=>f[x.dataset.pk]=x.value.trim());
  const req=PFORM[pgEdit.tab].f.slice(0,2).map(x=>x[0]);if(req.some(k=>!f[k])){$('#pgErr').textContent=PFORM[pgEdit.tab].f[1][1]+' 칸을 채워 주세요';return}
  $('#pgSave').disabled=true;try{if(listOf(pgEdit.tab).some(x=>x.ex))await seedEx(pgEdit.tab,pgEdit.ex);const j=await api({action:'psave',pw:admPw(),tab:pgEdit.tab,id:pgEdit.id,f,by:ucode||'관리자'});gotPages(j,pgEdit.tab);pgDlg.close();drawPage();toast('저장했어요. 모든 신규 화면에 보여요')}
  catch(err){$('#pgErr').textContent=err.message}$('#pgSave').disabled=false});
@@ -1262,6 +1268,7 @@ const admBtns=(tab,x)=>isAdm()&&x.id?`<span class="pgadm"><button class="lnk" da
 const addBtn2=(tab,l)=>isAdm()?`<button class="btn sm pgadd" data-pgadd="${tab}">+ ${l} 추가</button>`:'';
 /* ---------- 메뉴 페이지 ---------- */
 const PAGES={home:'업무 일정',tip:'업무 TIP',dept:'고양교육지원청 업무별 담당 부서',map:'고양교육지원청 배치도',school:'고양 관내 공립학교',food:'고양 맛집'};
+const FTAGS=['회식 추천','룸 예약 가능','단체석','주차 가능','점심 추천'];let fTags=[],foodOpen=null;
 let page='home',pgQ='',pgF='',pgFloor=0,pgKind='',scT='',scG='',scB=false,scOpen=null;
 const SCT={k:'단설유치원',e:'초등학교',m:'중학교',h:'고등학교'};
 const fullAddr=a=>/^경기/.test(a)?a:'경기도 고양시 '+a;
@@ -1296,17 +1303,24 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
     ${op?`<iframe class="schmap" title="${esc(x[1])} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(fa+' '+x[1])}&z=16&output=embed"></iframe>`:''}</div>`}).join(''):'<p class="empty2">찾는 학교가 없어요.</p>';
   h+=`<p class="pgs" style="margin-top:14px">출처: <a href="${SCHOOLS_SRC}" target="_blank" rel="noopener">고양교육지원청 학교현황</a></p>`}
  else if(page==='food'){const ks=[...new Set(FOODS.map(f=>f.kind).filter(Boolean))];
-  h=pgHead('선배들이 추천하는 고양 맛집이에요.')+`<div class="flt"><button data-kind="" aria-pressed="${!pgKind}">전체</button>${ks.map(k=>`<button data-kind="${esc(k)}" aria-pressed="${pgKind===k}">${esc(k)}</button>`).join('')}</div>`;
-  const L=FOODS.filter(f=>!pgKind||f.kind===pgKind);
+  h=pgHead('선배들이 추천하는 고양 맛집이에요.<br>가게 이름을 누르면 지도가 열려요.')+`<div class="flt"><button data-kind="" aria-pressed="${!pgKind}">전체</button>${ks.map(k=>`<button data-kind="${esc(k)}" aria-pressed="${pgKind===k}">${esc(k)}</button>`).join('')}</div>`
+   +`<div class="flt fftag">${FTAGS.map(t=>`<button data-ftag="${esc(t)}" aria-pressed="${fTags.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
+  const tg=f=>String(f.tags||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const L=FOODS.filter(f=>(!pgKind||f.kind===pgKind)&&fTags.every(t=>tg(f).includes(t)));
   h+=addBtn2('food','맛집');
-  h+=L.length?L.map(f=>`<div class="card2 food"><h3>${f.kind?`<span class="chip2">${esc(f.kind)}</span>`:''}${esc(f.name)}${exTag(f)}</h3>${f.where?`<div class="meta2">${esc(f.where)}</div>`:''}${f.memo?`<p>${esc(f.memo)}</p>`:''}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">지도에서 보기</a>`:''}${admBtns('food',f)}</div>`).join(''):'<p class="empty2">맛집을 모으고 있어요.</p>'}
+  h+=L.length?L.map(f=>{const op=foodOpen===f.id,q=f.addr?(/고양|경기/.test(f.addr)?f.addr:'경기도 고양시 '+f.addr):'고양시 '+f.name;
+   return `<div class="card2 food${op?' open':''}"><h3><button class="fname" data-food="${esc(f.id)}" aria-expanded="${op}">${f.kind?`<span class="chip2">${esc(f.kind)}</span>`:''}${esc(f.name)}</button>${exTag(f)}</h3>
+   ${tg(f).length?`<div class="ftags">${tg(f).map(t=>`<span class="ft${t==='회식 추천'?' hot':''}">${esc(t)}</span>`).join('')}</div>`:''}
+   ${f.addr||f.where?`<div class="meta2">${esc([f.addr,f.where].filter(Boolean).join(' · '))}</div>`:''}${f.memo?`<p>${esc(f.memo)}</p>`:''}
+   <div class="flinks"><a href="https://map.kakao.com/link/search/${encodeURIComponent(f.addr?q:f.name+' 고양')}" target="_blank" rel="noopener">카카오맵 ↗</a>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">링크 ↗</a>`:''}</div>
+   ${op?`<iframe class="schmap fmap2" title="${esc(f.name)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(q+(f.addr?' '+f.name:''))}&z=17&output=embed"></iframe>`:''}${admBtns('food',f)}</div>`}).join(''):'<p class="empty2">조건에 맞는 맛집이 없어요.</p>'}
  el.innerHTML=h}
 function goPage(p){page=PAGES[p]?p:'home';pgQ='';pgF='';pgKind='';document.documentElement.classList.toggle('pgo',page!=='home');$('#page').hidden=page==='home';
  document.querySelectorAll('#hmenu [data-pg]').forEach(b=>b.setAttribute('aria-current',b.dataset.pg===page?'page':'false'));
  if(page!=='home')drawPage();else render();window.scrollTo({top:0})}
 $('#page').addEventListener('input',e=>{if(e.target.matches('[data-pgq]')){pgQ=e.target.value;const pos=e.target.selectionStart;drawPage();const n=$('#page [data-pgq]');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
 $('#page').addEventListener('change',e=>{if(e.target.matches('[data-pgf]')){pgF=e.target.value;drawPage()}if(e.target.matches('[data-scg]')){scG=e.target.value;drawPage()}if(e.target.matches('[data-scb]')){scB=e.target.checked;drawPage()}});
-$('#page').addEventListener('click',e=>{const pa=e.target.closest('[data-pgadd]');if(pa){openPg(pa.dataset.pgadd,null);return}const pe=e.target.closest('[data-pged]');if(pe){const [t,id]=pe.dataset.pged.split(':');openPg(t,listOf(t).find(x=>x.id===id));return}const pd=e.target.closest('[data-pgdel]');if(pd){const [t,id]=pd.dataset.pgdel.split(':');delPg(t,id);return}const st=e.target.closest('[data-sct]');if(st){scT=st.dataset.sct;drawPage();return}const sc=e.target.closest('[data-sch]');if(sc){scOpen=scOpen===sc.dataset.sch?null:sc.dataset.sch;drawPage();const c=$('#page .sch.open');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}const f=e.target.closest('[data-floor]');if(f){pgFloor=+f.dataset.floor;drawPage();return}const k=e.target.closest('[data-kind]');if(k){pgKind=k.dataset.kind;drawPage();return}const b=e.target.closest('[data-pg]');if(b)goPage(b.dataset.pg)});
+$('#page').addEventListener('click',e=>{const ftb=e.target.closest('[data-ftag]');if(ftb){const t=ftb.dataset.ftag;fTags=fTags.includes(t)?fTags.filter(x=>x!==t):[...fTags,t];drawPage();return}const fb=e.target.closest('[data-food]');if(fb){foodOpen=foodOpen===fb.dataset.food?null:fb.dataset.food;drawPage();return}const pa=e.target.closest('[data-pgadd]');if(pa){openPg(pa.dataset.pgadd,null);return}const pe=e.target.closest('[data-pged]');if(pe){const [t,id]=pe.dataset.pged.split(':');openPg(t,listOf(t).find(x=>x.id===id));return}const pd=e.target.closest('[data-pgdel]');if(pd){const [t,id]=pd.dataset.pgdel.split(':');delPg(t,id);return}const st=e.target.closest('[data-sct]');if(st){scT=st.dataset.sct;drawPage();return}const sc=e.target.closest('[data-sch]');if(sc){scOpen=scOpen===sc.dataset.sch?null:sc.dataset.sch;drawPage();const c=$('#page .sch.open');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}const f=e.target.closest('[data-floor]');if(f){pgFloor=+f.dataset.floor;drawPage();return}const k=e.target.closest('[data-kind]');if(k){pgKind=k.dataset.kind;drawPage();return}const b=e.target.closest('[data-pg]');if(b)goPage(b.dataset.pg)});
 /* 오른쪽 위 메뉴 */
 {const hb=$('#hamb'),hm=$('#hmenu');
  const close=()=>{hm.hidden=true;hb.setAttribute('aria-expanded','false')};
