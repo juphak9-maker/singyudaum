@@ -281,6 +281,16 @@ a{color:var(--ink);text-underline-offset:3px}
 .notibox #notiState{font-size:13px;font-weight:600;color:var(--mut)}
 .notibox .info{margin:4px 0 0!important;font-size:13px}
 .notibox .nb-r{display:grid;gap:6px;justify-items:end}
+
+/* ===== 움직임: 모두 이즈 아웃 0.2초 ===== */
+:root{--mo:.2s;--me:ease-out}
+*,*::before,*::after{transition-property:background-color,border-color,color,opacity,transform,box-shadow,visibility,fill,stroke;transition-duration:var(--mo)!important;transition-timing-function:var(--me)!important;animation-duration:var(--mo)!important;animation-timing-function:var(--me)!important}
+:is(button,.btn,.who2,.navl,.phi):not(:disabled):active{transform:scale(.96)!important}
+@keyframes moIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes moFade{from{opacity:0}to{opacity:1}}
+dialog[open]{animation:moIn var(--mo) var(--me)}
+dialog[open]::backdrop{animation:moFade var(--mo) var(--me)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}:is(button,.btn,.who2,.navl,.phi):active{transform:none!important}}
 </style>
 <script>
 {

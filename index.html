@@ -559,6 +559,32 @@ button:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
 footer .wrap{gap:6px!important;flex-wrap:nowrap!important}footer .btn{font-size:13px;padding:6px 12px;min-height:38px;white-space:nowrap}
 @media (max-width:400px){footer .btn{font-size:12px;padding:5px 9px}}
 #page .flt{gap:6px}#page .flt button{min-height:34px;padding:3px 12px;font-size:14px}
+
+/* ===== 움직임: 모두 이즈 아웃 0.2초 ===== */
+:root{--mo:.2s;--me:ease-out}
+*,*::before,*::after{transition-property:background-color,border-color,color,opacity,transform,box-shadow,visibility,fill,stroke;transition-duration:var(--mo)!important;transition-timing-function:var(--me)!important;animation-duration:var(--mo)!important;animation-timing-function:var(--me)!important}
+#barFill{transition-property:width!important}
+#cm,#tip{transition-property:opacity,visibility!important}
+/* 버튼: 누르는 동안 살짝 작아지기 */
+:is(button,.btn,label.attbtn,a.btn,.orgd a,.orgall,[data-go]):not(:disabled):active{transform:scale(.96)!important}
+:is(.tt,.schh,.hmenu button,.hmenu a):not(:disabled):active{transform:scale(.985)!important}
+.nlgo:not(:disabled):active{transform:scale(.92)!important}
+/* 체크 표시가 부드럽게 나타나기 */
+.ck span{transition-property:background-color,border-color,transform}
+@keyframes ckIn{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes ckBox{0%{transform:scale(1)}50%{transform:scale(.9)}100%{transform:scale(1)}}
+.ckpop svg{animation:ckIn var(--mo) var(--me) both}
+.ckpop span{animation:ckBox var(--mo) var(--me)}
+/* 창·펼침·알림이 부드럽게 나타나기 */
+@keyframes moIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes moFade{from{opacity:0}to{opacity:1}}
+dialog[open]{animation:moIn var(--mo) var(--me)}
+dialog[open]::backdrop{animation:moFade var(--mo) var(--me)}
+.item.open>.body{animation:moFade var(--mo) var(--me)}
+.hmenu:not([hidden]),#cm:not([hidden]){animation:moIn var(--mo) var(--me)}
+.toast:not([hidden]){animation:moFade var(--mo) var(--me)}
+/* 휴대폰·PC '동작 줄이기'가 켜져 있으면 움직임 끄기 */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}:is(button,.btn,label.attbtn,a.btn,.orgd a,.orgall,[data-go],.tt,.schh,.hmenu button,.hmenu a,.nlgo):not(:disabled):active{transform:none!important}}
 </style>
 <footer><div class="wrap nlwrap">
  <div id="nlCard" class="nlcard" hidden aria-live="polite"></div>
@@ -1090,7 +1116,7 @@ function render(){if(pipWin)setTimeout(drawPip,0);
   html+=addBtn(Math.max(0,todayOff()))+hidLink()}
  $('#list').innerHTML=html;
 }
-function goCal(day){view='cal';sel=day;const d=dateOf(day);cm={y:d.getFullYear(),m:d.getMonth()};render();window.scrollTo({top:$('#calWrap').offsetTop-70,behavior:'smooth'})}
+function goCal(day){view='cal';sel=day;const d=dateOf(day);cm={y:d.getFullYear(),m:d.getMonth()};render();window.scrollTo({top:$('#calWrap').offsetTop-70,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 const addDlg=$('#addDlg');let editId=null;
 /* 내 할 일 첨부파일: 이 브라우저(IndexedDB)에만 저장 */
 const idb=new Promise(ok=>{try{const r=indexedDB.open('onb-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
@@ -1373,6 +1399,9 @@ function party(){
 function maybeParty(){if(EDIT)return;const t=todayOff();if(t<SPAN-1)return;const k='onb-100party-'+(startInput.value||'');try{if(localStorage.getItem(k))return}catch(e){}
  const go=()=>{if(document.querySelector('dialog[open]'))return setTimeout(go,700);try{localStorage.setItem(k,'1')}catch(e){}markDirty();party()};setTimeout(go,600)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-party]'))party()});
+
+/* 체크한 항목에만 체크 표시 애니메이션 */
+{let ckId=null,ckSel='';document.addEventListener('click',e=>{const c=e.target.closest('[data-ck],[data-mck]');if(!c)return;ckSel=c.dataset.ck!==undefined?'[data-ck="'+CSS.escape(c.dataset.ck)+'"]':'[data-mck="'+CSS.escape(c.dataset.mck)+'"]';ckId=Date.now();setTimeout(()=>{document.querySelectorAll(ckSel).forEach(b=>{b.classList.remove('ckpop');void b.offsetWidth;b.classList.add('ckpop')})},0)},true)}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 /* 오른쪽 클릭 메뉴 */
 const cmenu=$('#cm');let cmItem=null,cmRef='';
@@ -1434,7 +1463,7 @@ function answerPop(list){const x=list[0];
  $('#apB').textContent='['+(x.item||'기타 질문')+'] '+x.q;
  if(!(view==='qa'&&qtab==='mine'))$('#ap').hidden=false;
  try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){const n=new Notification('신규다움 · 답변 도착',{body:'['+(x.item||'기타 질문')+'] '+x.q.slice(0,80),tag:'sgd-a-'+x.id});n.onclick=()=>{window.focus();openAnswers();n.close()}}}catch(e){}}
-function openAnswers(){$('#ap').hidden=true;view='qa';qtab='mine';render();loadMine();window.scrollTo({top:$('.bar2').offsetTop,behavior:'smooth'})}
+function openAnswers(){$('#ap').hidden=true;view='qa';qtab='mine';render();loadMine();window.scrollTo({top:$('.bar2').offsetTop,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 $('#apGo').addEventListener('click',openAnswers);
 $('#apX').addEventListener('click',()=>$('#ap').hidden=true);
 if(API_URL){loadMine();
@@ -1636,7 +1665,7 @@ function goPage(p){page=PAGES[p]?p:'home';pgQ='';pgF='';pgKind='';document.docum
  if(page!=='home')drawPage();else render();window.scrollTo({top:0})}
 $('#page').addEventListener('input',e=>{if(e.target.matches('[data-pgq]')){pgQ=e.target.value;const pos=e.target.selectionStart;drawPage();const n=$('#page [data-pgq]');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
 $('#page').addEventListener('change',e=>{if(e.target.matches('[data-pgf]')){pgF=e.target.value;drawPage()}if(e.target.matches('[data-scg]')){scG=e.target.value;drawPage()}if(e.target.matches('[data-scb]')){scB=e.target.checked;drawPage()}});
-$('#page').addEventListener('click',e=>{const ftb=e.target.closest('[data-ftag]');if(ftb){const t=ftb.dataset.ftag;fTags=fTags.includes(t)?fTags.filter(x=>x!==t):[...fTags,t];drawPage();return}const fb=e.target.closest('[data-food]');if(fb){foodOpen=foodOpen===fb.dataset.food?null:fb.dataset.food;drawPage();return}const pa=e.target.closest('[data-pgadd]');if(pa){openPg(pa.dataset.pgadd,null);return}const pe=e.target.closest('[data-pged]');if(pe){const [t,id]=pe.dataset.pged.split(':');openPg(t,listOf(t).find(x=>x.id===id));return}const pd=e.target.closest('[data-pgdel]');if(pd){const [t,id]=pd.dataset.pgdel.split(':');delPg(t,id);return}const st=e.target.closest('[data-sct]');if(st){scT=st.dataset.sct;drawPage();return}const sc=e.target.closest('[data-sch]');if(sc){scOpen=scOpen===sc.dataset.sch?null:sc.dataset.sch;drawPage();const c=$('#page .sch.open');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}const f=e.target.closest('[data-floor]');if(f){pgFloor=+f.dataset.floor;drawPage();return}const k=e.target.closest('[data-kind]');if(k){pgKind=k.dataset.kind;drawPage();return}const b=e.target.closest('[data-pg]');if(b)goPage(b.dataset.pg)});
+$('#page').addEventListener('click',e=>{const ftb=e.target.closest('[data-ftag]');if(ftb){const t=ftb.dataset.ftag;fTags=fTags.includes(t)?fTags.filter(x=>x!==t):[...fTags,t];drawPage();return}const fb=e.target.closest('[data-food]');if(fb){foodOpen=foodOpen===fb.dataset.food?null:fb.dataset.food;drawPage();return}const pa=e.target.closest('[data-pgadd]');if(pa){openPg(pa.dataset.pgadd,null);return}const pe=e.target.closest('[data-pged]');if(pe){const [t,id]=pe.dataset.pged.split(':');openPg(t,listOf(t).find(x=>x.id===id));return}const pd=e.target.closest('[data-pgdel]');if(pd){const [t,id]=pd.dataset.pgdel.split(':');delPg(t,id);return}const st=e.target.closest('[data-sct]');if(st){scT=st.dataset.sct;drawPage();return}const sc=e.target.closest('[data-sch]');if(sc){scOpen=scOpen===sc.dataset.sch?null:sc.dataset.sch;drawPage();const c=$('#page .sch.open');if(c)c.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}const f=e.target.closest('[data-floor]');if(f){pgFloor=+f.dataset.floor;drawPage();return}const k=e.target.closest('[data-kind]');if(k){pgKind=k.dataset.kind;drawPage();return}const b=e.target.closest('[data-pg]');if(b)goPage(b.dataset.pg)});
 /* 오른쪽 위 메뉴 */
 {const hb=$('#hamb'),hm=$('#hmenu');
  const close=()=>{hm.hidden=true;hb.setAttribute('aria-expanded','false')};
