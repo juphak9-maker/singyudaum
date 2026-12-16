@@ -1230,6 +1230,7 @@ function nlParse(raw,now){
  t=t.replace(/^(?:에|에는|은|는|날|,|·)\s*/,'').replace(/\s*(?:을|를|이|가)?\s*(?:해야\s*(?:해|함|돼|된다|한다|하는데|할)?|하기|할\s*것)\s*$/,'').replace(/^[,.\s·]+|[,.\s·]+$/g,'').trim();
  // 남은 부탁 말 한 번 더
  t=t.replace(/\s*(?:을|를)?\s*(?:추가|등록|넣어|적어)\s*(?:줘|해줘|주세요|해주세요)?$/,'').replace(/(?:을|를)$/,'').trim();
+ t=t.replace(/\s*(?:하는\s*)?(?:거|것)(?:을|를|도)?$/,'').replace(/(\S)(?:해야\s*(?:하는|할)|하는|하러|하기|할)$/,'$1').replace(/([가-힣])는$/,'$1기').replace(/([가-힣0-9])에\s+/g,'$1 ').replace(/\s+/g,' ').trim();
  return {date:date?iso(date):'',end,title:t,yearly};
 }
 let nlRes=null;const nlCard=$('#nlCard');
