@@ -862,7 +862,8 @@ function shiftOff(o,rule){if(rule!=='prev'&&rule!=='next')return o;let x=o,k=0;w
  if(x<0){x=o;k=0;while(k++<20&&isOff(dateOf(x)))x++}return x}
 const MVKEY='onb-move-v1';let mv=ls.get(MVKEY,{});if(!mv||typeof mv!=='object'||Array.isArray(mv))mv={};const mvS=v=>v&&typeof v==='object'?v.d:v,mvE=v=>v&&typeof v==='object'?(v.e||''):null;   // 신규가 자기 학교에 맞게 바꾼 날짜 {id: 'YYYY-MM-DD'}
 const VD0=()=>DATA.map(g=>({...g,items:g.items.filter(vis)})).filter(g=>g.items.length);
-const VD=()=>{const src=VD0();if(EDIT)return src;const lab={},out={};DATA.forEach(g=>lab[g.day]=g);
+const VD=()=>{const L=VDall();if(EDIT)return L;const t=todayOff();return t>=SPAN?L.filter(g=>g.day>=t):L};   // 발령 100일이 지나면 일차 업무는 안 보여요 (내가 앞으로 옮긴 것만 남아요)
+const VDall=()=>{const src=VD0();if(EDIT)return src;const lab={},out={};DATA.forEach(g=>lab[g.day]=g);
  for(const g of src)for(const it of g.items){const md=!EDIT&&mv[String(it.id).split('@')[0]];if(md){const d=offOf(parse(mvS(md))),x={...it,_mv:g.day},me=mvE(md);if(me!==null){const e=me?offOf(parse(me)):0;if(me&&e>d)x.end=e;else delete x.end}else if(it.end){const e=it.end+(d-g.day);if(e>d)x.end=e;else delete x.end}const t=out[d]=out[d]||{day:d,label:lab[d]?lab[d].label:g.label,desc:lab[d]?lab[d].desc:'',items:[]};t.items.push(x);continue}
   const r=it.hol||holPref,d=shiftOff(g.day,r);let x=it;
   if(d!==g.day||(it.end&&shiftOff(it.end,r)!==it.end)){x={...it};if(d!==g.day){x._orig=g.day}if(it.end){const e=shiftOff(it.end,r);if(e>d)x.end=e;else delete x.end}}
@@ -1057,7 +1058,7 @@ function drawPip(){if(!pipWin||pipWin.closed)return;const d=pipWin.document,el=d
  if(late.length)h+=`<p class="ps">아직 못 한 일 ${late.length}개</p>`+late.slice(0,8).map(i=>row(i.id,i.title,false)).join('');
  el.innerHTML=h}
 function render(){if(pipWin)setTimeout(drawPip,0);
- const all=VD().flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
+ const all=VDall().flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
  $('#pct').textContent=p+'%';$('#cnt').textContent=done+' / '+all.length;$('#barFill').style.width=p+'%';
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
  $('#calWrap').hidden=view!=='cal';$('#tools').hidden=view!=='all';$('#qTip').hidden=view==='qa';$('#calTip').hidden=view!=='cal';
@@ -1072,7 +1073,7 @@ function render(){if(pipWin)setTimeout(drawPip,0);
   const mr=MONTHLY.filter(r=>vis(r)&&match(r));if(mr.length)html+=`<section class="day"><h2><span class="d mo">날짜</span> <span class="ht">날짜별 업무</span> <small>달력의 그날에 체크해요</small></h2>`+mr.map(r=>itemHTML(r,ruleText(r),true)).join('')+'</section>';
   const ms=mine.filter(m=>match(m)&&(filter==='all'||!m.done)).sort((a,b)=>a.date<b.date?-1:1);
   if(ms.length)html+=`<section class="day"><h2><span class="d">내 할 일</span> <small>${ms.length}개</small></h2>`+ms.map(m=>mineHTML(m,m.yearly?'매년 '+(+m.date.slice(5,7))+'월 '+(+m.date.slice(8))+'일':fmt(parse(m.date)))).join('')+'</section>';
-  if(!html)html='<p class="empty">'+(filter==='left'&&!q?'모두 끝냈어요! 수고 많았어요.':'찾는 항목이 없어요.')+'</p>';
+  if(!html)html='<p class="empty">'+(!q&&!EDIT&&todayOff()>=SPAN?'발령 100일이 지나서<br>일차별 업무는 이제 보이지 않아요.':filter==='left'&&!q?'모두 끝냈어요! 수고 많았어요.':'찾는 항목이 없어요.')+'</p>';
   html+=addBtn(Math.max(0,todayOff()))+hidLink()}
  $('#list').innerHTML=html;
 }
