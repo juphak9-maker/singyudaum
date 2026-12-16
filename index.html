@@ -86,6 +86,8 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .card2.food.open{background:var(--cream)}.fmap2{margin:10px -16px 0;width:calc(100% + 32px);border-top:2px solid var(--ink)}
 .fftag button{font-size:13px;min-height:32px;padding:2px 12px}
 .tagset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}.tagset legend{font-weight:700;font-size:14px;margin-bottom:4px;padding:0}
+.cset{border:0;padding:0;margin:0}.cset legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}.crows{display:grid;gap:6px}.crow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}.crow input{min-width:0}.crm{width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:var(--wht);font-weight:800;cursor:pointer}.cadd{margin-top:6px}
+.ct1{display:flex;flex-direction:column;margin-bottom:4px}.ct1:last-child{margin-bottom:0}.ct1 span{font-size:12px;color:var(--mut);font-weight:600}.ct1 a{white-space:nowrap}
 .pgadd{margin:0 0 12px;background:var(--yel)!important}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
@@ -1244,13 +1246,17 @@ const admPw=()=>{try{return sessionStorage.getItem('sgd-admin-pw')||ucode}catch(
 async function loadPages(){if(!API_URL)return;try{const j=await api({action:'pages'});applyPages(j);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts,foods:j.foods}))}catch(e){}if(['tip','dept','food'].includes(page))drawPage()}catch(e){}}
 const PFORM={tip:{t:'업무 TIP',f:[['field','업무','field'],['title','제목'],['body','내용','area']]},
  food:{t:'고양 맛집',f:[['name','가게 이름'],['kind','종류 (예: 한식·분식·카페)'],['addr','주소 (지도에 쓰여요. 예: 일산동구 중앙로 1234)'],['where','거리 (선택, 예: 지원청에서 걸어서 5분)'],['tags','추천','tags'],['memo','한 줄 평 (선택)','area'],['url','링크 (선택, 예약·메뉴 페이지)']]},
- dept:{t:'업무별 담당 부서',f:[['work','업무 (예: 급여·연말정산 문의)'],['dept','담당 부서'],['who','담당자 (선택)'],['tel','전화 (선택)'],['note','메모 (선택)','area']]}};
+ dept:{t:'업무별 담당 부서',f:[['work','업무 (예: 급여·연말정산 문의)'],['dept','담당 부서'],['who','연락처 (담당자·전화, 여러 명 가능)','contacts'],['note','메모 (선택)','area']]}};
 let pgEdit=null;const pgDlg=$('#pgDlg');
 function openPg(tab,row){pgEdit={tab,id:row&&row.id&&!row.ex?row.id:'',ex:row&&row.ex?row:null};const c=PFORM[tab];$('#pgDlgT').textContent=c.t+(pgEdit.id?' 고치기':' 추가');$('#pgErr').textContent='';
  const fo=['공통',...FIELDS.map(f=>f.name)];
- $('#pgFields').innerHTML=c.f.map(([k,l,ty])=>{const v=esc(row?row[k]||'':'');return ty==='tags'?`<fieldset class="tagset"><legend>${esc(l)}</legend>${FTAGS.map(t=>`<label class="hck"><input type="checkbox" data-tag value="${esc(t)}"${String(row&&row.tags||'').split(',').map(x=>x.trim()).includes(t)?' checked':''}> ${esc(t)}</label>`).join('')}<input type="hidden" data-pk="tags"></fieldset>`:`<label>${esc(l)}${ty==='field'?`<select data-pk="${k}">${fo.map(o=>`<option${(row&&row[k]===o)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea data-pk="${k}" rows="4" maxlength="2000">${v}</textarea>`:`<input data-pk="${k}" maxlength="200" value="${v}">`}</label>`}).join('');
+ $('#pgFields').innerHTML=c.f.map(([k,l,ty])=>{const v=esc(row?row[k]||'':'');const cr=(w,t)=>`<div class="crow"><input data-cw maxlength="40" placeholder="담당자 (예: 주무관 ○○○)" value="${esc(w)}"><input data-ct maxlength="30" placeholder="전화" value="${esc(t)}" inputmode="tel"><button type="button" class="crm" aria-label="이 연락처 빼기">×</button></div>`;
+ if(ty==='contacts'){const ws=String(row&&row.who||'').split('\n'),ts=String(row&&row.tel||'').split('\n'),n=Math.max(ws.length,ts.length,1);return `<fieldset class="cset"><legend>${esc(l)}</legend><div class="crows">${Array.from({length:n},(_,i)=>cr(ws[i]||'',ts[i]||'')).join('')}</div><button type="button" class="lnk cadd">+ 연락처 추가</button><input type="hidden" data-pk="who"><input type="hidden" data-pk="tel"></fieldset>`}
+ return ty==='tags'?`<fieldset class="tagset"><legend>${esc(l)}</legend>${FTAGS.map(t=>`<label class="hck"><input type="checkbox" data-tag value="${esc(t)}"${String(row&&row.tags||'').split(',').map(x=>x.trim()).includes(t)?' checked':''}> ${esc(t)}</label>`).join('')}<input type="hidden" data-pk="tags"></fieldset>`:`<label>${esc(l)}${ty==='field'?`<select data-pk="${k}">${fo.map(o=>`<option${(row&&row[k]===o)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea data-pk="${k}" rows="4" maxlength="2000">${v}</textarea>`:`<input data-pk="${k}" maxlength="200" value="${v}">`}</label>`}).join('');
  try{pgDlg.showModal()}catch(e){}}
 $('#pgCancel').addEventListener('click',()=>pgDlg.close());
+$('#pgFields').addEventListener('click',e=>{if(e.target.closest('.cadd')){const box=$('#pgFields .crows');const d=box.firstElementChild.cloneNode(true);d.querySelectorAll('input').forEach(i=>i.value='');box.appendChild(d);d.querySelector('input').focus();return}
+ const rm=e.target.closest('.crm');if(rm){const box=rm.closest('.crows');if(box.children.length>1)rm.parentElement.remove();else rm.parentElement.querySelectorAll('input').forEach(i=>i.value='')}});
 /* 예시만 있는 페이지를 처음 고칠 때: 나머지 예시도 시트에 옮겨 둬서 사라지지 않게 해요 */
 async function seedEx(tab,skip){const L=listOf(tab).filter(x=>x.ex&&x!==skip);let j=null;
  for(const x of L){const f={};PFORM[tab].f.forEach(([k])=>f[k]=x[k]||'');j=await api({action:'psave',pw:admPw(),tab,f,by:ucode||'관리자'})}
@@ -1258,12 +1264,13 @@ async function seedEx(tab,skip){const L=listOf(tab).filter(x=>x.ex&&x!==skip);le
 const listOf=tab=>tab==='tip'?TIPS:tab==='food'?FOODS:DEPTS;
 const setList=(tab,L)=>{if(tab==='tip')TIPS=L;else if(tab==='food')FOODS=L;else DEPTS=L};
 const KEYOF={tip:'tips',dept:'depts',food:'foods'};
-$('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const tgi=$('#pgFields [data-pk=tags]');if(tgi)tgi.value=[...$('#pgFields').querySelectorAll('[data-tag]:checked')].map(x=>x.value).join(',');const f={};$('#pgFields').querySelectorAll('[data-pk]').forEach(x=>f[x.dataset.pk]=x.value.trim());
+$('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const cw=$('#pgFields .crows');if(cw){const rs=[...cw.children].map(r=>[r.querySelector('[data-cw]').value.trim(),r.querySelector('[data-ct]').value.trim()]).filter(r=>r[0]||r[1]);$('#pgFields [data-pk=who]').value=rs.map(r=>r[0]).join('\n');$('#pgFields [data-pk=tel]').value=rs.map(r=>r[1]).join('\n')}const tgi=$('#pgFields [data-pk=tags]');if(tgi)tgi.value=[...$('#pgFields').querySelectorAll('[data-tag]:checked')].map(x=>x.value).join(',');const f={};$('#pgFields').querySelectorAll('[data-pk]').forEach(x=>f[x.dataset.pk]=x.value.trim());
  const req=PFORM[pgEdit.tab].f.slice(0,2).map(x=>x[0]);if(req.some(k=>!f[k])){$('#pgErr').textContent=PFORM[pgEdit.tab].f[1][1]+' 칸을 채워 주세요';return}
  $('#pgSave').disabled=true;try{if(listOf(pgEdit.tab).some(x=>x.ex))await seedEx(pgEdit.tab,pgEdit.ex);const j=await api({action:'psave',pw:admPw(),tab:pgEdit.tab,id:pgEdit.id,f,by:ucode||'관리자'});gotPages(j,pgEdit.tab);pgDlg.close();drawPage();toast('저장했어요. 모든 신규 화면에 보여요')}
  catch(err){$('#pgErr').textContent=err.message}$('#pgSave').disabled=false});
 function gotPages(j,tab){if(!j)return;const L=j[KEYOF[tab]];setList(tab,Array.isArray(L)?L:[]);for(const t of ['tip','dept','food'])if(t!==tab&&Array.isArray(j[KEYOF[t]])&&j[KEYOF[t]].length)setList(t,j[KEYOF[t]]);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts,foods:j.foods}))}catch(x){}}
 async function delPg(tab,id){if(!confirm('지울까요? 모든 신규 화면에서 사라져요.'))return;try{const ex=listOf(tab).find(x=>x.ex&&x.id===id);let j;if(ex){j=await seedEx(tab,ex);if(!j){setList(tab,[]);drawPage();toast('지웠어요');return}}else j=await api({action:'pdel',pw:admPw(),tab,id});gotPages(j,tab);drawPage();toast('지웠어요')}catch(e){toast('지우지 못했어요: '+e.message)}}
+const contactsHTML=d=>{const ws=String(d.who||'').split('\n'),ts=String(d.tel||'').split('\n'),n=Math.max(ws.length,ts.length);const rs=Array.from({length:n},(_,i)=>[ws[i]||'',ts[i]||'']).filter(r=>r[0]||r[1]);return rs.length?rs.map(([w,t])=>`<div class="ct1">${w?`<span>${esc(w)}</span>`:''}${t?`<a href="tel:${esc(t.replace(/[^0-9+]/g,''))}">${esc(t)}</a>`:''}</div>`).join(''):'-'};
 const admBtns=(tab,x)=>isAdm()&&x.id?`<span class="pgadm"><button class="lnk" data-pged="${tab}:${esc(x.id)}">고치기</button><button class="lnk" data-pgdel="${tab}:${esc(x.id)}">지우기</button></span>`:'';
 const addBtn2=(tab,l)=>isAdm()?`<button class="btn sm pgadd" data-pgadd="${tab}">+ ${l} 추가</button>`:'';
 /* ---------- 메뉴 페이지 ---------- */
@@ -1288,7 +1295,7 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
    <p class="orgn">과를 누르면 홈페이지에서 그 과의 업무·전화번호가 열려요.<br>대표전화 <a href="tel:${ORG_TEL}">${ORG_TEL}</a></p></section>
    <h3 class="sh" style="margin-top:22px">업무별로 찾기</h3>`;
   h+=addBtn2('dept','업무');
-  h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}${admBtns('dept',d)}</td><td>${esc(d.dept)}${d.who?`<small>${esc(d.who)}</small>`:''}</td><td>${d.tel?`<a href="tel:${esc(d.tel)}">${esc(d.tel)}</a>`:'-'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
+  h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}${admBtns('dept',d)}</td><td>${esc(d.dept)}</td><td>${contactsHTML(d)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
  else if(page==='map'){const f=FLOORS[pgFloor]||FLOORS[0];
   h=pgHead('층을 골라 사무실 위치를 확인하세요.')+`<div class="flt">${FLOORS.map((x,i)=>`<button data-floor="${i}" aria-pressed="${i===pgFloor}">${esc(x.name)}</button>`).join('')}</div>`;
   h+=f?`<div class="fmap">${f.img?`<img src="${esc(f.img)}" alt="${esc(f.name)} 배치도">`:''}${f.rooms&&f.rooms.length?`<div class="rooms"${f.img?' style="margin-top:10px"':''}>${f.rooms.map(r=>`<div class="room"><b>${esc(r.name)}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</div>`).join('')}</div>`:''}${f.ex?'<p class="pgs" style="margin:10px 0 0">지금은 예시예요. 실제 배치도를 넣어 주세요.</p>':''}</div>`:'<p class="empty2">배치도를 준비하고 있어요.</p>'}
