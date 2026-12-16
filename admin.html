@@ -105,6 +105,7 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
   <button data-mv="q" aria-pressed="true"><span>질문 답변</span><em id="navWait" hidden>0</em></button>
   <button data-mv="u" aria-pressed="false"><span>할 일·자료 올리기</span></button>
   <button type="button" id="openEdit"><span>신규 화면 고치기</span><small>새 탭</small></button>
+  <button type="button" id="openPinReset"><span>코드 비밀번호 초기화</span></button>
   <hr>
   <a class="navl sheetLink2" href="#">체크리스트 시트 열기</a>
   <a class="navl" href="./" target="_blank" rel="noopener">신규 화면 열기</a>
@@ -221,6 +222,14 @@ dialog::backdrop{background:#3a2e2a66}
 <div class="toast" id="toast" hidden></div>
 <dialog id="big"><img id="bigImg" alt="첨부 사진"><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" id="bigX">닫기</button></div></dialog>
 <dialog id="ed" style="width:min(520px,92vw)"><p style="margin-top:0;font-weight:600">답변 고치기</p><textarea id="edT" rows="6" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:16px;background:var(--cream)"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="edX">취소</button><button class="btn y" id="edS">저장</button></div></dialog>
+<dialog id="prDlg" style="width:min(440px,92vw)"><form id="prForm">
+ <p style="margin-top:0;font-weight:600;font-size:18px">코드 비밀번호 초기화</p>
+ <p class="info" style="margin:0 0 10px">신규가 비밀번호를 잊었을 때 써요.<br>그 신규의 코드를 넣으면 비밀번호만 지워지고, 기록은 그대로 남아요.<br>신규가 다음에 코드로 들어오면 새 비밀번호를 정할 수 있어요.</p>
+ <input id="prCode" maxlength="40" autocomplete="off" placeholder="신규의 코드 (예: 홍길동0701)" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--cream)">
+ <p class="info" id="prMsg" style="margin:8px 0 0;color:#b8432f"></p>
+ <p class="info" style="margin:6px 0 0">본인이 맞는지 꼭 확인한 뒤에 초기화해 주세요.</p>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="prX">닫기</button><button type="submit" class="btn y" id="prGo">초기화</button></div>
+</form></dialog>
 <dialog id="dlg"><p id="dlgT" style="margin-top:0;font-weight:600"></p>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="no">취소</button><button class="btn y" id="yes">확인</button></div>
 </dialog>
@@ -400,6 +409,10 @@ $('#list').addEventListener('click',async e=>{
 });
 
 /* ---------- 할 일·자료 올리기 ---------- */
+$('#openPinReset').addEventListener('click',()=>{$('#prCode').value='';$('#prMsg').textContent='';try{$('#prDlg').showModal()}catch(e){}setTimeout(()=>$('#prCode').focus(),50)});
+$('#prX').addEventListener('click',()=>$('#prDlg').close());
+$('#prForm').addEventListener('submit',async e=>{e.preventDefault();const c=$('#prCode').value.normalize('NFC').replace(/\s/g,'');if(c.length<4){$('#prMsg').textContent='코드를 4자 이상 넣어 주세요';return}
+ const b=$('#prGo');b.disabled=true;try{await api({action:'pinreset',code:c});$('#prDlg').close();toast('비밀번호를 지웠어요. 신규가 다음에 들어오면 새로 정해요')}catch(err){$('#prMsg').textContent=err.message}b.disabled=false});
 $('#openEdit').addEventListener('click',()=>{const w=window.open(new URL('./?edit=1#app',location.href).href,'_blank');if(!w)location.href='./?edit=1#app'});
 document.querySelector('.mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const v=b.dataset.mv;
  document.querySelectorAll('[data-mv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mv===v));$('#vQ').hidden=v!=='q';$('#vU').hidden=v!=='u';if(v==='u')prepUp()});
