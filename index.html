@@ -1243,7 +1243,7 @@ let FOODS = [   // 고양 맛집: kind 종류, where 위치·거리, memo 한 �
 const PGKEY='onb-pages-v1';
 function applyPages(j){if(!j)return;if(Array.isArray(j.foods)&&j.foods.length)FOODS=j.foods;if(Array.isArray(j.tips)&&j.tips.length)TIPS=j.tips;if(Array.isArray(j.depts)&&j.depts.length)DEPTS=j.depts}
 try{applyPages(JSON.parse(localStorage.getItem(PGKEY)||'null'))}catch(e){}
-const isAdm=()=>{try{return !!sessionStorage.getItem('sgd-admin-pw')||(!!ucode&&sessionStorage.getItem('onb-admin')===ucode)}catch(e){return false}};
+const isAdm=()=>{if(!EDIT)return false;try{return !!sessionStorage.getItem('sgd-admin-pw')||(!!ucode&&sessionStorage.getItem('onb-admin')===ucode)}catch(e){return false}};   // '이 화면 고치기'를 누른 뒤에만 고칠 수 있어요
 const admPw=()=>{try{return sessionStorage.getItem('sgd-admin-pw')||ucode}catch(e){return ucode}};
 async function loadPages(){if(!API_URL)return;try{const j=await api({action:'pages'});applyPages(j);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts,foods:j.foods}))}catch(e){}if(['tip','dept','food'].includes(page))drawPage()}catch(e){}}
 const PFORM={tip:{t:'업무 TIP',f:[['field','업무','field'],['title','제목'],['body','내용','area']]},
@@ -1461,7 +1461,7 @@ if(!EDIT&&!document.documentElement.classList.contains('splash')){
  else setTimeout(()=>openCode(false),300)}
 render();
 maybeParty();
-if(!EDIT)loadPages();
+loadPages();
 if(API_URL&&!EDIT)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
 }
 </script>
