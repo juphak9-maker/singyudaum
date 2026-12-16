@@ -1196,15 +1196,15 @@ function scDraw(){$('#scCmd').value=scText();$('#scMsg').textContent='';scDlg.qu
    ✏️ 메뉴 페이지 내용 — 여기만 고치면 돼요. (지금은 모두 예시예요)
    ============================================================ */
 let TIPS = [   // 업무 TIP: field는 업무 이름(공통/급여/지출 ...)
- {field:'공통', title:'공문은 받은 날 바로 담당자 지정부터', body:'접수만 해 두고 잊기 쉬워요. 받은 날 처리 기한을 달력에 같이 적어 두세요.', ex:true},
- {field:'급여', title:'급여 마감 전 변동 사항 모으기', body:'수당·공제 변동은 마감 며칠 전에 한 번에 모아서 확인하면 실수가 줄어요.', ex:true},
- {field:'지출', title:'지출 전에 품의부터', body:'물건을 먼저 사고 품의를 나중에 올리면 안 돼요. 순서를 꼭 지키세요.', ex:true}
+ {id:'ex-t1',field:'공통', title:'공문은 받은 날 바로 담당자 지정부터', body:'접수만 해 두고 잊기 쉬워요. 받은 날 처리 기한을 달력에 같이 적어 두세요.', ex:true},
+ {id:'ex-t2',field:'급여', title:'급여 마감 전 변동 사항 모으기', body:'수당·공제 변동은 마감 며칠 전에 한 번에 모아서 확인하면 실수가 줄어요.', ex:true},
+ {id:'ex-t3',field:'지출', title:'지출 전에 품의부터', body:'물건을 먼저 사고 품의를 나중에 올리면 안 돼요. 순서를 꼭 지키세요.', ex:true}
 ];
 let DEPTS = [   // 업무별 담당 부서: work 업무, dept 부서, who 담당(선택), tel 전화(선택), note 메모(선택)
- {work:'예) 급여·연말정산 문의', dept:'예) ○○과', who:'', tel:'', note:'실제 부서와 전화번호를 넣어 주세요', ex:true},
- {work:'예) 학교회계·지출 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
- {work:'예) 공유재산·시설 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
- {work:'예) 인사·복무 문의', dept:'예) ○○과', who:'', tel:'', ex:true}
+ {id:'ex-d1',work:'예) 급여·연말정산 문의', dept:'예) ○○과', who:'', tel:'', note:'실제 부서와 전화번호를 넣어 주세요', ex:true},
+ {id:'ex-d2',work:'예) 학교회계·지출 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
+ {id:'ex-d3',work:'예) 공유재산·시설 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
+ {id:'ex-d4',work:'예) 인사·복무 문의', dept:'예) ○○과', who:'', tel:'', ex:true}
 ];
 const ORG_URL='https://www.goegy.kr/goegy/cm/cntnts/cntntsView.do?mi=20618&cntntsId=2682', ORG_TEL='031-900-2800';
 const GO='https://www.goegy.kr/goegy/cm/cntnts/cntntsView.do?';
@@ -1238,17 +1238,22 @@ async function loadPages(){if(!API_URL)return;try{const j=await api({action:'pag
 const PFORM={tip:{t:'업무 TIP',f:[['field','업무','field'],['title','제목'],['body','내용','area']]},
  dept:{t:'업무별 담당 부서',f:[['work','업무 (예: 급여·연말정산 문의)'],['dept','담당 부서'],['who','담당자 (선택)'],['tel','전화 (선택)'],['note','메모 (선택)','area']]}};
 let pgEdit=null;const pgDlg=$('#pgDlg');
-function openPg(tab,row){pgEdit={tab,id:row&&row.id&&!row.ex?row.id:''};const c=PFORM[tab];$('#pgDlgT').textContent=c.t+(pgEdit.id?' 고치기':' 추가');$('#pgErr').textContent='';
+function openPg(tab,row){pgEdit={tab,id:row&&row.id&&!row.ex?row.id:'',ex:row&&row.ex?row:null};const c=PFORM[tab];$('#pgDlgT').textContent=c.t+(pgEdit.id?' 고치기':' 추가');$('#pgErr').textContent='';
  const fo=['공통',...FIELDS.map(f=>f.name)];
- $('#pgFields').innerHTML=c.f.map(([k,l,ty])=>{const v=esc(row&&!row.ex?row[k]||'':'');return `<label>${esc(l)}${ty==='field'?`<select data-pk="${k}">${fo.map(o=>`<option${(row&&row[k]===o)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea data-pk="${k}" rows="4" maxlength="2000">${v}</textarea>`:`<input data-pk="${k}" maxlength="200" value="${v}">`}</label>`}).join('');
+ $('#pgFields').innerHTML=c.f.map(([k,l,ty])=>{const v=esc(row?row[k]||'':'');return `<label>${esc(l)}${ty==='field'?`<select data-pk="${k}">${fo.map(o=>`<option${(row&&row[k]===o)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea data-pk="${k}" rows="4" maxlength="2000">${v}</textarea>`:`<input data-pk="${k}" maxlength="200" value="${v}">`}</label>`}).join('');
  try{pgDlg.showModal()}catch(e){}}
 $('#pgCancel').addEventListener('click',()=>pgDlg.close());
+/* 예시만 있는 페이지를 처음 고칠 때: 나머지 예시도 시트에 옮겨 둬서 사라지지 않게 해요 */
+async function seedEx(tab,skip){const L=(tab==='tip'?TIPS:DEPTS).filter(x=>x.ex&&x!==skip);let j=null;
+ for(const x of L){const f={};PFORM[tab].f.forEach(([k])=>f[k]=x[k]||'');j=await api({action:'psave',pw:admPw(),tab,f,by:ucode||'관리자'})}
+ return j}
+const listOf=tab=>tab==='tip'?TIPS:DEPTS;
 $('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const f={};$('#pgFields').querySelectorAll('[data-pk]').forEach(x=>f[x.dataset.pk]=x.value.trim());
  const req=PFORM[pgEdit.tab].f.slice(0,2).map(x=>x[0]);if(req.some(k=>!f[k])){$('#pgErr').textContent=PFORM[pgEdit.tab].f[1][1]+' 칸을 채워 주세요';return}
- $('#pgSave').disabled=true;try{const j=await api({action:'psave',pw:admPw(),tab:pgEdit.tab,id:pgEdit.id,f,by:ucode||'관리자'});applyPages(j);if(pgEdit.tab==='tip'&&!j.tips.length)TIPS=[];if(pgEdit.tab==='dept'&&!j.depts.length)DEPTS=[];try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts}))}catch(x){}pgDlg.close();drawPage();toast('저장했어요. 모든 신규 화면에 보여요')}
+ $('#pgSave').disabled=true;try{if(listOf(pgEdit.tab).some(x=>x.ex))await seedEx(pgEdit.tab,pgEdit.ex);const j=await api({action:'psave',pw:admPw(),tab:pgEdit.tab,id:pgEdit.id,f,by:ucode||'관리자'});applyPages(j);if(pgEdit.tab==='tip'&&!j.tips.length)TIPS=[];if(pgEdit.tab==='dept'&&!j.depts.length)DEPTS=[];try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts}))}catch(x){}pgDlg.close();drawPage();toast('저장했어요. 모든 신규 화면에 보여요')}
  catch(err){$('#pgErr').textContent=err.message}$('#pgSave').disabled=false});
-async function delPg(tab,id){if(!confirm('지울까요? 모든 신규 화면에서 사라져요.'))return;try{const j=await api({action:'pdel',pw:admPw(),tab,id});TIPS=j.tips.length?j.tips:(tab==='tip'?[]:TIPS);DEPTS=j.depts.length?j.depts:(tab==='dept'?[]:DEPTS);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts}))}catch(x){}drawPage();toast('지웠어요')}catch(e){toast('지우지 못했어요: '+e.message)}}
-const admBtns=(tab,x)=>isAdm()&&x.id&&!x.ex?`<span class="pgadm"><button class="lnk" data-pged="${tab}:${esc(x.id)}">고치기</button><button class="lnk" data-pgdel="${tab}:${esc(x.id)}">지우기</button></span>`:'';
+async function delPg(tab,id){if(!confirm('지울까요? 모든 신규 화면에서 사라져요.'))return;try{const ex=listOf(tab).find(x=>x.ex&&x.id===id);let j;if(ex){j=await seedEx(tab,ex);if(!j)j={tips:tab==='tip'?[]:TIPS,depts:tab==='dept'?[]:DEPTS};if(tab==='tip'&&!j.tips.length){TIPS=[]}if(tab==='dept'&&!j.depts.length){DEPTS=[]}}else j=await api({action:'pdel',pw:admPw(),tab,id});TIPS=j.tips.length?j.tips:(tab==='tip'?[]:TIPS);DEPTS=j.depts.length?j.depts:(tab==='dept'?[]:DEPTS);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts}))}catch(x){}drawPage();toast('지웠어요')}catch(e){toast('지우지 못했어요: '+e.message)}}
+const admBtns=(tab,x)=>isAdm()&&x.id?`<span class="pgadm"><button class="lnk" data-pged="${tab}:${esc(x.id)}">고치기</button><button class="lnk" data-pgdel="${tab}:${esc(x.id)}">지우기</button></span>`:'';
 const addBtn2=(tab,l)=>isAdm()?`<button class="btn sm pgadd" data-pgadd="${tab}">+ ${l} 추가</button>`:'';
 /* ---------- 메뉴 페이지 ---------- */
 const PAGES={home:'업무 일정',tip:'업무 TIP',dept:'고양교육지원청 업무별 담당 부서',map:'고양교육지원청 배치도',school:'고양 관내 공립학교',food:'고양 맛집'};
