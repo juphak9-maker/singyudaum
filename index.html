@@ -202,7 +202,6 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 </style>
 <section class="wrap title">
  <h1 class="tiles" aria-label="신규다움"><span>신</span><span>규</span><span>다</span><span>움</span></h1>
- <p class="sub">할 일을 눌러 체크하고, 펼쳐서 관련 자료를 확인하세요.</p>
  <div class="go"><button class="start" id="goBtn">시작하기</button><p id="goMsg">누르면 작은 창으로 열려요.</p><button class="lnk" id="here">이 창에서 그냥 볼게요</button><button class="lnk sc-open">바탕화면 바로가기 만드는 법</button></div>
  <div class="ctl">
   <div class="pill fld"><span class="fl">내 업무</span><span class="fchips" id="myF"></span><button type="button" class="fbtn" data-fedit>고르기</button></div>
@@ -261,7 +260,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  </div>
  <input id="q" type="search" placeholder="할 일·공문 검색 (예: 인증서)">
 </div>
-<p class="note" id="qTip"><span class="ln pc">할 일 위에서 <b>오른쪽 클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln mo">할 일을 <b>길게 누르면</b> 바로 질문할 수 있어요.</span></p>
+<p class="note" id="qTip"><span class="ln pc"><i class="ftag sr">선배</i> 할 일은 <b>오른쪽 클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln mo"><i class="ftag sr">선배</i> 할 일은 <b>길게 누르면</b> 바로 질문할 수 있어요.</span></p>
 
 <style>
 main#list{padding:10px var(--gut) 40px}
@@ -555,6 +554,7 @@ html.splash .meta .mtitle{flex:0 1 auto}
 @media (max-width:400px){.mstart{padding-left:9px;gap:4px;font-size:12px}.mstart input{font-size:12.5px;padding:2px 5px}.meta{gap:8px}}
 .hmstart{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;margin:2px 0;border-radius:12px;background:var(--cream);font-size:14px;font-weight:600;cursor:pointer}.hmstart input{background:var(--wht);border:1px solid var(--line);border-radius:99px;padding:3px 8px;min-height:32px;font:inherit;font-size:13.5px;color:var(--ink)}
 html:not(.splash) h1.tiles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+#qTip .ftag{margin-right:2px}
 /* ===== polish: 브라우저 표면·포커스·상호작용 상태 ===== */
 ::selection{background:var(--yel);color:var(--ink)}
 html{accent-color:var(--ink);caret-color:var(--ink);scrollbar-color:#b9a58f transparent}
