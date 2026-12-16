@@ -1495,7 +1495,7 @@ function drawCal(){
  for(let i=0;i<first.getDay();i++)h+='<div></div>';
  for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),g=bd[o],ms=mo[o]||[];let c='c'+(dt.getDay()===0?' sun':'');
   c+=o<0?' aft pre':o<SPAN?' in':' aft';const hn=HOLIDAYS[toISO(dt)];if(hn)c+=' hol';const pd=isPayday(dt);if(pd)c+=' payd';const mall=monthlyAll(dt),mon=mall.filter(x=>!x.range);
-  const T=dt.getTime(),spans=[...VD().flatMap(gg=>gg.items.filter(it=>it.end&&gg.day<=o&&o<=it.end).map(it=>({s:gg.day===o,e:it.end===o,dn:!!checks[it.id]}))),...mall.filter(x=>x.range).map(x=>({s:x.s.getTime()===T,e:x.e.getTime()===T,dn:!!checks[x.id]})),...mineX().filter(m=>m.end&&m.end>m.date&&mOff(m)<=o&&o<=mEnd(m)).map(m=>({s:mOff(m)===o,e:mEnd(m)===o,dn:!!m.done}))];
+  const T=dt.getTime(),spans=[...VD().flatMap(gg=>gg.items.filter(it=>it.end&&gg.day<=o&&o<=it.end).map(it=>({s:gg.day===o,e:it.end===o,dn:!!checks[it.id]}))),...mall.filter(x=>x.range).map(x=>({s:x.s.getTime()===T,e:x.e.getTime()===T,dn:!!checks[x.id]})),...mineX().filter(m=>m.end&&m.end>m.date&&mOff(m)<=o&&o<=mEnd(m)&&(!m.dl||mEnd(m)===o)).map(m=>m.dl?{s:true,e:true,dn:!!m.done}:{s:mOff(m)===o,e:mEnd(m)===o,dn:!!m.done})];
   const pbar=spans.length?`<b class="pb${spans.some(x=>x.s)?' s':''}${spans.some(x=>x.e)?' e':''}${spans.every(x=>x.dn)?' dn':''}"></b>`:'';
   if(o===0)c+=' first';if(o===tOff)c+=' today';if(o===sel)c+=' sel';
   let k=0,n=0;if(g){n=g.items.length;k=g.items.filter(i=>checks[i.id]).length;c+=' has'+(n&&k===n?' done':'')}
