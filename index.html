@@ -1017,7 +1017,7 @@ $('#hnCancel').addEventListener('click',()=>hnDlg.close());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hn]');if(!b)return;e.stopPropagation();const it=findItem(b.dataset.hn);if(it)openHn(it)},true);
 const hoDlg=$('#hoDlg');let hoData=null;
 const fnames=ids=>(ids||[]).map(id=>(FIELDS.find(f=>f.id===id)||{name:id}).name);
-const nNotes=()=>Object.values(hnotes).filter(v=>v&&(v.text||(v.files||[]).length)).length;
+const nNotes=()=>Object.values(hnotes).filter(v=>v&&(v.text||v.path||(v.files||[]).length)).length;
 function hoSummary(){const nf=mine.reduce((a,m)=>a+(m.files||[]).length,0)+Object.values(hnotes).reduce((a,v)=>a+((v&&v.files)||[]).length,0);
  $('#hoSum').innerHTML=`내가 추가한 할 일 <b>${mine.filter(m=>!m.from).length}</b>개 · 업무에 붙인 메모 <b>${nNotes()}</b>개 · 첨부파일 <b>${nf}</b>개<br>내 업무: ${myFields&&myFields.length?esc(fnames(myFields).join(', ')):'고르지 않음'}`}
 $('#hoOpen').addEventListener('click',()=>{hoSummary();$('#hoIn').hidden=true;$('#hoFile').value='';hoData=null;try{hoDlg.showModal()}catch(e){}});
@@ -1030,7 +1030,7 @@ $('#hoExport').addEventListener('click',async()=>{const btn=$('#hoExport');btn.d
  try{const withF=$('#hoFiles').checked,ms=[],notes={};
   // 내가 직접 추가한 할 일만 (전임자에게 받은 것은 내가 남긴 말·파일이 있을 때만)
   for(const m of mine){if(m.from&&!m.hand)continue;ms.push({yearly:!!m.yearly,rep:repOf(m),dl:!!m.dl,time:m.time||'',field:m.field||'',title:m.title,date:m.date,end:m.end||'',memo:m.from?'':(m.memo||''),path:m.path||'',hand:m.hand||'',files:m.from?[]:await packFiles(m.files,withF)})}
-  for(const [k,v] of Object.entries(hnotes)){if(!v||!(v.text||(v.files||[]).length))continue;notes[k]={title:v.title||'',text:v.text||'',path:v.path||'',files:await packFiles(v.files,withF)}}
+  for(const [k,v] of Object.entries(hnotes)){if(!v||!(v.text||v.path||(v.files||[]).length))continue;notes[k]={title:v.title||'',text:v.text||'',path:v.path||'',files:await packFiles(v.files,withF)}}
   const moves={};for(const [k,v] of Object.entries(mv))if(k.includes('@')&&v)moves[k]=typeof v==='object'?{d:v.d,e:v.e||''}:{d:v};
   const data={app:'singyudaum-handover',v:2,exported:new Date().toISOString(),fields:myFields||[],mine:ms,notes,moves};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a'),d=new Date();
