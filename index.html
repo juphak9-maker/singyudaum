@@ -752,7 +752,7 @@ dialog[open]::backdrop{animation:moFade var(--mo) var(--me)}
  <h3 class="jua" id="aHd">내 할 일 추가</h3>
  <div class="amode" role="group" aria-label="날짜 정하는 방법"><button type="button" data-amode="day" aria-pressed="true">하는 날 정하기</button><button type="button" data-amode="dl" aria-pressed="false">마감일만 정하기</button></div>
  <label>할 일<input id="aTitle" required maxlength="60" placeholder="예: 동기 모임, 선배에게 질문하기"></label>
- <div class="arow"><label id="aDateL">날짜<input type="date" id="aDate" required></label><label class="atime">시간 <small style="font-weight:400;color:var(--mut)">(선택)</small><input type="time" id="aTime"></label></div>
+ <div class="arow"><label id="aDateL">날짜<input type="date" id="aDate" required></label><label class="atime"><span>시간 <small style="font-weight:400;color:var(--mut)">(선택)</small></span><input type="time" id="aTime"></label></div>
  <div class="arow"><label>업무 영역<select id="aField"></select></label><label title="주말·공휴일이면 다음 평일로 옮겨요">반복<select id="aRep"><option value="">반복 안 함</option><option value="week">매주</option><option value="month">매월</option><option value="year">매년</option></select></label></div>
  <div class="asec" id="aEndBox" hidden><label><span>마감일 <small id="aEndHint" style="font-weight:400;color:var(--mut)">(며칠에 걸쳐 할 일이면)</small></span><input type="date" id="aEnd"></label>
   <p class="hohint" id="aDlHint" style="margin:4px 0 0" hidden>오늘부터 마감일까지 매일 '오늘 할 일'에 보이고, 남은 날짜가 함께 표시돼요.</p></div>
