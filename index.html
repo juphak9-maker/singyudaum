@@ -533,10 +533,10 @@ dialog::backdrop{background:#3a2e2a66}
 html.editing .nlbar,html.editing .nlcard,html.editing .nlopen{display:none!important}
 @media (max-width:520px){.nlbar input{font-size:16px}}
 /* 새 질문 알림 (선배·관리자) */
-.newq{position:fixed;z-index:60;left:50%;top:12px;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--wht);border-radius:16px;padding:10px 10px 10px 16px;animation:nqIn .25s ease}
+.newq{position:fixed;z-index:60;right:16px;bottom:calc(var(--fh,64px) + 12px);width:min(380px,calc(100vw - 24px));align-items:center;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--wht);border-radius:16px;padding:10px 10px 10px 16px;animation:nqIn .25s ease}
 .newq[hidden]{display:none}.newq>div{flex:1;min-width:0;display:grid;gap:2px}.newq b{font-family:'Jua';font-weight:400;font-size:17px}.newq span{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .newq .btn{margin:0;min-height:34px}.nqx{border:0;background:none;color:var(--wht);font-size:22px;width:32px;height:32px;cursor:pointer;opacity:.8}
-@keyframes nqIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes nqIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@media (max-width:520px){.newq{right:12px;left:12px;width:auto}}
 .nqperm{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--wht);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mut)}.nqperm .btn{margin:0}
 /* ===== polish: 브라우저 표면·포커스·상호작용 상태 ===== */
 ::selection{background:var(--yel);color:var(--ink)}
@@ -1259,7 +1259,7 @@ function checkNewQ(){let known=null;try{const v=JSON.parse(localStorage.getItem(
  try{localStorage.setItem(ANSK,JSON.stringify({c:ucode,ids}))}catch(e){}
  if(fresh.length)alertNewQ(fresh)}
 function alertNewQ(L){const n=L.length,x=L[L.length-1],it=x.item||'기타 질문';
- const b=$('#newQ');b.querySelector('b').textContent=n>1?`새 질문이 ${n}개 왔어요`:'새 질문이 왔어요';b.querySelector('span').textContent='['+it+'] '+String(x.q||'').slice(0,60);b.hidden=false;
+ try{document.documentElement.style.setProperty('--fh',Math.round(document.querySelector('footer').getBoundingClientRect().height)+'px')}catch(e){}const b=$('#newQ');b.querySelector('b').textContent=n>1?`새 질문이 ${n}개 왔어요`:'새 질문이 왔어요';b.querySelector('span').textContent='['+it+'] '+String(x.q||'').slice(0,60);b.hidden=false;
  if(!/^\(\d+\) /.test(document.title))document.title='('+n+') '+document.title;
  try{const C=window.AudioContext||window.webkitAudioContext;if(C){const c=alertNewQ.c||(alertNewQ.c=new C()),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.15,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.35);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.4)}}catch(e){}
  try{if('Notification' in window&&Notification.permission==='granted'){const nt=new Notification(n>1?'신규다움 · 새 질문 '+n+'개':'신규다움 · 새 질문',{body:'['+it+'] '+String(x.q||'').slice(0,80),tag:'sgd-newq'});nt.onclick=()=>{window.focus();goAns();nt.close()}}}catch(e){}}
