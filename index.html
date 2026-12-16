@@ -97,6 +97,7 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .pgadd{margin:0 0 12px;background:var(--yel)!important}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
+.rolet{color:#7a4fd0;font-weight:800;margin-right:2px}
 .hmpip{background:var(--sky)!important;margin-bottom:2px}
 .hmcode{font-size:13px!important;color:var(--mut)!important}.hmadm,.hmadm2{color:#7a4fd0!important}
 #edBar #edExit{background:var(--sky);color:var(--ink)}
@@ -131,7 +132,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 </div>
 <header class="hero">
  <svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(90px,10vw,190px);left:9%;top:20%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(70px,8vw,150px);right:11%;top:12%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(60px,6vw,120px);left:31%;top:7%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
- <div class="wrap meta"><span>교육행정연구회 신규다움</span><button type="button" class="hamb" id="hamb" aria-label="메뉴" aria-expanded="false" aria-controls="hmenu"><i></i><i></i><i></i></button></div>
+ <div class="wrap meta"><span><b class="rolet" id="roleT" hidden></b>교육행정연구회 신규다움</span><button type="button" class="hamb" id="hamb" aria-label="메뉴" aria-expanded="false" aria-controls="hmenu"><i></i><i></i><i></i></button></div>
  <nav class="hmenu" id="hmenu" hidden aria-label="메뉴">
   <button type="button" data-pip class="hmpip">📌 다른 창 위에 띄우기</button>
   <hr>
@@ -1063,7 +1064,8 @@ const areaName=a=>a==='common'?'공통':a==='etc'?'기타':(FIELDS.find(f=>f.id=
 const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&!FIELDS.some(f=>nm===f.name+' 질문')};
 const areaChips=x=>areaOf(x).map(a=>`<span class="ar ar-${a==='common'||a==='etc'?a:'f'}">${esc(areaName(a))}</span>`).join('');
 /* ===== 관리자 코드: 일반 화면 '질문' 탭에서 바로 답변 ===== */
-const isAdmCode=()=>{try{return !!ucode&&sessionStorage.getItem('onb-admin')===ucode}catch(e){return false}};
+const myRole=()=>{try{const v=sessionStorage.getItem('onb-role')||'';const [r,c]=v.split('|');return c===ucode?r:''}catch(e){return ''}};
+const isAdmCode=()=>!!ucode&&!!myRole();   // 관리자·선배 코드 모두 답변 가능
 let ansList=null,ansErr='',ansF='wait',ansBy=(()=>{try{return localStorage.getItem('sgd-admin-by')||'선배1'}catch(e){return '선배1'}})(),ansImgs={};
 const ansWait=()=>(ansList||[]).filter(x=>!ansOf(x).length).length;
 async function loadAns(){if(!isAdmCode())return;ansErr='';try{ansList=(await api({action:'list',pw:ucode})).list}catch(e){ansErr='질문을 불러오지 못했어요 ('+e.message+')'}if(view==='qa')render()}
@@ -1505,12 +1507,12 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 const codeDlg=$('#codeDlg');
-function drawCodeMenu(){const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기';const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
+function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=r==='admin'?'(관리자용) ':r==='senior'?'(선배용) ':''}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기';const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
 function openCode(change){$('#codeIn').value=change?'':'';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'코드 없이 쓰기';try{codeDlg.showModal()}catch(e){}setTimeout(()=>$('#codeIn').focus(),50)}
 function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
 async function pullSync(){const html=document.documentElement;
  if(!ucode||EDIT||!API_URL){html.classList.remove('syncing');syncReady=true;return}
- try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);if(j.admin){sessionStorage.setItem('onb-admin',ucode);setTimeout(loadAns,500)}else sessionStorage.removeItem('onb-admin');drawCodeMenu();
+ try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);if(j.admin)sessionStorage.setItem('onb-admin',ucode);else sessionStorage.removeItem('onb-admin');const rl=j.role||(j.admin?'admin':'');if(rl)sessionStorage.setItem('onb-role',rl+'|'+ucode);else sessionStorage.removeItem('onb-role');if(rl)setTimeout(loadAns,500);drawCodeMenu();
   const lt=+(localStorage.getItem(SYNCT)||0);
   if(j.data&&j.t>lt){const o=JSON.parse(j.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
    for(const [k,v] of Object.entries(o))if(SYNC_KEY(k))localStorage.setItem(k,v);localStorage.setItem(SYNCT,String(j.t));html.classList.add('syncing');location.reload();return}
