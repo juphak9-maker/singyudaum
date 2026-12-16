@@ -1816,9 +1816,11 @@ $('#codeForm').addEventListener('submit',async e=>{e.preventDefault();const c=no
    else if(cmode==='setpin')await api({action:'usetpin',code:c,pin:pn},false);
    else{const j=await api({action:'uload',code:c,pin:pn},false);if(j.exists===false){err('그 아이디로 저장된 기록이 없어요. 글자가 맞는지 확인하거나, 아래 ‘아이디 새로 만들기’를 눌러 주세요.');go.disabled=false;return}}
   }catch(er){go.disabled=false;if(er.need==='setpin'){setCmode('setpin');err('');$('#pinIn').value='';$('#pin2In').value='';$('#pinIn').focus();return}err(er.need==='exists'?'이미 누군가 쓰고 있는 아이디예요. 다른 아이디로 정해 주세요. (내가 전에 만든 아이디라면 아래 ‘이미 아이디가 있어요’를 눌러요)':er.message);if(er.need==='pin'){$('#pinIn').select()}return}go.disabled=false}
- if(ucode&&ucode!==c&&dirtyT)await pushNow();
+ const switching=!!ucode&&ucode!==c;
+ if(switching&&dirtyT)await pushNow();
+ if(switching){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('onb-role');sessionStorage.removeItem('onb-admin')}catch(x){}}   // 다른 아이디로 바꾸면 이 기기에 있던 앞 아이디 기록은 비워요 (앞 기록은 앞 아이디에 저장돼 있어요)
  const same=ucode===c,nst=cmode==='new'?$('#codeStart').value:'';syncReady=false;ucode=c;setPin(pn);if(nst){startInput.value=nst;try{localStorage.setItem(SKEY,JSON.stringify(nst))}catch(x){}cm=null;sel=null}try{localStorage.setItem(CODEKEY,JSON.stringify(c));if(!same)localStorage.removeItem(SYNCT)}catch(err){}sessionStorage.removeItem('onb-synced');setUrlCode();drawCodeMenu();codeDlg.close();
- document.documentElement.classList.add('syncing');pullSync()});
+ document.documentElement.classList.add('syncing');if(switching){setTimeout(()=>location.reload(),200);return}pullSync()});
 $('#codeSkip').addEventListener('click',()=>{codeDlg.close();if(!ucode){sessionStorage.setItem('onb-nocode','1');afterCode()}});
 drawCodeMenu();
 if(!EDIT&&!document.documentElement.classList.contains('splash')){
