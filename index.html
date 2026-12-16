@@ -1085,7 +1085,7 @@ async function openMFile(fid,name){try{const b=await fGet(fid);if(!b){toast('파
  catch(e){toast('파일을 열지 못했어요')}}
 const XF=[{id:'common',name:'공통'},{id:'etc',name:'기타'}];const mfName=id=>(XF.find(f=>f.id===id)||FIELDS.find(f=>f.id===id)||{}).name||'';
 function fieldOptsHTML(v,none){const o=f=>`<option value="${esc(f.id)}"${v===f.id?' selected':''}>${esc(f.name)}</option>`,gs=[...new Set(FIELDS.map(f=>f.group))];return `<option value="">${none}</option>`+o(XF[0])+gs.map(g=>`<optgroup label="${esc(g)}">${FIELDS.filter(f=>f.group===g).map(o).join('')}</optgroup>`).join('')+o(XF[1])}
-function aFieldOpts(v){$('#aField').innerHTML=fieldOptsHTML(v,'미선택')}
+function aFieldOpts(v){$('#aField').innerHTML=fieldOptsHTML(v,'선택 안 함')}
 function openAdd(date,m){aFieldOpts(m?(m.field||''):(myFields&&myFields.length===1?myFields[0]:''));editId=m?m.id:null;mPend=m&&m.files?m.files.map(f=>({...f})):[];mDrop=[];drawMFiles();$('#aHd').textContent=m?'내 할 일 고치기':'내 할 일 추가';$('#aDate').value=m?m.date:date;$('#aTitle').value=m?m.title:'';$('#aMemo').value=m?(m.memo||''):'';$('#aHand').value=m?(m.hand||''):'';$('#aYear').checked=!!(m&&m.yearly);$('#aEnd').value=m?(m.end||''):'';try{addDlg.showModal()}catch(e){}setTimeout(()=>$('#aTitle').focus(),50)}
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#aTitle').value.trim(),date=$('#aDate').value;let end=$('#aEnd').value;if(!title||!date)return;if(end&&end<date){toast('마감일은 시작 날짜보다 뒤여야 해요');return}if(end===date)end='';
  try{for(const f of mPend)if(f.blob)await fPut(f.id,f.blob)}catch(err){toast('파일을 저장하지 못했어요. 이 브라우저는 파일 저장을 지원하지 않을 수 있어요');return}
@@ -1161,7 +1161,7 @@ $('#nlForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#nlIn')
  if(r.yearly)chips.push('<span>매년 반복</span>');
  if(off(d))chips.push(`<span class="w">${HOLIDAYS[r.date]||(d.getDay()===0?'일요일':'토요일')}이에요</span>`);
  const guess=(FIELDS.find(f=>f.name.split('·').some(w=>r.title.includes(w)))||{}).id||(myFields&&myFields.length===1?myFields[0]:'');const gs=[...new Set(FIELDS.map(f=>f.group))];
- nlShow(`<div class="nlt"><span class="nlq2">추가할까요?</span>${esc(r.title)}</div><div class="nlrow"><div class="nld">${chips.join('')}<select id="nlField" aria-label="업무 영역">${fieldOptsHTML(guess,'미선택')}</select></div><div class="nlb"><button type="button" class="btn" data-nl="form">고쳐서</button><button type="button" class="btn y" data-nl="ok">추가</button></div></div>`);});
+ nlShow(`<div class="nlt"><span class="nlq2">추가할까요?</span>${esc(r.title)}</div><div class="nlrow"><div class="nld">${chips.join('')}<select id="nlField" aria-label="업무 영역">${fieldOptsHTML(guess,'선택 안 함')}</select></div><div class="nlb"><button type="button" class="btn" data-nl="form">고쳐서</button><button type="button" class="btn y" data-nl="ok">추가</button></div></div>`);});
 nlCard.addEventListener('click',e=>{const b=e.target.closest('[data-nl]');if(!b)return;const k=b.dataset.nl,r=nlRes,fv=$('#nlField')?$('#nlField').value:null;
  if(k==='x'){nlHide();$('#nlIn').focus();return}
  if(k==='form'){nlToggle(false);openAdd(r&&r.date||toISO(new Date()));if(r){$('#aTitle').value=r.title||'';$('#aEnd').value=r.end||'';$('#aYear').checked=!!r.yearly;if(fv!==null)$('#aField').value=fv}$('#nlIn').value='';return}
