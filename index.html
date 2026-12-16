@@ -149,7 +149,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
   <button type="button" data-adm="edit" class="hmadm" hidden>관리자 · 이 화면 고치기</button>
   <button type="button" data-adm="exit" class="hmadm2" hidden>고치기 끝내고 신규 화면으로</button>
   <button type="button" data-adm="page" class="hmadm" hidden>관리자 · 질문 답변 페이지</button>
-  <button type="button" data-code class="hmcode" id="hmCode">내 코드 정하기</button>
+  <button type="button" data-code class="hmcode" id="hmCode">내 아이디 정하기</button>
   <button type="button" data-pinch class="hmcode" id="hmPin" hidden>비밀번호 바꾸기</button>
  </nav>
  <svg class="art" viewBox="0 44 600 186" role="img" aria-label="책상에 둘러앉아 함께 일하는 사람들">
@@ -643,14 +643,14 @@ footer .wrap{gap:6px!important;flex-wrap:nowrap!important}footer .btn{font-size:
  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="pgCancel">취소</button><button type="submit" class="btn y" id="pgSave">저장</button></div>
 </form></dialog>
 <dialog id="codeDlg" style="max-width:420px"><form id="codeForm" class="af">
- <h3 class="jua">내 코드</h3>
- <p style="margin:0;font-size:14px;line-height:1.7">내 업무·체크·내 할 일을 <b>내 코드</b>로 저장해요.<br>창을 닫아도, 다른 PC에서도 그대로 이어져요.</p>
- <label><span id="codeLbl">내 코드</span><input id="codeIn" maxlength="40" autocomplete="username" placeholder="예: 홍길동0701"></label>
+ <h3 class="jua">내 아이디</h3>
+ <p style="margin:0;font-size:14px;line-height:1.7">내 업무·체크·내 할 일을 <b>내 아이디</b>로 저장해요.<br>창을 닫아도, 다른 PC에서도 그대로 이어져요.</p>
+ <label><span id="codeLbl">내 아이디</span><input id="codeIn" maxlength="40" autocomplete="username" placeholder="예: 홍길동0701"></label>
  <label><span id="pinLbl">비밀번호</span><input id="pinIn" type="password" inputmode="numeric" maxlength="20" autocomplete="current-password" placeholder="숫자 4자리 이상"></label>
  <label id="pin2L" hidden>비밀번호 한 번 더<input id="pin2In" type="password" inputmode="numeric" maxlength="20" autocomplete="new-password" placeholder="같은 비밀번호를 한 번 더"></label>
- <p class="hohint" style="margin:0" id="codeHint">코드와 비밀번호는 암호화해서 저장해요.<br>비밀번호를 5번 틀리면 10분 동안 잠겨요.</p>
+ <p class="hohint" style="margin:0" id="codeHint">아이디와 비밀번호는 암호화해서 저장해요.<br>비밀번호를 5번 틀리면 10분 동안 잠겨요.</p>
  <p class="qerr" id="codeErr"></p>
- <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="clinks"><button type="button" class="lnk" id="codeMode">코드 새로 만들기</button><button type="button" class="lnk" id="codeSkip">코드 없이 쓰기</button></span><button type="submit" class="btn y" id="codeGo">불러오기</button></div>
+ <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="clinks"><button type="button" class="lnk" id="codeMode">아이디 새로 만들기</button><button type="button" class="lnk" id="codeSkip">아이디 없이 쓰기</button></span><button type="submit" class="btn y" id="codeGo">불러오기</button></div>
 </form></dialog>
 <dialog id="pinDlg" style="max-width:380px"><form id="pinForm" class="af">
  <h3 class="jua">비밀번호 바꾸기</h3>
@@ -801,7 +801,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzNRquvWXhhFVCkR7Xx8YZH
 
 const KEY='onb-checks-v1',SKEY='onb-start-v1';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEY(k))markDirty()}};
-/* ===== 내 코드: 기록을 구글 시트에 저장해 창을 닫아도, 다른 PC에서도 이어 쓰기 ===== */
+/* ===== 내 아이디: 기록을 구글 시트에 저장해 창을 닫아도, 다른 PC에서도 이어 쓰기 ===== */
 const CODEKEY='onb-code',SYNCT='onb-sync-t',PINKEY='onb-pin';
 const SYNC_KEY=k=>/^onb-/.test(k)&&!/^onb-(cl-v1|pages-v1|code|pin|sync-t|t)$/.test(k);
 const normCode=c=>String(c||'').normalize('NFC').replace(/\s/g,'');
@@ -1236,10 +1236,10 @@ function areaOf(x){const id=String(x.itemId||'');if(id.startsWith('field:'))retu
 const areaName=a=>a==='common'?'공통':a==='etc'?'기타':(FIELDS.find(f=>f.id===a)||{name:a}).name;
 const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&!FIELDS.some(f=>nm===f.name+' 질문')};
 const areaChips=x=>areaOf(x).map(a=>`<span class="ar ar-${a==='common'||a==='etc'?a:'f'}">${esc(areaName(a))}</span>`).join('');
-/* ===== 관리자 코드: 일반 화면 '질문' 탭에서 바로 답변 ===== */
+/* ===== 관리자 아이디: 일반 화면 '질문' 탭에서 바로 답변 ===== */
 const myRole=()=>{try{const v=sessionStorage.getItem('onb-role')||'';const [r,c]=v.split('|');return c===ucode?r:''}catch(e){return ''}};
 const myName=()=>{try{const v=(sessionStorage.getItem('onb-role')||'').split('|');return v[1]===ucode?(v[2]||''):''}catch(e){return ''}};
-const isAdmCode=()=>!!ucode&&!!myRole();   // 관리자·선배 코드 모두 답변 가능
+const isAdmCode=()=>!!ucode&&!!myRole();   // 관리자·선배 아이디 모두 답변 가능
 let ansList=null,ansErr='',ansF='wait',ansBy=(()=>{try{return localStorage.getItem('sgd-admin-by')||'선배1'}catch(e){return '선배1'}})(),ansImgs={};
 const ansWait=()=>(ansList||[]).filter(x=>!ansOf(x).length).length;
 async function loadAns(){if(!isAdmCode())return;ansErr='';try{ansList=(await api({action:'list',pw:ucode})).list}catch(e){ansErr='질문을 불러오지 못했어요 ('+e.message+')'}if(view==='qa')render()}
@@ -1682,8 +1682,8 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 const codeDlg=$('#codeDlg');
-function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=(r==='admin'?'(관리자용':r==='senior'?'(선배용':'')+(r&&myName()?' · '+myName():'')+(r?') ':'')}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기';const hp=$('#hmPin');if(hp)hp.hidden=!ucode||!!((typeof myRole==='function')&&myRole())||!upin;const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
-function openCode(change,pre,mode,msg){setCmode(mode||'load');document.documentElement.classList.add('coding');$('#codeIn').value=pre||'';$('#pinIn').value='';$('#pin2In').value='';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'코드 없이 쓰기';if(msg)$('#codeErr').textContent=msg;try{codeDlg.showModal()}catch(e){}setTimeout(()=>(pre?$('#pinIn'):$('#codeIn')).focus(),50)}
+function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=(r==='admin'?'(관리자용':r==='senior'?'(선배용':'')+(r&&myName()?' · '+myName():'')+(r?') ':'')}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 아이디: '+ucode+' (바꾸기)':'내 아이디 정하기';const hp=$('#hmPin');if(hp)hp.hidden=!ucode||!!((typeof myRole==='function')&&myRole())||!upin;const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
+function openCode(change,pre,mode,msg){setCmode(mode||'load');document.documentElement.classList.add('coding');$('#codeIn').value=pre||'';$('#pinIn').value='';$('#pin2In').value='';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'아이디 없이 쓰기';if(msg)$('#codeErr').textContent=msg;try{codeDlg.showModal()}catch(e){}setTimeout(()=>(pre?$('#pinIn'):$('#codeIn')).focus(),50)}
 function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
 async function pullSync(){const html=document.documentElement;
  if(!ucode||EDIT||!API_URL){html.classList.remove('syncing');syncReady=true;return}
@@ -1700,16 +1700,16 @@ $('#pinCancel').addEventListener('click',()=>$('#pinDlg').close());
 $('#pinForm').addEventListener('submit',async e=>{e.preventDefault();const o=$('#pinOld').value,n=$('#pinNew').value,er=t=>$('#pinErr').textContent=t;
  if(n.length<4){er('새 비밀번호는 4자 이상으로 정해 주세요');return}if(n!==$('#pinNew2').value){er('새 비밀번호 두 개가 서로 달라요');return}
  const go=$('#pinGo');go.disabled=true;try{await api({action:'upin',code:ucode,pin:o,newpin:n},false);setPin(n);$('#pinDlg').close();toast('비밀번호를 바꿨어요')}catch(x){er(x.message)}go.disabled=false});
-function setCmode(m){cmode=m;const nw=m!=='load';$('#pin2L').hidden=!nw;$('#pinLbl').textContent=m==='new'?'비밀번호 정하기':m==='setpin'?'새 비밀번호 정하기':'비밀번호';$('#pinIn').autocomplete=nw?'new-password':'current-password';$('#codeHint').innerHTML=m==='setpin'?'이 코드는 아직 비밀번호가 없어요.<br>지금 비밀번호를 정하면 다음부터 코드와 함께 넣어요.':m==='new'?'남이 짐작하기 어려운 코드로 정해 주세요.<br>비밀번호를 잊으면 관리자에게 초기화를 부탁해요.':'코드와 비밀번호는 암호화해서 저장해요.<br>비밀번호를 5번 틀리면 10분 동안 잠겨요.';$('#codeLbl').textContent=m==='new'?'새로 만들 내 코드':'내 코드';$('#codeGo').textContent=m==='new'?'만들기':m==='setpin'?'정하기':'불러오기';$('#codeMode').textContent=m==='new'?'이미 코드가 있어요':'코드 새로 만들기';$('#codeErr').textContent='';$('#codeIn').placeholder=m==='new'?'예: 홍길동0701':'내 코드를 넣어 주세요'}
+function setCmode(m){cmode=m;const nw=m!=='load';$('#pin2L').hidden=!nw;$('#pinLbl').textContent=m==='new'?'비밀번호 정하기':m==='setpin'?'새 비밀번호 정하기':'비밀번호';$('#pinIn').autocomplete=nw?'new-password':'current-password';$('#codeHint').innerHTML=m==='setpin'?'이 아이디는 아직 비밀번호가 없어요.<br>지금 비밀번호를 정하면 다음부터 아이디와 함께 넣어요.':m==='new'?'남이 짐작하기 어려운 아이디로 정해 주세요.<br>비밀번호를 잊으면 관리자에게 초기화를 부탁해요.':'아이디와 비밀번호는 암호화해서 저장해요.<br>비밀번호를 5번 틀리면 10분 동안 잠겨요.';$('#codeLbl').textContent=m==='new'?'새로 만들 내 아이디':'내 아이디';$('#codeGo').textContent=m==='new'?'만들기':m==='setpin'?'정하기':'불러오기';$('#codeMode').textContent=m==='new'?'이미 아이디가 있어요':'아이디 새로 만들기';$('#codeErr').textContent='';$('#codeIn').placeholder=m==='new'?'예: 홍길동0701':'내 아이디를 넣어 주세요'}
 codeDlg.addEventListener('close',()=>document.documentElement.classList.remove('coding'));
 $('#codeMode').addEventListener('click',()=>{setCmode(cmode==='load'?'new':'load');$('#codeIn').focus()});
-$('#codeForm').addEventListener('submit',async e=>{e.preventDefault();const c=normCode($('#codeIn').value),pn=$('#pinIn').value,err=t=>{$('#codeErr').textContent=t};if(c.length<4){err('코드는 4자 이상으로 정해 주세요');return}
+$('#codeForm').addEventListener('submit',async e=>{e.preventDefault();const c=normCode($('#codeIn').value),pn=$('#pinIn').value,err=t=>{$('#codeErr').textContent=t};if(c.length<4){err('아이디는 4자 이상으로 정해 주세요');return}
  if(cmode!=='load'){if(pn.length<4){err('비밀번호는 4자 이상으로 정해 주세요');$('#pinIn').focus();return}if(pn!==$('#pin2In').value){err('두 비밀번호가 서로 달라요');$('#pin2In').focus();return}}
  if(API_URL){const go=$('#codeGo');go.disabled=true;try{
    if(cmode==='new')await api({action:'ucreate',code:c,pin:pn},false);
    else if(cmode==='setpin')await api({action:'usetpin',code:c,pin:pn},false);
-   else{const j=await api({action:'uload',code:c,pin:pn},false);if(j.exists===false){err('그 코드로 저장된 기록이 없어요. 글자가 맞는지 확인하거나, 아래 ‘코드 새로 만들기’를 눌러 주세요.');go.disabled=false;return}}
-  }catch(er){go.disabled=false;if(er.need==='setpin'){setCmode('setpin');err('');$('#pinIn').value='';$('#pin2In').value='';$('#pinIn').focus();return}err(er.need==='exists'?'이미 누군가 쓰고 있는 코드예요. 다른 코드로 정해 주세요. (내가 전에 만든 코드라면 아래 ‘이미 코드가 있어요’를 눌러요)':er.message);if(er.need==='pin'){$('#pinIn').select()}return}go.disabled=false}
+   else{const j=await api({action:'uload',code:c,pin:pn},false);if(j.exists===false){err('그 아이디로 저장된 기록이 없어요. 글자가 맞는지 확인하거나, 아래 ‘아이디 새로 만들기’를 눌러 주세요.');go.disabled=false;return}}
+  }catch(er){go.disabled=false;if(er.need==='setpin'){setCmode('setpin');err('');$('#pinIn').value='';$('#pin2In').value='';$('#pinIn').focus();return}err(er.need==='exists'?'이미 누군가 쓰고 있는 아이디예요. 다른 아이디로 정해 주세요. (내가 전에 만든 아이디라면 아래 ‘이미 아이디가 있어요’를 눌러요)':er.message);if(er.need==='pin'){$('#pinIn').select()}return}go.disabled=false}
  if(ucode&&ucode!==c&&dirtyT)await pushNow();
  const same=ucode===c;syncReady=false;ucode=c;setPin(pn);try{localStorage.setItem(CODEKEY,JSON.stringify(c));if(!same)localStorage.removeItem(SYNCT)}catch(err){}sessionStorage.removeItem('onb-synced');setUrlCode();drawCodeMenu();codeDlg.close();
  document.documentElement.classList.add('syncing');pullSync()});
