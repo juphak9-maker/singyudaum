@@ -542,7 +542,7 @@ html.editing .nlbar,html.editing .nlcard,html.editing .nlopen{display:none!impor
 .fimgs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fimg{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:96px;height:72px;background:var(--wht);cursor:zoom-in}.fimg img{width:100%;height:100%;object-fit:cover;display:block}.fimg.miss{cursor:default;opacity:.5}.fchip img{width:28px;height:22px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px}
 .amode{display:flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--wht)}.amode button{flex:1;border:0;background:transparent!important;padding:6px 8px;min-height:38px;font:inherit;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}.amode button[aria-pressed=true]{background:var(--ink)!important;color:var(--wht)}#aDateL[hidden]{display:none}
 .mhead{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px}.mhead b{font-family:'Jua';font-weight:400;font-size:21px}.mhead small{font-size:13px;font-weight:600;color:var(--mut)}
-.mday h2{font-size:17px}.mday .mdh{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.mday .mdh:hover{text-decoration:underline}.mday h2 small{font-family:'Noto Sans KR';font-size:13px;font-weight:600;color:var(--mut)}
+.mday{margin:0 0 18px!important}.mday h2{font-size:17px;margin:0 0 8px!important}.mday .irow,.mday>.item{margin:0 0 8px!important}.mhead{margin-bottom:10px!important}.mday .mdh{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.mday .mdh:hover{text-decoration:underline}.mday h2 small{font-family:'Noto Sans KR';font-size:13px;font-weight:600;color:var(--mut)}
 .calall{display:inline-block;margin:14px 0 0;font-size:13.5px}
 .ftag.sr{background:var(--sky);border-color:#5aa9d6;color:#1f5f86}
 html.splash .meta .mtitle{flex:0 1 auto}
@@ -1082,7 +1082,7 @@ function monthHTML(){const last=new Date(cm.y,cm.m+1,0).getDate(),bd=byDay(),mx=
  for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),T=dt.getTime(),g=bd[o];
   const its=(g?g.items:[]).map(i=>itemHTML(i,i.end?periodText(o,i.end):undefined,false,i.end?dlBadge(dateOf(i.end),dt):''))
    .concat(monthlyAll(dt).filter(x=>x.s.getTime()===T).map(x=>moItem(x,dt)))
-   .concat(mx.filter(m=>mOff(m)===o).map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),dt):'')));
+   .concat(mx.filter(m=>(m.dl?mEnd(m):mOff(m))===o).map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),dt):'')));
   const hn=HOLIDAYS[toISO(dt)],pd=isPayday(dt);if(!its.length&&!pd)continue;n+=its.length;
   h+=`<section class="day mday${o===t?' istoday':''}"><h2><button type="button" class="mdh" data-mgo="${o}">${fmt(dt)}</button>${o>=0&&o<SPAN?` <small>${o+1}일차</small>`:''}${o===t?' <span class="tag">오늘</span>':''}${hn?` <span class="htag">${esc(hn)}</span>`:''}${pd?' <span class="ptag">급여일</span>':''}</h2>${its.join('')}</section>`}
  return `<div class="mhead"><b>${cm.m+1}월 일정</b><small>${n}개</small></div>`+(h||'<p class="none">이달은 정해진 일이 없어요.</p>')}
