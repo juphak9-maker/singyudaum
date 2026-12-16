@@ -522,6 +522,7 @@ dialog::backdrop{background:#3a2e2a66}
 .nlcard .nld{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .nlcard .nld span{border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:12.5px;font-weight:600;background:var(--cream)}
 .nlcard .nld span.w{background:#fde2dc;border-color:#d4553f;color:#b8432f}
+.nlcard .nlf{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mut)}.nlcard .nlf select{flex:0 1 auto;min-width:0;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:99px;padding:4px 10px;min-height:32px}
 .nlcard .nlb{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .nlcard .nlb .btn{margin:0;font-size:13px;min-height:36px;padding:5px 14px}
 .nlcard ul{margin:6px 0 10px;padding-left:18px;color:var(--mut);font-size:13px}
@@ -1141,11 +1142,12 @@ $('#nlForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#nlIn')
  const chips=[`<span>${fmt(d)}${r.end?' ~ '+fmt(parse(r.end))+' 마감':''}</span>`];
  if(r.yearly)chips.push('<span>매년 반복</span>');
  if(off(d))chips.push(`<span class="w">${HOLIDAYS[r.date]||(d.getDay()===0?'일요일':'토요일')}이에요</span>`);
- nlShow(`<p class="nlq">이렇게 추가할까요?</p><div class="nlt">${esc(r.title)}</div><div class="nld">${chips.join('')}</div><div class="nlb"><button type="button" class="btn" data-nl="x">취소</button><button type="button" class="btn" data-nl="form">고쳐서 추가</button><button type="button" class="btn y" data-nl="ok">추가</button></div>`);});
-nlCard.addEventListener('click',e=>{const b=e.target.closest('[data-nl]');if(!b)return;const k=b.dataset.nl,r=nlRes;
+ const guess=(FIELDS.find(f=>f.name.split('·').some(w=>r.title.includes(w)))||{}).id||(myFields&&myFields.length===1?myFields[0]:'');const gs=[...new Set(FIELDS.map(f=>f.group))];
+ nlShow(`<p class="nlq">이렇게 추가할까요?</p><div class="nlt">${esc(r.title)}</div><div class="nld">${chips.join('')}</div><label class="nlf">업무 영역<select id="nlField"><option value="">선택 안 함</option>${gs.map(g=>`<optgroup label="${esc(g)}">${FIELDS.filter(f=>f.group===g).map(f=>`<option value="${esc(f.id)}"${guess===f.id?' selected':''}>${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="nlb"><button type="button" class="btn" data-nl="x">취소</button><button type="button" class="btn" data-nl="form">고쳐서 추가</button><button type="button" class="btn y" data-nl="ok">추가</button></div>`);});
+nlCard.addEventListener('click',e=>{const b=e.target.closest('[data-nl]');if(!b)return;const k=b.dataset.nl,r=nlRes,fv=$('#nlField')?$('#nlField').value:null;
  if(k==='x'){nlHide();$('#nlIn').focus();return}
- if(k==='form'){nlToggle(false);openAdd(r&&r.date||toISO(new Date()));if(r){$('#aTitle').value=r.title||'';$('#aEnd').value=r.end||'';$('#aYear').checked=!!r.yearly}$('#nlIn').value='';return}
- if(k==='ok'&&r){mine.push({id:Date.now().toString(36),date:r.date,end:r.end||'',title:r.title,memo:'',hand:'',files:[],done:false,yearly:!!r.yearly});saveMine();nlToggle(false);render();toast(fmt(parse(r.date))+'에 추가했어요')}});
+ if(k==='form'){nlToggle(false);openAdd(r&&r.date||toISO(new Date()));if(r){$('#aTitle').value=r.title||'';$('#aEnd').value=r.end||'';$('#aYear').checked=!!r.yearly;if(fv!==null)$('#aField').value=fv}$('#nlIn').value='';return}
+ if(k==='ok'&&r){mine.push({id:Date.now().toString(36),date:r.date,end:r.end||'',title:r.title,memo:'',hand:'',files:[],done:false,yearly:!!r.yearly,field:fv||''});saveMine();nlToggle(false);render();toast(fmt(parse(r.date))+'에 추가했어요')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#nlForm').hidden&&!document.querySelector('dialog[open]'))nlToggle(false)});
 document.addEventListener('pointerdown',e=>{if(!nlCard.hidden&&!e.target.closest('footer'))nlHide()});
 
