@@ -917,7 +917,8 @@ $('#hoExport').addEventListener('click',async()=>{const btn=$('#hoExport');btn.d
   // 내가 직접 추가한 할 일만 (전임자에게 받은 것은 내가 남긴 말·파일이 있을 때만)
   for(const m of mine){if(m.from&&!m.hand)continue;ms.push({yearly:!!m.yearly,title:m.title,date:m.date,end:m.end||'',memo:m.from?'':(m.memo||''),hand:m.hand||'',files:m.from?[]:await packFiles(m.files,withF)})}
   for(const [k,v] of Object.entries(hnotes)){if(!v||!(v.text||(v.files||[]).length))continue;notes[k]={title:v.title||'',text:v.text||'',files:await packFiles(v.files,withF)}}
-  const data={app:'singyudaum-handover',v:2,exported:new Date().toISOString(),fields:myFields||[],mine:ms,notes};
+  const moves={};for(const [k,v] of Object.entries(mv))if(k.includes('@')&&v)moves[k]=typeof v==='object'?{d:v.d,e:v.e||''}:{d:v};
+  const data={app:'singyudaum-handover',v:2,exported:new Date().toISOString(),fields:myFields||[],mine:ms,notes,moves};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a'),d=new Date();
   a.href=URL.createObjectURL(blob);a.download=`신규다움_인수인계_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   toast(miss?`파일을 만들었어요. 첨부 ${miss}개는 이 브라우저에 없어 빠졌어요`:'인수인계 파일을 만들었어요. 내려받은 파일을 후임자에게 보내 주세요')}
@@ -926,7 +927,7 @@ $('#hoExport').addEventListener('click',async()=>{const btn=$('#hoExport');btn.d
 $('#hoFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());if(!d||d.app!=='singyudaum-handover')throw 0;hoData=d}catch(err){hoData=null;$('#hoIn').hidden=true;toast('신규다움 인수인계 파일이 아니에요');return}
  const nt=Object.values(hoData.notes||{}),nf=(hoData.mine||[]).reduce((a,m)=>a+(m.files||[]).length,0)+nt.reduce((a,v)=>a+((v&&v.files)||[]).length,0);
- $('#hoInSum').innerHTML=`${esc(f.name)}<br>전임자가 추가한 할 일 <b>${(hoData.mine||[]).length}</b>개 · 업무에 붙인 메모 <b>${nt.length}</b>개 · 첨부파일 <b>${nf}</b>개`;
+ $('#hoInSum').innerHTML=`${esc(f.name)}<br>전임자가 추가한 할 일 <b>${(hoData.mine||[]).length}</b>개 · 업무에 붙인 메모 <b>${nt.length}</b>개 · 첨부파일 <b>${nf}</b>개${Object.keys(hoData.moves||{}).length?` · 학교 일정에 맞게 바꾼 날짜 <b>${Object.keys(hoData.moves).length}</b>개`:''}`;
  const fn=(hoData.fields||[]).length?fnames(hoData.fields).join(', '):'';$('#hoFieldL').hidden=!fn;$('#hoFieldT').textContent='내 업무에 '+fn+' 더하기';$('#hoIn').hidden=false});
 const shiftY=(iso,n)=>{if(!iso||!n)return iso;const [y,m,d]=iso.split('-').map(Number);const last=new Date(y+n,m,0).getDate();return `${y+n}-${String(m).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`};
 $('#hoImport').addEventListener('click',async()=>{if(!hoData)return;const n=+$('#hoShift').value,btn=$('#hoImport');btn.disabled=true;let cnt=0,fail=0;
@@ -934,7 +935,8 @@ $('#hoImport').addEventListener('click',async()=>{if(!hoData)return;const n=+$('
   mine.push({yearly:!!m.yearly,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:m.yearly?m.date:shiftY(m.date,n),end:m.yearly?(m.end||''):shiftY(m.end||'',n),title:m.title,memo:m.memo||'',prev:m.hand||'',hand:'',files,done:false,from:'인계'});cnt++}
  for(const [k,v] of Object.entries(hoData.notes||{})){const nv=asNote(v);if(!nv)continue;const [files,fl]=await unpackFiles(nv.files);fail+=fl;const o={text:nv.text,files};pnotes[k]=o;if(v.title)pnotes['t:'+v.title]=o}
  if($('#hoField').checked&&(hoData.fields||[]).length){myFields=[...new Set([...(myFields||[]),...hoData.fields.filter(id=>FIELDS.some(f=>f.id===id))])];ls.set(FKEY,myFields)}
- saveMine();ls.set(PKEY,pnotes);hoDlg.close();btn.disabled=false;render();toast(`가져왔어요. 할 일 ${cnt}개, 메모 ${Object.keys(hoData.notes||{}).length}개`+(fail?` (첨부 ${fail}개는 저장하지 못했어요)`:''))});
+ let mvc=0;for(const [k,v] of Object.entries(hoData.moves||{})){const [rid,ym]=k.split('@');if(!rid||!/^\d{4}-\d{2}$/.test(ym||'')||!v||!v.d)continue;const nk=rid+'@'+shiftY(ym+'-01',n).slice(0,7);if(mv[nk])continue;mv[nk]={d:shiftY(v.d,n),e:shiftY(v.e||'',n)};mvc++}if(mvc)ls.set(MVKEY,mv);
+ saveMine();ls.set(PKEY,pnotes);hoDlg.close();btn.disabled=false;render();toast(`가져왔어요. 할 일 ${cnt}개, 메모 ${Object.keys(hoData.notes||{}).length}개`+(mvc?`, 바꾼 날짜 ${mvc}개`:'')+(fail?` (첨부 ${fail}개는 저장하지 못했어요)`:''))});
 /* ===== 날짜 바꾸기 (신규가 우리 학교에 맞게, 내 화면에만) ===== */
 let mvId='';const mvDlg=$('#mvDlg');
 function curDateOf(id){const g=VD().find(x=>x.items.some(i=>i.id===id));return g?toISO(dateOf(g.day)):''}
