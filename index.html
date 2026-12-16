@@ -542,6 +542,9 @@ html.editing .nlbar,html.editing .nlcard,html.editing .nlopen{display:none!impor
 .fpath{display:flex;align-items:center;gap:8px;background:var(--wht);border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 10px;margin:8px 0}.fpath .fpi{color:var(--mut);display:grid}.fpath code{flex:1;min-width:0;font:600 13px/1.4 'Noto Sans KR',sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}.fpath .btn{margin:0;min-height:30px;padding:2px 12px;font-size:12.5px}
 .fimgs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fimg{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:96px;height:72px;background:var(--wht);cursor:zoom-in}.fimg img{width:100%;height:100%;object-fit:cover;display:block}.fimg.miss{cursor:default;opacity:.5}.fchip img{width:28px;height:22px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px}
 .amode{display:flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--wht)}.amode button{flex:1;border:0;background:transparent!important;padding:6px 8px;min-height:38px;font:inherit;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}.amode button[aria-pressed=true]{background:var(--ink)!important;color:var(--wht)}#aDateL[hidden]{display:none}
+.mhead{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px}.mhead b{font-family:'Jua';font-weight:400;font-size:21px}.mhead small{font-size:13px;font-weight:600;color:var(--mut)}
+.mday h2{font-size:17px}.mday .mdh{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.mday .mdh:hover{text-decoration:underline}.mday h2 small{font-family:'Noto Sans KR';font-size:13px;font-weight:600;color:var(--mut)}
+.calall{display:inline-block;margin:14px 0 0;font-size:13.5px}
 /* ===== polish: 브라우저 표면·포커스·상호작용 상태 ===== */
 ::selection{background:var(--yel);color:var(--ink)}
 html{accent-color:var(--ink);caret-color:var(--ink);scrollbar-color:#b9a58f transparent}
@@ -881,7 +884,7 @@ const MKEY='onb-mine-v1';let mine=ls.get(MKEY,[]);if(!Array.isArray(mine))mine=[
 const saveMine=()=>ls.set(MKEY,mine);
 const pad=n=>String(n).padStart(2,'0');
 const toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-let view='today',sel=null,cm=null;
+let view='today',sel=null,cm=null,calAll=true;
 const FKEY='onb-fields-v1';let myFields=ls.get(FKEY,null);
 function paydayOf(y,m){const d=new Date(y,m,PAYDAY);while(d.getDay()===0||d.getDay()===6||HOLIDAYS[toISO(d)])d.setDate(d.getDate()-1);return d}
 const isPayday=dt=>(myFields||[]).includes('pay')&&paydayOf(dt.getFullYear(),dt.getMonth()).getDate()===dt.getDate();
@@ -1061,6 +1064,15 @@ function todayHTML(){
   ...mineX().filter(m=>!m.done&&mEnd(m)<t&&(!m.yearly||mEnd(m)>=t-60)).map(m=>({o:mEnd(m),h:mineHTML(m,m.end&&m.end>m.date?fmt(parse(m.end))+' 마감':fmt(parse(m.date)))}))].sort((a,b)=>a.o-b.o);
  if(late.length)h+=`<h3 class="sh">아직 못 한 일 <small>${late.length}개</small></h3>`+late.map(x=>x.h).join('');
  return h}
+function monthHTML(){const last=new Date(cm.y,cm.m+1,0).getDate(),bd=byDay(),mx=mineX(),t=todayOff();let n=0,h='';
+ for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),T=dt.getTime(),g=bd[o];
+  const its=(g?g.items:[]).map(i=>itemHTML(i,i.end?periodText(o,i.end):undefined,false,i.end?dlBadge(dateOf(i.end),dt):''))
+   .concat(monthlyAll(dt).filter(x=>x.s.getTime()===T).map(x=>moItem(x,dt)))
+   .concat(mx.filter(m=>mOff(m)===o).map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),dt):'')));
+  const hn=HOLIDAYS[toISO(dt)],pd=isPayday(dt);if(!its.length&&!pd)continue;n+=its.length;
+  h+=`<section class="day mday${o===t?' istoday':''}"><h2><button type="button" class="mdh" data-mgo="${o}">${fmt(dt)}</button>${o>=0&&o<SPAN?` <small>${o+1}일차</small>`:''}${o===t?' <span class="tag">오늘</span>':''}${hn?` <span class="htag">${esc(hn)}</span>`:''}${pd?' <span class="ptag">급여일</span>':''}</h2>${its.join('')}</section>`}
+ return `<div class="mhead"><b>${cm.m+1}월 일정</b><small>${n}개</small></div>`+(h||'<p class="none">이달은 정해진 일이 없어요.</p>')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-calall]')){calAll=true;render();return}const m=e.target.closest('[data-mgo]');if(m){calAll=false;sel=+m.dataset.mgo;render()}});
 function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))],mo=monthlyOn(dateOf(o)),sp=spanOn(o),moH=sp.map(i=>itemHTML(i,periodText(i._s,i.end),false,dlBadge(dateOf(i.end),dateOf(o)))).join('')+mo.map(i=>moItem(i,dateOf(o))).join('');
  let h=g?groupHTML(g,g.items,ms).replace(/<\/section>$/,moH+'</section>'):`<section class="day"><h2>${fmt(dateOf(o))}${o===todayOff()?' <span class="tag">오늘</span>':''}</h2>`+moH+(ms.length?ms.map(m=>mineHTML(m)).join(''):(mo.length||sp.length?'':'<p class="none">이날은 정해진 일이 없어요.</p>'))+'</section>';
  if(hn)h=h.replace('</h2>',` <span class="htag">${esc(hn)}</span></h2>`);
@@ -1108,7 +1120,7 @@ function render(){if(pipWin)setTimeout(drawPip,0);
  if(view==='today')html=todayHTML();
  else if(view==='cal'){
   if(sel==null){const t=todayOff();sel=t>=0?t:0}
-  drawCal();html=dayHTML(sel)}
+  drawCal();html=calAll?monthHTML():`<button type="button" class="lnk calall" data-calall>← ${cm.m+1}월 전체 일정 보기</button>`+dayHTML(sel)}
  else{
   html=VD().map(g=>{const items=g.items.filter(i=>match(i)&&(filter==='all'||!checks[i.id]));return items.length?groupHTML(g,items):''}).join('');
   const mr=MONTHLY.filter(r=>vis(r)&&match(r));if(mr.length)html+=`<section class="day"><h2><span class="d mo">날짜</span> <span class="ht">날짜별 업무</span> <small>달력의 그날에 체크해요</small></h2>`+mr.map(r=>itemHTML(r,ruleText(r),true)).join('')+'</section>';
@@ -1118,7 +1130,7 @@ function render(){if(pipWin)setTimeout(drawPip,0);
   html+=addBtn(Math.max(0,todayOff()))+hidLink()}
  $('#list').innerHTML=html;
 }
-function goCal(day){view='cal';sel=day;const d=dateOf(day);cm={y:d.getFullYear(),m:d.getMonth()};render();window.scrollTo({top:$('#calWrap').offsetTop-70,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function goCal(day){view='cal';sel=day;calAll=false;const d=dateOf(day);cm={y:d.getFullYear(),m:d.getMonth()};render();window.scrollTo({top:$('#calWrap').offsetTop-70,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 const addDlg=$('#addDlg');let editId=null;
 /* 내 할 일 첨부파일: 이 브라우저(IndexedDB)에만 저장 */
 const idb=new Promise(ok=>{try{const r=indexedDB.open('onb-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
@@ -1266,7 +1278,7 @@ drawFields();
 const canStore=(()=>{try{localStorage.setItem('onb-t','1');const ok=localStorage.getItem('onb-t')==='1';localStorage.removeItem('onb-t');return ok}catch(e){return false}})();
 if(!canStore)setTimeout(()=>toast('이 창에서는 기록이 저장되지 않아요. 바로가기나 일반 브라우저 창으로 열어 주세요'),800);
 function afterCode(){if(myFields===null&&!document.documentElement.classList.contains('splash'))setTimeout(openFields,400)}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();if(view==='qa'){qtab==='faq'?loadFaq():loadMine()}});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;if(view==='cal')calAll=true;render();if(view==='qa'){qtab==='faq'?loadFaq():loadMine()}});
 /* ---------- 질문함 ---------- */
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
 let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
@@ -1502,10 +1514,11 @@ function showTip(b){const o=+b.dataset.go,g=byDay()[o],ms=mineOn(o);
  tip.style.left=x+'px';tip.style.top=y+'px'}
 if(canHover){$('#grid').addEventListener('mouseover',e=>{const b=e.target.closest('[data-go]');if(b)showTip(b)});
  $('#grid').addEventListener('mouseleave',()=>{tip.hidden=true})}
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sel=+b.dataset.go;render()});
-$('#prev').addEventListener('click',()=>{cm.m--;if(cm.m<0){cm.m=11;cm.y--}drawCal()});
-$('#next').addEventListener('click',()=>{cm.m++;if(cm.m>11){cm.m=0;cm.y++}drawCal()});
-$('#ySel').addEventListener('change',e=>{cm.y=+e.target.value;drawCal()});$('#mSel').addEventListener('change',e=>{cm.m=+e.target.value;drawCal()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sel=+b.dataset.go;calAll=false;render()});
+const calNav=()=>{if(calAll)render();else drawCal()};
+$('#prev').addEventListener('click',()=>{cm.m--;if(cm.m<0){cm.m=11;cm.y--}calNav()});
+$('#next').addEventListener('click',()=>{cm.m++;if(cm.m>11){cm.m=0;cm.y++}calNav()});
+$('#ySel').addEventListener('change',e=>{cm.y=+e.target.value;calNav()});$('#mSel').addEventListener('change',e=>{cm.m=+e.target.value;calNav()});
 /* 달력 넘기기: 휴대폰은 좌우로 밀기, 컴퓨터는 ← → 키 */
 {let sx=null,sy=null;const g=$('#grid');
  g.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
