@@ -247,7 +247,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
   <button data-v="today" aria-pressed="true">오늘</button><button data-v="cal" aria-pressed="false">달력</button><button data-v="all" aria-pressed="false">전체</button><button data-v="qa" aria-pressed="false">질문<span class="badge" id="qBadge" hidden></span></button>
  </div>
 </div>
-<p class="note ctip" id="calTip" hidden><span class="ln pc">달력에서는 <b>날짜 위에서 오른쪽 클릭</b>하면 일정을 추가할 수 있어요.</span><span class="ln mo">달력에서 <b>날짜를 길게 누르면</b> 일정을 추가할 수 있어요.</span></p>
+<p class="note ctip" id="calTip" hidden><span class="ln pc">달력에서는 <b>날짜 위에서 마우스 우클릭</b>하면 일정을 추가할 수 있어요.</span><span class="ln mo">달력에서 <b>날짜를 길게 누르면</b> 일정을 추가할 수 있어요.</span></p>
 <section class="cal" id="calWrap" hidden><div class="cbox">
  <div class="chd"><button id="prev" aria-label="이전 달"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="ym" class="ymsel"><select id="ySel" aria-label="연도"></select><select id="mSel" aria-label="월"></select></h3><button id="next" aria-label="다음 달"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
  <div class="grid" id="grid"></div>
@@ -261,7 +261,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  </div>
  <input id="q" type="search" placeholder="할 일·공문 검색 (예: 인증서)">
 </div>
-<p class="note" id="qTip"><span class="ln pc"><i class="ftag sr">선배</i> 표시는 선배들이 미리 적어둔 업무예요.<br><b>오른쪽 클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln mo"><i class="ftag sr">선배</i> 표시는 선배들이 미리 적어둔 업무예요.<br><b>길게 누르면</b> 바로 질문할 수 있어요.</span></p>
+<p class="note" id="qTip"><span class="ln pc"><i class="ftag sr">선배</i> 표시는 선배들이 미리 적어둔 업무예요.<br><b>마우스 우클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln mo"><i class="ftag sr">선배</i> 표시는 선배들이 미리 적어둔 업무예요.<br><b>길게 누르면</b> 바로 질문할 수 있어요.</span></p>
 
 <style>
 main#list{padding:10px var(--gut) 40px}
@@ -1093,7 +1093,7 @@ function todayHTML(){
  const t=todayOff(),o=tdOff??baseOff(),mt=mineOn(o);let h=(myFields&&myFields.length)?'':`<div class="nudge"><span>내 업무를 고르면 업무별 할 일도 함께 보여요.</span><button class="btn sm y" data-fedit>내 업무 고르기</button></div>`;
  if(t<0)h+=`<div class="hero2"><b>발령까지 D-${-t}</b><span>발령일 ${fmt(dateOf(0))}</span></div>`;
  else if(t===SPAN-1)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>오늘이 발령 100일째!</b><span>지금까지 정말 수고 많았어요.</span></div>`;
- else if(t===SPAN)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>100일 완주!</b><span>이제 내 스케줄러로 써요.<br><span class="pc">달력 날짜를 오른쪽 클릭하면 일정을 넣을 수 있어요.</span><span class="mo">달력 날짜를 길게 누르면 일정을 넣을 수 있어요.</span></span></div>`;
+ else if(t===SPAN)h+=`<div class="hero2 done100" data-party title="눌러서 다시 축하받기" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--yel);gap:4px"><b>100일 완주!</b><span>이제 내 스케줄러로 써요.<br><span class="pc">달력 날짜를 마우스 우클릭하면 일정을 넣을 수 있어요.</span><span class="mo">달력 날짜를 길게 누르면 일정을 넣을 수 있어요.</span></span></div>`;
  h+=navRow(o);
  const g=VD().find(x=>x.day===o);
  if(g&&g.desc)h+=`<p class="dd">${esc(g.desc)}</p>`;
