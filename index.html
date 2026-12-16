@@ -422,7 +422,8 @@ html.editing .bar2{top:var(--edh,52px)}
 .qcard .aa{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--cream);border:1.5px solid var(--line);white-space:pre-wrap;font-size:15px}
 .qcard .aa::before{content:attr(data-by);display:block;font-family:'Jua';font-size:15px;margin-bottom:2px}
 .qcard .new{background:#e8452c;color:#fff;border-radius:99px;padding:0 8px}
-.faqbar{display:flex;gap:8px;margin-bottom:10px}.faqbar #faqQ{margin-bottom:0;flex:1;min-width:0}
+.faqbar{display:flex;gap:8px;margin-bottom:10px}.faqf{margin-bottom:8px}.faqf button{min-height:32px!important;padding:2px 11px!important;font-size:13px!important}
+.faqn2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.faqn2 .faqn{margin:0}.faqs{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--wht)}.faqs button{border:0;background:none;padding:3px 11px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;min-height:28px}.faqs button[aria-pressed=true]{background:var(--ink);color:var(--wht)}.faqbar #faqQ{margin-bottom:0;flex:1;min-width:0}
 #faqArea{flex:0 0 auto;border:1.5px solid var(--line);border-radius:99px;background:var(--yel);padding:6px 12px;min-height:44px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
 .faqn{margin:0 0 8px 4px;font-size:13px;font-weight:600;color:var(--mut)}
 .qcard .ar{border:1px solid var(--line);border-radius:99px;padding:0 8px;color:var(--ink);background:var(--sky)}.qcard .ar-common{background:var(--wht)}.qcard .ar-etc{background:#eee6da}
@@ -1215,7 +1216,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 /* ---------- 질문함 ---------- */
 const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
 let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
-let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqArea='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
+let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqArea='',faqSort='new',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
 async function api(body,retry){try{return await api1(body)}catch(e){if(retry===false||e.need||/비밀번호|찾을 수 없|적어 주세요|이미/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500));return api1(body)}}
 async function api1(body){if(body.pw&&body.pin===undefined){if(ucode&&normCode(body.pw)===ucode)body={...body,pin:upin};else{try{if(sessionStorage.getItem('sgd-admin-pw')===body.pw)body={...body,pin:sessionStorage.getItem('sgd-admin-pin')||''}}catch(e){}}}let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
  let j;try{j=await r.json()}catch(e){throw new Error('질문함(구글)이 이상한 답을 보냈어요 · 상태 '+r.status)}if(!j.ok){const er=new Error(j.err||'오류가 났어요');er.need=j.need||'';er.locked=!!j.locked;throw er}return j}
@@ -1301,12 +1302,13 @@ function qaHTML(){
   if(qLoading&&!myQ)return h+'<p class="none">불러오는 중…</p>';
   if(!myQ||!myQ.length)return h+'<p class="none">아직 보낸 질문이 없어요.<br>할 일을 펼쳐서 ‘질문하기’를 누르거나 위 버튼으로 물어보세요.</p>';
   return h+myQ.map(x=>{const as=ansOf(x),tk=tok(x);return `<div class="qcard"><div class="qh">${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}<span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>${seen.includes(tk)||(as.length===1&&seen.includes(x.id))?'':'<span class="new">새 답변</span>'}`:'<span class="st w">답변 기다리는 중</span>'}</div><p class="qq">${esc(x.q)}</p>${qPhotos(x)}${ansHTML(as)}</div>`}).join('')+'<p class="qnote">질문 목록은 이 브라우저에서 보낸 것만 보여요.</p>'}
- h+=`<div class="faqbar"><select id="faqArea" aria-label="업무 영역"><option value="">전체 영역</option><option value="common"${faqArea==='common'?' selected':''}>공통</option>${FIELDS.map(f=>`<option value="${esc(f.id)}"${faqArea===f.id?' selected':''}>${esc(f.name)}</option>`).join('')}<option value="etc"${faqArea==='etc'?' selected':''}>기타</option></select><input id="faqQ" type="search" placeholder="Q&A 검색" value="${esc(faqText)}"></div>`;
+ h+=`<div class="faqbar"><input id="faqQ" type="search" placeholder="Q&A 검색" value="${esc(faqText)}"></div><div class="flt faqf" role="group" aria-label="업무 영역">${[['','전체'],['common','공통'],...FIELDS.map(f=>[f.id,f.name]),['etc','기타']].map(([k,n])=>`<button data-faqa="${esc(k)}" aria-pressed="${faqArea===k}">${esc(n)}</button>`).join('')}</div>`;
  if(qLoading&&!faq)return h+'<p class="none">불러오는 중…</p>';
  const t=faqText.trim().toLowerCase(),list=(faq||[]).filter(x=>!faqArea||areaOf(x).includes(faqArea)).filter(x=>!t||(x.item+' '+x.q+' '+ansOf(x).map(y=>y.a).join(' ')).toLowerCase().includes(t));
  if(!list.length)return h+`<p class="none">${faq&&faq.length?'찾는 내용이 없어요.':'아직 올라온 Q&amp;A가 없어요.'}</p>`;
- return h+`<p class="faqn">${list.length}개</p>`+list.map(x=>`<div class="qcard"><div class="qh">${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}</div><p class="qq">Q. ${esc(x.q)}</p>${ansHTML(ansOf(x))}</div>`).join('')}
-$('#list').addEventListener('change',e=>{if(e.target.id==='faqArea'){faqArea=e.target.value;render()}});
+ const L2=faqSort==='old'?list.slice().reverse():list;
+ return h+`<div class="faqn2"><p class="faqn">${list.length}개</p><span class="faqs" role="group" aria-label="정렬"><button data-faqs="new" aria-pressed="${faqSort!=='old'}">최신순</button><button data-faqs="old" aria-pressed="${faqSort==='old'}">오래된순</button></span></div>`+L2.map(x=>`<div class="qcard"><div class="qh">${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}</div><p class="qq">Q. ${esc(x.q)}</p>${ansHTML(ansOf(x))}</div>`).join('')}
+$('#list').addEventListener('click',e=>{const a=e.target.closest('[data-faqa]');if(a){faqArea=a.dataset.faqa;render();return}const so=e.target.closest('[data-faqs]');if(so){faqSort=so.dataset.faqs;render()}});
 $('#list').addEventListener('input',e=>{if(e.target.id==='faqQ'){faqText=e.target.value;faqFocus=true;render()}});
 $('#list').addEventListener('focusout',e=>{if(e.target.id==='faqQ')faqFocus=false});
 const qDlg=$('#qDlg');let qItem=null;
