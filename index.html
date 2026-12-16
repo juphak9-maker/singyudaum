@@ -261,7 +261,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  </div>
  <input id="q" type="search" placeholder="할 일·공문 검색 (예: 인증서)">
 </div>
-<p class="note" id="qTip"><span class="ln pc"><i class="ftag sr">선배</i> 표시는 선배들이 미리 적어둔 업무예요.<br><b>마우스 우클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln mo"><i class="ftag sr">선배</i> 표시는 선배들이 미리 적어둔 업무예요.<br><b>길게 누르면</b> 바로 질문할 수 있어요.</span></p>
+<p class="note" id="qTip"><span class="ln pc"><i class="ftag sr">선배</i>가 적어둔 업무는 <b>마우스 우클릭</b>하면 바로 질문할 수 있어요.</span><span class="ln mo"><i class="ftag sr">선배</i>가 적어둔 업무는 <b>길게 눌러</b> 바로 질문할 수 있어요.</span></p>
 
 <style>
 main#list{padding:10px var(--gut) 40px}
@@ -555,7 +555,7 @@ html.splash .meta .mtitle{flex:0 1 auto}
 @media (max-width:400px){.mstart{padding-left:9px;gap:4px;font-size:12px}.mstart input{font-size:12.5px;padding:2px 5px}.meta{gap:8px}}
 .hmstart{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;margin:2px 0;border-radius:12px;background:var(--cream);font-size:14px;font-weight:600;cursor:pointer}.hmstart input{background:var(--wht);border:1px solid var(--line);border-radius:99px;padding:3px 8px;min-height:32px;font:inherit;font-size:13.5px;color:var(--ink)}
 html:not(.splash) h1.tiles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
-#qTip .ftag{margin-right:2px}#qTip .ln{white-space:normal;line-height:1.5;text-overflow:clip}#list>.mhead:first-child{margin-top:0!important}
+#qTip .ftag{margin-right:2px}@media (max-width:359px){#qTip{font-size:12px}}#list>.mhead:first-child{margin-top:0!important}
 .ftag.tm{background:#fff3c4;border-color:#c9a227;color:#6b5200}
 .arow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.arow>label{min-width:0}.arow input,.arow select{min-width:0;width:100%}
 #addDlg .asec[hidden],#addDlg .aopt[hidden],#aDateL[hidden]{display:none!important}
