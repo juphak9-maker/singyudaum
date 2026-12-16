@@ -575,6 +575,12 @@ footer .wrap{gap:6px!important;flex-wrap:nowrap!important}footer .btn{font-size:
 #page .flt{gap:6px}#page .flt button{min-height:34px;padding:3px 12px;font-size:14px}
 
 /* 할 일 제목 줄 간격 맞추기 */
+.tt>span:first-child{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 6px!important;min-width:0}
+.tt>span:first-child>b{display:contents!important}
+.tt>span:first-child>.sub2{order:0;flex:0 0 auto;margin:0!important}
+.tt>span:first-child>b>*{order:1}
+.tt>span:first-child>b>.tx{order:2;flex:1 1 100%!important;min-width:0}
+.item.ok .tt .tx{text-decoration:line-through;color:var(--mut)}
 .tt>span:first-child{display:grid;row-gap:4px;min-width:0}.tt>span:first-child>.sub2{margin:0;line-height:1.4}.tt b{row-gap:4px!important;column-gap:6px}.tt b>:is(.dlb,.ftag,.mvb,.me){margin:0!important}
 /* ===== 움직임: 모두 이즈 아웃 0.2초 ===== */
 :root{--mo:.2s;--me:ease-out}
@@ -1080,9 +1086,9 @@ function todayHTML(){
  return h}
 function monthHTML(){const last=new Date(cm.y,cm.m+1,0).getDate(),bd=byDay(),mx=mineX(),t=todayOff();let n=0,h='';
  for(let d=1;d<=last;d++){const dt=new Date(cm.y,cm.m,d),o=offOf(dt),T=dt.getTime(),g=bd[o];
-  const its=(g?g.items:[]).map(i=>itemHTML(i,i.end?periodText(o,i.end):undefined,false,i.end?dlBadge(dateOf(i.end),dt):''))
+  const td=new Date();td.setHours(0,0,0,0);const its=(g?g.items:[]).map(i=>itemHTML(i,i.end?periodText(o,i.end):undefined,false,i.end?dlBadge(dateOf(i.end),td):''))
    .concat(monthlyAll(dt).filter(x=>x.s.getTime()===T).map(x=>moItem(x,dt)))
-   .concat(mx.filter(m=>(m.dl?mEnd(m):mOff(m))===o).map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),dt):'')));
+   .concat(mx.filter(m=>(m.dl?mEnd(m):mOff(m))===o).map(m=>mineHTML(m,undefined,m.end&&m.end>m.date?dlBadge(parse(m.end),td):'')));
   const hn=HOLIDAYS[toISO(dt)],pd=isPayday(dt);if(!its.length&&!pd)continue;n+=its.length;
   h+=`<section class="day mday${o===t?' istoday':''}"><h2><button type="button" class="mdh" data-mgo="${o}">${fmt(dt)}</button>${o>=0&&o<SPAN?` <small>${o+1}일차</small>`:''}${o===t?' <span class="tag">오늘</span>':''}${hn?` <span class="htag">${esc(hn)}</span>`:''}${pd?' <span class="ptag">급여일</span>':''}</h2>${its.join('')}</section>`}
  return `<div class="mhead"><b>${cm.m+1}월 일정</b><small>${n}개</small></div>`+(h||'<p class="none">이달은 정해진 일이 없어요.</p>')}
