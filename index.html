@@ -80,6 +80,7 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .sch.open{background:var(--cream)}.schmap{display:block;width:100%;height:240px;border:0;border-top:2px solid var(--ink)}
 .chip2.t-k{background:#ffd9d2}.chip2.t-e{background:var(--yel)}.chip2.t-m{background:var(--sky)}.chip2.t-h{background:#cdeedd}
 .flt button small{font-weight:600;opacity:.7}
+.pgadd{margin:0 0 12px;background:var(--yel)}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
 .hmcode{font-size:13px!important;color:var(--mut)!important}.hmadm{color:#7a4fd0!important}
@@ -551,6 +552,12 @@ dialog::backdrop{background:#3a2e2a66}
  <p class="qerr" id="eiErr"></p>
  <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn sm del" id="eiDel">이 할 일 지우기</button><span style="display:flex;gap:8px"><button type="button" class="btn" id="eiCancel">취소</button><button type="submit" class="btn y">확인</button></span></div>
 </form></dialog>
+<dialog id="pgDlg" style="max-width:440px"><form id="pgForm" class="af">
+ <h3 class="jua" id="pgDlgT">추가</h3>
+ <div id="pgFields" style="display:grid;gap:10px"></div>
+ <p class="qerr" id="pgErr"></p>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="pgCancel">취소</button><button type="submit" class="btn y" id="pgSave">저장</button></div>
+</form></dialog>
 <dialog id="codeDlg" style="max-width:420px"><form id="codeForm" class="af">
  <h3 class="jua">내 코드</h3>
  <p style="margin:0;font-size:14px;line-height:1.7">내 업무·체크·내 할 일을 <b>내 코드</b>로 저장해요.<br>창을 닫아도, 다른 PC에서도 그대로 이어져요.</p>
@@ -700,7 +707,7 @@ const KEY='onb-checks-v1',SKEY='onb-start-v1';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEY(k))markDirty()}};
 /* ===== 내 코드: 기록을 구글 시트에 저장해 창을 닫아도, 다른 PC에서도 이어 쓰기 ===== */
 const CODEKEY='onb-code',SYNCT='onb-sync-t';
-const SYNC_KEY=k=>/^onb-/.test(k)&&!/^onb-(cl-v1|code|sync-t|t)$/.test(k);
+const SYNC_KEY=k=>/^onb-/.test(k)&&!/^onb-(cl-v1|pages-v1|code|sync-t|t)$/.test(k);
 const normCode=c=>String(c||'').normalize('NFC').replace(/\s/g,'');
 let ucode=normCode(new URLSearchParams(location.search).get('c'))||normCode((()=>{try{return JSON.parse(localStorage.getItem(CODEKEY)||'""')}catch(e){return ''}})());
 if(ucode){try{localStorage.setItem(CODEKEY,JSON.stringify(ucode))}catch(e){}}
@@ -1188,12 +1195,12 @@ function scDraw(){$('#scCmd').value=scText();$('#scMsg').textContent='';scDlg.qu
 /* ============================================================
    ✏️ 메뉴 페이지 내용 — 여기만 고치면 돼요. (지금은 모두 예시예요)
    ============================================================ */
-const TIPS = [   // 업무 TIP: field는 업무 이름(공통/급여/지출 ...)
+let TIPS = [   // 업무 TIP: field는 업무 이름(공통/급여/지출 ...)
  {field:'공통', title:'공문은 받은 날 바로 담당자 지정부터', body:'접수만 해 두고 잊기 쉬워요. 받은 날 처리 기한을 달력에 같이 적어 두세요.', ex:true},
  {field:'급여', title:'급여 마감 전 변동 사항 모으기', body:'수당·공제 변동은 마감 며칠 전에 한 번에 모아서 확인하면 실수가 줄어요.', ex:true},
  {field:'지출', title:'지출 전에 품의부터', body:'물건을 먼저 사고 품의를 나중에 올리면 안 돼요. 순서를 꼭 지키세요.', ex:true}
 ];
-const DEPTS = [   // 업무별 담당 부서: work 업무, dept 부서, who 담당(선택), tel 전화(선택), note 메모(선택)
+let DEPTS = [   // 업무별 담당 부서: work 업무, dept 부서, who 담당(선택), tel 전화(선택), note 메모(선택)
  {work:'예) 급여·연말정산 문의', dept:'예) ○○과', who:'', tel:'', note:'실제 부서와 전화번호를 넣어 주세요', ex:true},
  {work:'예) 학교회계·지출 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
  {work:'예) 공유재산·시설 문의', dept:'예) ○○과', who:'', tel:'', ex:true},
@@ -1221,6 +1228,28 @@ const FOODS = [   // 고양 맛집: kind 종류, where 위치·거리, memo 한 
  {name:'예) ○○국수', kind:'분식', where:'걸어서 10분', memo:'빨리 먹고 오기 좋아요', url:'', ex:true},
  {name:'예) ○○카페', kind:'카페', where:'바로 앞', memo:'회의 전 커피', url:'', ex:true}
 ];
+/* ---------- 메뉴 페이지: 선배가 추가한 TIP·담당 부서 불러오기 ---------- */
+const PGKEY='onb-pages-v1';
+function applyPages(j){if(!j)return;if(Array.isArray(j.tips)&&j.tips.length)TIPS=j.tips;if(Array.isArray(j.depts)&&j.depts.length)DEPTS=j.depts}
+try{applyPages(JSON.parse(localStorage.getItem(PGKEY)||'null'))}catch(e){}
+const isAdm=()=>{try{return !!sessionStorage.getItem('sgd-admin-pw')||(!!ucode&&sessionStorage.getItem('onb-admin')===ucode)}catch(e){return false}};
+const admPw=()=>{try{return sessionStorage.getItem('sgd-admin-pw')||ucode}catch(e){return ucode}};
+async function loadPages(){if(!API_URL)return;try{const j=await api({action:'pages'});applyPages(j);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts}))}catch(e){}if(page==='tip'||page==='dept')drawPage()}catch(e){}}
+const PFORM={tip:{t:'업무 TIP',f:[['field','업무','field'],['title','제목'],['body','내용','area']]},
+ dept:{t:'업무별 담당 부서',f:[['work','업무 (예: 급여·연말정산 문의)'],['dept','담당 부서'],['who','담당자 (선택)'],['tel','전화 (선택)'],['note','메모 (선택)','area']]}};
+let pgEdit=null;const pgDlg=$('#pgDlg');
+function openPg(tab,row){pgEdit={tab,id:row&&row.id&&!row.ex?row.id:''};const c=PFORM[tab];$('#pgDlgT').textContent=c.t+(pgEdit.id?' 고치기':' 추가');$('#pgErr').textContent='';
+ const fo=['공통',...FIELDS.map(f=>f.name)];
+ $('#pgFields').innerHTML=c.f.map(([k,l,ty])=>{const v=esc(row&&!row.ex?row[k]||'':'');return `<label>${esc(l)}${ty==='field'?`<select data-pk="${k}">${fo.map(o=>`<option${(row&&row[k]===o)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea data-pk="${k}" rows="4" maxlength="2000">${v}</textarea>`:`<input data-pk="${k}" maxlength="200" value="${v}">`}</label>`}).join('');
+ try{pgDlg.showModal()}catch(e){}}
+$('#pgCancel').addEventListener('click',()=>pgDlg.close());
+$('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const f={};$('#pgFields').querySelectorAll('[data-pk]').forEach(x=>f[x.dataset.pk]=x.value.trim());
+ const req=PFORM[pgEdit.tab].f.slice(0,2).map(x=>x[0]);if(req.some(k=>!f[k])){$('#pgErr').textContent=PFORM[pgEdit.tab].f[1][1]+' 칸을 채워 주세요';return}
+ $('#pgSave').disabled=true;try{const j=await api({action:'psave',pw:admPw(),tab:pgEdit.tab,id:pgEdit.id,f,by:ucode||'관리자'});applyPages(j);if(pgEdit.tab==='tip'&&!j.tips.length)TIPS=[];if(pgEdit.tab==='dept'&&!j.depts.length)DEPTS=[];try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts}))}catch(x){}pgDlg.close();drawPage();toast('저장했어요. 모든 신규 화면에 보여요')}
+ catch(err){$('#pgErr').textContent=err.message}$('#pgSave').disabled=false});
+async function delPg(tab,id){if(!confirm('지울까요? 모든 신규 화면에서 사라져요.'))return;try{const j=await api({action:'pdel',pw:admPw(),tab,id});TIPS=j.tips.length?j.tips:(tab==='tip'?[]:TIPS);DEPTS=j.depts.length?j.depts:(tab==='dept'?[]:DEPTS);try{localStorage.setItem(PGKEY,JSON.stringify({tips:j.tips,depts:j.depts}))}catch(x){}drawPage();toast('지웠어요')}catch(e){toast('지우지 못했어요: '+e.message)}}
+const admBtns=(tab,x)=>isAdm()&&x.id&&!x.ex?`<span class="pgadm"><button class="lnk" data-pged="${tab}:${esc(x.id)}">고치기</button><button class="lnk" data-pgdel="${tab}:${esc(x.id)}">지우기</button></span>`:'';
+const addBtn2=(tab,l)=>isAdm()?`<button class="btn sm pgadd" data-pgadd="${tab}">+ ${l} 추가</button>`:'';
 /* ---------- 메뉴 페이지 ---------- */
 const PAGES={home:'업무 일정',tip:'업무 TIP',dept:'고양교육지원청 업무별 담당 부서',map:'고양교육지원청 배치도',school:'고양 관내 공립학교',food:'고양 맛집'};
 let page='home',pgQ='',pgF='',pgFloor=0,pgKind='',scT='',scG='',scB=false,scOpen=null;
@@ -1232,7 +1261,8 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
  if(page==='tip'){const fs=[...new Set(TIPS.map(t=>t.field||'공통'))];
   h=pgHead('선배들이 알려 주는 업무 요령이에요.')+`<div class="pgbar"><select data-pgf aria-label="업무"><option value="">전체 업무</option>${fs.map(f=>`<option${pgF===f?' selected':''}>${esc(f)}</option>`).join('')}</select><input type="search" data-pgq placeholder="TIP 검색" value="${esc(pgQ)}"></div>`;
   const L=TIPS.filter(t=>(!pgF||(t.field||'공통')===pgF)&&(!q||(t.title+' '+t.body).toLowerCase().includes(q)));
-  h+=L.length?L.map(t=>`<div class="card2"><h3><span class="chip2">${esc(t.field||'공통')}</span>${esc(t.title)}${exTag(t)}</h3><p>${esc(t.body||'')}</p></div>`).join(''):'<p class="empty2">찾는 TIP이 없어요.</p>'}
+  h+=addBtn2('tip','TIP');
+  h+=L.length?L.map(t=>`<div class="card2"><h3><span class="chip2">${esc(t.field||'공통')}</span>${esc(t.title)}${exTag(t)}</h3><p>${esc(t.body||'')}</p>${admBtns('tip',t)}</div>`).join(''):'<p class="empty2">찾는 TIP이 없어요.</p>'}
  else if(page==='dept'){h=pgHead('어떤 일을 어느 부서에 물어보면 되는지 찾아보세요.')+`<div class="pgbar"><input type="search" data-pgq placeholder="업무나 부서 검색 (예: 급여)" value="${esc(pgQ)}"></div>`;
   const L=DEPTS.filter(d=>!q||(d.work+' '+d.dept+' '+(d.who||'')+' '+(d.note||'')).toLowerCase().includes(q));
   const OL=ORG.map(b=>({...b,deps:b.deps.filter(d=>!q||d[0].includes(q)||b.name.includes(q))})).filter(b=>b.deps.length);
@@ -1240,7 +1270,8 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
    <div class="orgtop">교육장</div>${OL.map(b=>`<div class="orgb"><a class="orgbn" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a><div class="orgd">${b.deps.map(d=>`<a href="${GO+d[1]}" target="_blank" rel="noopener">${esc(d[0])}</a>`).join('')}</div></div>`).join('')}
    <p class="orgn">과를 누르면 홈페이지에서 그 과의 업무·전화번호가 열려요.<br>대표전화 <a href="tel:${ORG_TEL}">${ORG_TEL}</a></p></section>
    <h3 class="sh" style="margin-top:22px">업무별로 찾기</h3>`;
-  h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}</td><td>${esc(d.dept)}${d.who?`<small>${esc(d.who)}</small>`:''}</td><td>${d.tel?`<a href="tel:${esc(d.tel)}">${esc(d.tel)}</a>`:'-'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
+  h+=addBtn2('dept','업무');
+  h+=L.length?`<table class="dtab"><thead><tr><th>업무</th><th>담당 부서</th><th>연락처</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.work)}${exTag(d)}${d.note?`<small>${esc(d.note)}</small>`:''}${admBtns('dept',d)}</td><td>${esc(d.dept)}${d.who?`<small>${esc(d.who)}</small>`:''}</td><td>${d.tel?`<a href="tel:${esc(d.tel)}">${esc(d.tel)}</a>`:'-'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty2">찾는 업무가 없어요.</p>'}
  else if(page==='map'){const f=FLOORS[pgFloor]||FLOORS[0];
   h=pgHead('층을 골라 사무실 위치를 확인하세요.')+`<div class="flt">${FLOORS.map((x,i)=>`<button data-floor="${i}" aria-pressed="${i===pgFloor}">${esc(x.name)}</button>`).join('')}</div>`;
   h+=f?`<div class="fmap">${f.img?`<img src="${esc(f.img)}" alt="${esc(f.name)} 배치도">`:''}${f.rooms&&f.rooms.length?`<div class="rooms"${f.img?' style="margin-top:10px"':''}>${f.rooms.map(r=>`<div class="room"><b>${esc(r.name)}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</div>`).join('')}</div>`:''}${f.ex?'<p class="pgs" style="margin:10px 0 0">지금은 예시예요. 실제 배치도를 넣어 주세요.</p>':''}</div>`:'<p class="empty2">배치도를 준비하고 있어요.</p>'}
@@ -1264,7 +1295,7 @@ function goPage(p){page=PAGES[p]?p:'home';pgQ='';pgF='';pgKind='';document.docum
  if(page!=='home')drawPage();else render();window.scrollTo({top:0})}
 $('#page').addEventListener('input',e=>{if(e.target.matches('[data-pgq]')){pgQ=e.target.value;const pos=e.target.selectionStart;drawPage();const n=$('#page [data-pgq]');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
 $('#page').addEventListener('change',e=>{if(e.target.matches('[data-pgf]')){pgF=e.target.value;drawPage()}if(e.target.matches('[data-scg]')){scG=e.target.value;drawPage()}if(e.target.matches('[data-scb]')){scB=e.target.checked;drawPage()}});
-$('#page').addEventListener('click',e=>{const st=e.target.closest('[data-sct]');if(st){scT=st.dataset.sct;drawPage();return}const sc=e.target.closest('[data-sch]');if(sc){scOpen=scOpen===sc.dataset.sch?null:sc.dataset.sch;drawPage();const c=$('#page .sch.open');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}const f=e.target.closest('[data-floor]');if(f){pgFloor=+f.dataset.floor;drawPage();return}const k=e.target.closest('[data-kind]');if(k){pgKind=k.dataset.kind;drawPage();return}const b=e.target.closest('[data-pg]');if(b)goPage(b.dataset.pg)});
+$('#page').addEventListener('click',e=>{const pa=e.target.closest('[data-pgadd]');if(pa){openPg(pa.dataset.pgadd,null);return}const pe=e.target.closest('[data-pged]');if(pe){const [t,id]=pe.dataset.pged.split(':');openPg(t,(t==='tip'?TIPS:DEPTS).find(x=>x.id===id));return}const pd=e.target.closest('[data-pgdel]');if(pd){const [t,id]=pd.dataset.pgdel.split(':');delPg(t,id);return}const st=e.target.closest('[data-sct]');if(st){scT=st.dataset.sct;drawPage();return}const sc=e.target.closest('[data-sch]');if(sc){scOpen=scOpen===sc.dataset.sch?null:sc.dataset.sch;drawPage();const c=$('#page .sch.open');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}const f=e.target.closest('[data-floor]');if(f){pgFloor=+f.dataset.floor;drawPage();return}const k=e.target.closest('[data-kind]');if(k){pgKind=k.dataset.kind;drawPage();return}const b=e.target.closest('[data-pg]');if(b)goPage(b.dataset.pg)});
 /* 오른쪽 위 메뉴 */
 {const hb=$('#hamb'),hm=$('#hmenu');
  const close=()=>{hm.hidden=true;hb.setAttribute('aria-expanded','false')};
@@ -1387,6 +1418,7 @@ if(!EDIT&&!document.documentElement.classList.contains('splash')){
  else setTimeout(()=>openCode(false),300)}
 render();
 maybeParty();
+if(!EDIT)loadPages();
 if(API_URL&&!EDIT)api({action:'checklist'}).then(j=>{const a=applyChecklist(j.list),b=applyMonthly(j.monthly);if(a||b){try{localStorage.setItem(CLKEY,JSON.stringify({list:j.list,monthly:j.monthly}))}catch(e){}sel=null;drawFields();render()}}).catch(()=>{});
 }
 </script>
