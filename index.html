@@ -93,6 +93,7 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .pgadd{margin:0 0 12px;background:var(--yel)!important}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
+.hmpip{background:var(--sky)!important;margin-bottom:2px}
 .hmcode{font-size:13px!important;color:var(--mut)!important}.hmadm,.hmadm2{color:#7a4fd0!important}
 #edBar #edExit{background:var(--sky);color:var(--ink)}
 .hmc{font-size:12px;background:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:0 7px}.hmc:empty{display:none}
@@ -128,6 +129,8 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
  <svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(90px,10vw,190px);left:9%;top:20%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(70px,8vw,150px);right:11%;top:12%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg><svg class="cloud" viewBox="0 0 120 50" aria-hidden="true" style="width:clamp(60px,6vw,120px);left:31%;top:7%"><path d="M18 46H100A14 14 0 0 0 96 19A18 18 0 0 0 62 12A20 20 0 0 0 26 20A13 13 0 0 0 18 46Z" fill="#fff" stroke="#3a2e2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
  <div class="wrap meta"><span>교육행정연구회 신규다움</span><button type="button" class="hamb" id="hamb" aria-label="메뉴" aria-expanded="false" aria-controls="hmenu"><i></i><i></i><i></i></button></div>
  <nav class="hmenu" id="hmenu" hidden aria-label="메뉴">
+  <button type="button" data-pip class="hmpip">📌 다른 창 위에 띄우기</button>
+  <hr>
   <button type="button" data-pg="home">업무 일정</button>
   <button type="button" data-pg="tip">업무 TIP</button>
   <button type="button" data-pg="dept">고양교육지원청 업무별 담당 부서</button>
@@ -912,7 +915,39 @@ function dayHTML(o){const g=byDay()[o],ms=mineOn(o),hn=HOLIDAYS[toISO(dateOf(o))
  if(hn)h=h.replace('</h2>',` <span class="htag">${esc(hn)}</span></h2>`);
  if(isPayday(dateOf(o)))h=h.replace('</h2>',' <span class="ptag">급여일</span></h2>');
  return h.replace(/<\/section>$/,addBtn(o)+'</section>')}
-function render(){
+/* ===== 다른 창 위에 띄우기 (Edge·Chrome의 '항상 위' 작은 창) ===== */
+let pipWin=null,pipOp=1;
+async function openPip(){
+ if(!('documentPictureInPicture' in window)){toast('이 브라우저는 지원하지 않아요. 최신 Edge나 Chrome에서 열어 주세요');return}
+ if(pipWin&&!pipWin.closed){pipWin.focus();return}
+ try{pipWin=await documentPictureInPicture.requestWindow({width:340,height:460})}catch(e){toast('작은 창을 열지 못했어요');return}
+ const d=pipWin.document;d.title='신규다움 · 오늘 할 일';
+ document.querySelectorAll('style,link[rel=stylesheet]').forEach(n=>d.head.appendChild(n.cloneNode(true)));
+ const st=d.createElement('style');st.textContent=`body{margin:0;background:var(--cream);font-family:'Noto Sans KR',sans-serif;color:var(--ink);transition:opacity .2s}
+ .pw{padding:10px 12px 14px}.ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ph b{font-family:'Jua';font-weight:400;font-size:20px}.ph small{color:var(--mut);font-weight:600;font-size:12px}
+ .pop{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--mut)}.pop input{width:70px}
+ .pr{display:flex;align-items:center;gap:8px;background:var(--wht);border:2px solid var(--ink);border-radius:12px;padding:7px 10px;margin-bottom:6px;font-size:14px;font-weight:600}
+ .pr.ok{opacity:.5}.pr.ok span{text-decoration:line-through}.pck{flex:0 0 auto;width:22px;height:22px;border:2px solid var(--ink);border-radius:7px;background:var(--wht);cursor:pointer;display:grid;place-items:center;font-weight:800;padding:0}.pr.ok .pck{background:var(--yel)}
+ .ps{font-size:12px;font-weight:700;color:#c0392b;margin:10px 2px 4px}.pn{color:var(--mut);font-size:13px;font-weight:600;text-align:center;padding:16px 0}
+ .pt{font-size:11px;color:var(--mut);font-weight:600;margin-left:auto;white-space:nowrap}`;
+ d.head.appendChild(st);d.body.innerHTML='<div class="pw" id="pw"></div>';
+ d.body.addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){const id=c.dataset.ck;checks[id]=!checks[id];if(!checks[id])delete checks[id];ls.set(KEY,checks);render();return}
+  const m=e.target.closest('[data-mck]');if(m){const [bid,yr]=m.dataset.mck.split('@');const x=mine.find(v=>v.id===bid);if(x){if(yr){const y=+yr;x.doneY=(x.doneY||[]).includes(y)?x.doneY.filter(v=>v!==y):[...(x.doneY||[]),y]}else x.done=!x.done;saveMine();render()}}});
+ pipWin.addEventListener('pagehide',()=>{pipWin=null});
+ drawPip()}
+function drawPip(){if(!pipWin||pipWin.closed)return;const d=pipWin.document,el=d.getElementById('pw');if(!el)return;
+ const o=Math.max(0,todayOff()),g=VD().find(x=>x.day===o);
+ const row=(id,title,ok,mk,tag)=>`<div class="pr${ok?' ok':''}"><button class="pck" ${mk?'data-mck':'data-ck'}="${esc(id)}" aria-label="${esc(title)} ${ok?'완료 취소':'완료'}">${ok?'✓':''}</button><span>${esc(title)}</span>${tag?`<em class="pt">${esc(tag)}</em>`:''}</div>`;
+ let h=`<div class="ph"><b>오늘 할 일</b><small>${fmt(dateOf(o))}</small></div>`,n=0;
+ if(g)g.items.forEach(i=>{h+=row(i.id,i.title,!!checks[i.id]);n++});
+ spanOn(o).forEach(i=>{h+=row(i.id,i.title,!!checks[i.id],false,'~'+fmt(dateOf(i.end)).replace(/\(.\)/,''));n++});
+ monthlyOn(dateOf(o)).forEach(i=>{h+=row(i.id,i.title,!!checks[i.id],false,'매월');n++});
+ mineOn(o).forEach(m=>{h+=row(m.id,m.title,!!m.done,true,'내 할 일');n++});
+ if(!n)h+='<p class="pn">오늘은 정해진 일이 없어요.</p>';
+ const late=VD().filter(x=>x.day<o).flatMap(x=>x.items).filter(i=>!checks[i.id]&&!(i.end&&i.end>=o));
+ if(late.length)h+=`<p class="ps">아직 못 한 일 ${late.length}개</p>`+late.slice(0,8).map(i=>row(i.id,i.title,false)).join('');
+ el.innerHTML=h}
+function render(){if(pipWin)setTimeout(drawPip,0);
  const all=VD().flatMap(g=>g.items),done=all.filter(i=>checks[i.id]).length,p=all.length?Math.round(done/all.length*100):0;
  $('#pct').textContent=p+'%';$('#cnt').textContent=done+' / '+all.length;$('#barFill').style.width=p+'%';
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
@@ -1345,7 +1380,7 @@ $('#page').addEventListener('click',e=>{const ftb=e.target.closest('[data-ftag]'
  hb.addEventListener('click',e=>{e.stopPropagation();const op=hm.hidden;hm.hidden=!op;hb.setAttribute('aria-expanded',String(op));if(op)hm.querySelector('button').focus()});
  document.addEventListener('click',e=>{if(!hm.hidden&&!hm.contains(e.target))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hm.hidden){close();hb.focus()}});
- hm.addEventListener('click',e=>{const ad=e.target.closest('[data-adm]');if(ad){close();if(ad.dataset.adm==='exit'){$('#edExit').click();return}if(ad.dataset.adm==='edit'){const u=new URL(location.href);u.searchParams.set('edit','1');if(ucode)u.searchParams.set('c',ucode);u.hash='app';location.href=u.toString()}else window.open('./admin.html','_blank');return}if(e.target.closest('[data-code]')){close();openCode(true);return}const b=e.target.closest('[data-pg]');if(!b)return;close();goPage(b.dataset.pg)})}
+ hm.addEventListener('click',e=>{if(e.target.closest('[data-pip]')){close();openPip();return}const ad=e.target.closest('[data-adm]');if(ad){close();if(ad.dataset.adm==='exit'){$('#edExit').click();return}if(ad.dataset.adm==='edit'){const u=new URL(location.href);u.searchParams.set('edit','1');if(ucode)u.searchParams.set('c',ucode);u.hash='app';location.href=u.toString()}else window.open('./admin.html','_blank');return}if(e.target.closest('[data-code]')){close();openCode(true);return}const b=e.target.closest('[data-pg]');if(!b)return;close();goPage(b.dataset.pg)})}
 document.querySelectorAll('.sc-open').forEach(b=>b.addEventListener('click',()=>{scDraw();try{scDlg.showModal()}catch(e){}}));
 scDlg.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;scDraw()}});
 $('#scCopy').addEventListener('click',async()=>{const t=$('#scCmd');try{await navigator.clipboard.writeText(t.value);$('#scMsg').textContent='복사했어요! 이제 2번으로 가세요.'}catch(e){t.focus();t.select();$('#scMsg').textContent='글자가 선택됐어요. Ctrl+C로 복사하세요.'}});
