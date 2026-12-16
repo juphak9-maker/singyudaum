@@ -357,7 +357,7 @@ html.editing .bar2{top:var(--edh,52px)}
 .dl span{font-size:13px;font-weight:600;color:var(--mut)}
 .dl em{font-style:normal}.hn2{color:#d4553f}.pd2{color:#22704f}
 .back{display:block;margin:6px auto 10px;border:0;background:none;color:var(--mut);text-decoration:underline;font-weight:600;font-size:14px;cursor:pointer;min-height:36px}
-.att>.qwarn{flex-basis:100%}.att{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border:1.5px dashed #d8c4a6;border-radius:12px;background:var(--cream)}
+.att>.qwarn{flex-basis:100%}.piidlg{max-width:440px}.piidlg h3{margin:0 0 6px;font-family:'Jua';font-weight:400;font-size:20px;color:#b8432f}.piisub{margin:0 0 8px;font-size:14px;line-height:1.5}.piidlg ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.6;max-height:40vh;overflow:auto}.piidlg small{color:var(--mut)}.piinote{margin:0 0 12px;font-size:12px;color:var(--mut);line-height:1.5}.piibtn{display:flex;gap:8px;justify-content:flex-end}.att{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border:1.5px dashed #d8c4a6;border-radius:12px;background:var(--cream)}
 .att.drag{border-color:var(--line);background:var(--sky)}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs:empty{display:none}
 .th{position:relative;width:64px;height:64px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
@@ -1010,6 +1010,7 @@ $('#hFile').addEventListener('change',e=>{for(const f of e.target.files){if(f.si
 $('#hFiles').addEventListener('click',e=>{const b=e.target.closest('[data-hrm]');if(!b)return;const f=hPend.splice(+b.dataset.hrm,1)[0];if(f&&!f.blob)hDrop.push(f.id);drawHFiles()});
 function openHn(it){hnItem=it;const hd=handOf(it)||{text:'',files:[]};hPend=hd.files.map(f=>({...f}));hDrop=[];drawHFiles();$('#hnCtx').textContent='업무: '+it.title;$('#hnText').value=hd.text;$('#hnPath').value=hd.path||'';try{hnDlg.showModal()}catch(e){}setTimeout(()=>$('#hnText').focus(),50)}
 $('#hnForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#hnText').value.trim(),pth=cleanPath($('#hnPath').value),k=baseId(hnItem.id);
+ if(!await piiGate([{label:'메모',text:t}],hPend.filter(f=>f.blob)))return;
  try{for(const f of hPend)if(f.blob)await fPut(f.id,f.blob)}catch(err){toast('파일을 저장하지 못했어요');return}
  hDrop.forEach(fDel);const files=hPend.map(f=>({id:f.id,name:f.name,size:f.size,type:f.type}));
  if(t||files.length||pth)hnotes[k]={title:hnItem.title,text:t,files,path:pth};else delete hnotes[k];ls.set(HKEY,hnotes);hnDlg.close();render();toast('저장했어요. 인수인계 파일에 담겨요')});
@@ -1028,6 +1029,10 @@ async function packFiles(fs,withF){const out=[];if(!withF)return out;for(const f
 async function unpackFiles(fs){const out=[];let fail=0;for(const f of fs||[]){try{const bin=atob(f.data||''),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await fPut(fid,new Blob([u],{type:f.type||''}));out.push({id:fid,name:f.name,size:f.size||u.length,type:f.type||''})}catch(e){fail++}}return [out,fail]}
 $('#hoExport').addEventListener('click',async()=>{const btn=$('#hoExport');btn.disabled=true;btn.textContent='만드는 중…';miss=0;
  try{const withF=$('#hoFiles').checked,ms=[],notes={};
+  {const parts=[],fl=[];for(const m of mine){if(m.from&&!m.hand)continue;parts.push({label:'할 일 「'+m.title+'」',text:[m.title,m.from?'':m.memo,m.hand].filter(Boolean).join('\n')});if(withF&&!m.from)for(const f of m.files||[])fl.push(f)}
+   for(const v of Object.values(hnotes)){if(v&&v.text)parts.push({label:'메모 「'+(v.title||'')+'」',text:v.text});if(withF&&v)for(const f of v.files||[])fl.push(f)}
+   const blobs=[];for(const f of fl){if(!PII.kind(f.name))continue;try{const b=await fGet(f.id);if(b)blobs.push({name:f.name,blob:b})}catch(x){}}
+   if(!await piiGate(parts,blobs,'그래도 만들기')){btn.disabled=false;btn.textContent='인수인계 파일 만들기';return}}
   // 내가 직접 추가한 할 일만 (전임자에게 받은 것은 내가 남긴 말·파일이 있을 때만)
   for(const m of mine){if(m.from&&!m.hand)continue;ms.push({yearly:!!m.yearly,rep:repOf(m),dl:!!m.dl,time:m.time||'',field:m.field||'',title:m.title,date:m.date,end:m.end||'',memo:m.from?'':(m.memo||''),path:m.path||'',hand:m.hand||'',files:m.from?[]:await packFiles(m.files,withF)})}
   for(const [k,v] of Object.entries(hnotes)){if(!v||!(v.text||v.path||(v.files||[]).length))continue;notes[k]={title:v.title||'',text:v.text||'',path:v.path||'',files:await packFiles(v.files,withF)}}
@@ -1215,6 +1220,7 @@ let endPre=false;function setAmode(md){if(md==='dl'&&amode!=='dl')endPre=!$('#aE
 document.addEventListener('click',e=>{const b=e.target.closest('[data-amode]');if(!b)return;setAmode(b.dataset.amode);if(b.dataset.amode==='dl'&&!$('#aEnd').value)$('#aEnd').value=$('#aDate').value||'';(b.dataset.amode==='dl'?$('#aEnd'):$('#aDate')).focus()});
 function openAdd(date,m){aFieldOpts(m?(m.field||''):(myFields&&myFields.length===1&&myFields[0]!=='none'?myFields[0]:''));editId=m?m.id:null;mPend=m&&m.files?m.files.map(f=>({...f})):[];mDrop=[];drawMFiles();$('#aHd').textContent=m?'내 할 일 수정':'내 할 일 추가';$('#aDate').value=m?m.date:date;$('#aTitle').value=m?m.title:'';$('#aMemo').value=m?(m.memo||''):'';$('#aHand').value=m?(m.hand||''):'';$('#aPath').value=m?(m.path||''):'';$('#aTime').value=m?(m.time||''):'';$('#aRep').value=m?repOf(m):'';$('#aEnd').value=m?(m.end||''):'';amode='day';aOpen('aEndBox',false);setAmode(m&&m.dl?'dl':'day');if(m&&m.dl)$('#aEnd').value=m.end||m.date;aAuto();try{addDlg.showModal()}catch(e){}setTimeout(()=>$('#aTitle').focus(),50)}
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#aTitle').value.trim(),dl=amode==='dl';let date=$('#aDate').value,end=$('#aEnd').value;if(dl){if(!end){toast('마감일을 골라 주세요');return}const td=toISO(new Date());date=end>td?td:end}if(!title||!date)return;if(end&&end<date){toast('마감일은 시작 날짜보다 뒤여야 해요');return}if(end===date)end='';
+ if(!await piiGate([{label:'할 일',text:title},{label:'메모',text:$('#aMemo').value},{label:'후임에게 남기는 말',text:$('#aHand').value}],mPend.filter(f=>f.blob)))return;
  try{for(const f of mPend)if(f.blob)await fPut(f.id,f.blob)}catch(err){toast('파일을 저장하지 못했어요. 이 브라우저는 파일 저장을 지원하지 않을 수 있어요');return}
  mDrop.forEach(fDel);const files=mPend.map(f=>({id:f.id,name:f.name,size:f.size,type:f.type}));
  if(editId){const m=mine.find(x=>x.id===editId);if(m){m.title=title;m.date=date;m.end=end;m.memo=$('#aMemo').value.trim();m.dl=dl;m.time=$('#aTime').value||'';m.path=cleanPath($('#aPath').value);m.hand=$('#aHand').value.trim();m.files=files;m.rep=$('#aRep').value;m.yearly=m.rep==='year';m.field=$('#aField').value}}
@@ -1300,6 +1306,47 @@ nlCard.addEventListener('click',e=>{const b=e.target.closest('[data-nl]');if(!b)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#nlForm').hidden&&!document.querySelector('dialog[open]'))nlToggle(false)});
 document.addEventListener('pointerdown',e=>{if(!nlCard.hidden&&!e.target.closest('footer'))nlHide()});
 
+/* ---------- 개인정보 1차 확인 (글 + 엑셀·워드·텍스트 파일) ---------- */
+const PII={
+ rules:[
+  ['주민·외국인등록번호',/(?<![\d])(\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\s?[-–]?\s?([1-8])\d{6}(?![\d])/g],
+  ['카드번호',/(?<![\d])\d{4}[- ]\d{4}[- ]\d{4}[- ]\d{4}(?![\d])/g],
+  ['휴대폰 번호',/(?<![\d])01[016789][-. ]?\d{3,4}[-. ]?\d{4}(?![\d])/g],
+  ['계좌번호',/(?<![\d-])[1-9]\d{1,5}-\d{2,6}-\d{2,7}(?:-\d{1,3})?(?![\d-])/g],
+  ['개인 이메일',/[\w.+-]+@(?:naver\.com|gmail\.com|daum\.net|hanmail\.net|kakao\.com|nate\.com|hotmail\.com|outlook\.com|icloud\.com)/gi]
+ ],
+ mask(s){return /@/.test(s)?s.replace(/^([\w.+-]{1,2})[\w.+-]*@/,'$1***@'):s.replace(/\d/g,(d,i)=>i<3?d:'*')},
+ scan(text){const out={};if(!text)return out;const t=String(text);
+  for(const [nm,re] of this.rules){re.lastIndex=0;let m;while((m=re.exec(t))){const v=m[0];
+   if(nm==='계좌번호'){const dg=v.replace(/\D/g,'');if(dg.length<10||dg.length>16||/^\d{3}-\d{2}-\d{5}$/.test(v)||/^(19|20)\d{2}-\d{1,2}-\d{1,2}$/.test(v))continue}
+   (out[nm]=out[nm]||[]).push(v)}}
+  return out},
+ async inflate(u8){const ds=new DecompressionStream('deflate-raw');const s=new Blob([u8]).stream().pipeThrough(ds);return new Uint8Array(await new Response(s).arrayBuffer())},
+ async zipText(buf,want){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)return '';
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true),txt='';const dec=new TextDecoder();
+  for(let k=0;k<n&&p+46<=u.length;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+   const name=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(!want.test(name))continue;
+   const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),st=lo+30+ln+lx,raw=u.subarray(st,st+csz);
+   try{const d=meth===0?raw:meth===8?await this.inflate(raw):null;if(d)txt+=' '+dec.decode(d).replace(/<\/(w:p|row|a:p)>/g,'\n').replace(/<[^>]+>/g,' ')}catch(x){}
+   if(txt.length>3e6)break}
+  return txt.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')},
+ kind(name){const x=(String(name).split('.').pop()||'').toLowerCase();return /^(txt|csv|tsv|md|json|log)$/.test(x)?'text':/^(xlsx|xlsm)$/.test(x)?'xlsx':/^docx$/.test(x)?'docx':/^pptx$/.test(x)?'pptx':''},
+ async fileText(blob,name){const k=this.kind(name);if(!k||!blob)return null;try{const buf=await blob.arrayBuffer();
+  if(k==='text'){let s=new TextDecoder('utf-8').decode(buf);if((s.match(/�/g)||[]).length>3){try{s=new TextDecoder('euc-kr').decode(buf)}catch(x){}}return s}
+  if(typeof DecompressionStream==='undefined')return null;
+  return await this.zipText(buf,k==='xlsx'?/^xl\/(sharedStrings\.xml|worksheets\/[^/]+\.xml)$/:k==='docx'?/^word\/(document|header\d*|footer\d*)\.xml$/:/^ppt\/slides\/slide\d+\.xml$/)}catch(x){return null}},
+ /* parts: [{label,text}] , files:[{name,blob}] → [{label,hits:{종류:[값]}}] */
+ async check(parts,files){const res=[];for(const p of parts||[]){const h=this.scan(p.text);if(Object.keys(h).length)res.push({label:p.label,hits:h})}
+  for(const f of files||[]){const t=await this.fileText(f.blob,f.name);if(t){const h=this.scan(t);if(Object.keys(h).length)res.push({label:'파일 「'+f.name+'」',hits:h})}}
+  return res},
+ e(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
+ html(res){const esc=x=>this.e(x);return res.map(r=>`<li><b>${esc(r.label)}</b> — ${Object.entries(r.hits).map(([k,v])=>`${esc(k)} ${v.length}건 <small>(${esc(PII.mask(v[0]))})</small>`).join(', ')}</li>`).join('')},
+ ask(res,okLabel){return new Promise(ok=>{let d=document.getElementById('piiDlg');if(!d){d=document.createElement('dialog');d.id='piiDlg';d.className='piidlg';d.innerHTML='<h3>개인정보로 보이는 내용이 있어요</h3><p class="piisub">아래 내용이 정말 필요한지 확인해 주세요. 꼭 필요하면 가리거나 지운 뒤 올려 주세요.</p><ul id="piiList"></ul><p class="piinote">숫자 모양으로만 찾는 1차 확인이에요. 이름·주소나 사진·한글(hwp)·PDF 안의 내용은 직접 확인해 주세요.</p><div class="piibtn"><button type="button" class="btn" id="piiGo"></button><button type="button" class="btn y" id="piiFix">고칠게요</button></div>';document.body.appendChild(d)}
+  d.querySelector('#piiList').innerHTML=this.html(res);d.querySelector('#piiGo').textContent=okLabel||'그래도 저장';
+  const done=v=>{d.onclose=null;try{d.close()}catch(x){}ok(v)};d.querySelector('#piiGo').onclick=()=>done(true);d.querySelector('#piiFix').onclick=()=>done(false);d.onclose=()=>ok(false);d.oncancel=()=>{};
+  try{d.showModal()}catch(x){ok(window.confirm('개인정보로 보이는 내용이 있어요. 그래도 진행할까요?'))}})}
+};
+async function piiGate(parts,files,okLabel){try{const r=await PII.check(parts,files);if(!r.length)return true;return await PII.ask(r,okLabel)}catch(e){return true}}
 let askFn=null;const dlg=$('#dlg');
 function ask(text,fn){$('#dlgText').textContent=text;askFn=fn;try{dlg.showModal()}catch(e){}}
 $('#list').addEventListener('click',e=>{
@@ -1527,7 +1574,7 @@ qDlg.addEventListener('paste',e=>{const fs=[...(e.clipboardData||{}).items||[]].
 const att=$('#att');['dragenter','dragover'].forEach(t=>att.addEventListener(t,e=>{e.preventDefault();att.classList.add('drag')}));
 ['dragleave','drop'].forEach(t=>att.addEventListener(t,e=>{e.preventDefault();att.classList.remove('drag')}));
 att.addEventListener('drop',e=>addFiles([...(e.dataTransfer||{}).files||[]]));
-$('#qForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#qText').value.trim();if(!q||!API_URL)return;
+$('#qForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#qText').value.trim();if(!q||!API_URL)return;if(!await piiGate([{label:'질문',text:q}],[],'그래도 보내기'))return;
  try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(err){}
  const b=$('#qSend');b.disabled=true;b.textContent='보내는 중…';$('#qErr').textContent='';
  try{const res=await api({action:'ask',key:qkey,itemId:qItem?qItem.id:(qField?'field:'+qField:''),item:qItem?qItem.title+(qRef?' · '+qRef:''):qFieldLabel(),question:q,images:qImgs.map(x=>({type:x.type,data:x.data}))});const hadImg=qImgs.length>0;qImgs=[];qDlg.close();toast(res.photoErr&&hadImg?'질문은 보냈지만 사진은 저장되지 못했어요. 관리자에게 알려 주세요.':'질문을 보냈어요! 답변이 오면 ‘질문’ 탭에 숫자로 알려 드려요.');loadMine()}

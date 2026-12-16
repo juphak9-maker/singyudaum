@@ -19,6 +19,7 @@ button,input,textarea{font:inherit;color:inherit}
 .btn.y{background:var(--yel)}.btn.sm{min-height:38px;padding:4px 14px;font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.piidlg{max-width:460px;border:0;border-radius:16px;padding:20px}.piidlg::backdrop{background:rgba(0,0,0,.35)}.piidlg h3{margin:0 0 6px;font-size:19px;color:#b8432f}.piisub{margin:0 0 8px;font-size:14px;line-height:1.5}.piidlg ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.6;max-height:40vh;overflow:auto}.piidlg small{color:#8a7a66}.piinote{margin:0 0 12px;font-size:12px;color:#8a7a66;line-height:1.5}.piibtn{display:flex;gap:8px;justify-content:flex-end}
 </style>
 
 </head>
@@ -448,6 +449,7 @@ $('#aFile').addEventListener('change',e=>setAtt(e.target.files[0]));
 const adrop=$('#aDrop');['dragenter','dragover'].forEach(t=>adrop.addEventListener(t,()=>adrop.classList.add('on')));['dragleave','drop'].forEach(t=>adrop.addEventListener(t,()=>adrop.classList.remove('on')));
 $('#attForm').addEventListener('submit',async e=>{e.preventDefault();const r=document.querySelector('input[name=aRow]:checked');
  if(!r){toast('할 일과 자료를 골라 주세요');return}const url=$('#aUrl').value.trim();if(!attFile&&!url){toast('파일을 고르거나 링크를 적어 주세요');return}
+ if(attFile&&!await piiGate([],[{name:attFile.name,blob:attFile}],'그래도 올리기'))return;
  const b=$('#aSend');b.disabled=true;b.textContent=attFile?'파일 올리는 중…':'붙이는 중…';
  const [tab,rowNo]=r.value.split(':');
  try{const body={action:'attach',tab,row:+rowNo,url};if(attFile)body.file={name:attFile.name,type:attFile.type||'application/octet-stream',data:await b64(attFile)};
@@ -467,6 +469,7 @@ const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(Stri
 $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const by=$('#uBy').value;if(!by){toast('적은 사람(선배 번호)을 골라 주세요');return}
  if(when==='day'&&$('#uDayEnd').value&&+$('#uDayEnd').value<+$('#uDay').value){toast('마감 일차는 시작 일차보다 뒤여야 해요');return}
  if(when!=='day'&&$('#uMend').value&&$('#uMend').value!=='말일'&&($('#uMday').value==='말일'||+$('#uMend').value<+$('#uMday').value)){toast('마감일은 시작일보다 뒤여야 해요');return}
+ if(!await piiGate([{label:'할 일',text:$('#uTitle').value},{label:'설명',text:$('#uDesc').value}],upFile?[{name:upFile.name,blob:upFile}]:[],'그래도 올리기'))return;
  const b=$('#uSend');b.disabled=true;b.textContent=upFile?'파일 올리는 중…':'올리는 중…';
  try{const body={hol:$('#uHol').value,action:when==='day'?'addrow':'addmonthly',months:when==='date'?$('#uMonth1').value:$('#uMonths').value.trim(),mday:$('#uMday').value+($('#uMend').value&&$('#uMend').value!==$('#uMday').value?'~'+$('#uMend').value:''),shift:$('#uShift').value,day:($('#uDayEnd').value&&+$('#uDayEnd').value>+$('#uDay').value)?$('#uDay').value+'~'+$('#uDayEnd').value:+$('#uDay').value,field:$('#uField').value.trim()||'공통',title:$('#uTitle').value.trim(),desc:$('#uDesc').value.trim(),kind:$('#uKind').value,refname:$('#uRef').value.trim(),url:$('#uUrl').value.trim(),by,pub:$('#uPub').checked};
   if(upFile)body.file={name:upFile.name,type:upFile.type||'application/octet-stream',data:await b64(upFile)};
@@ -479,6 +482,47 @@ $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const by=$('
 if(!API_URL){$('#lErr').textContent='admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.'}
 else if(pw){enter()}
 }
+/* ---------- 개인정보 1차 확인 (글 + 엑셀·워드·텍스트 파일) ---------- */
+const PII={
+ rules:[
+  ['주민·외국인등록번호',/(?<![\d])(\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\s?[-–]?\s?([1-8])\d{6}(?![\d])/g],
+  ['카드번호',/(?<![\d])\d{4}[- ]\d{4}[- ]\d{4}[- ]\d{4}(?![\d])/g],
+  ['휴대폰 번호',/(?<![\d])01[016789][-. ]?\d{3,4}[-. ]?\d{4}(?![\d])/g],
+  ['계좌번호',/(?<![\d-])[1-9]\d{1,5}-\d{2,6}-\d{2,7}(?:-\d{1,3})?(?![\d-])/g],
+  ['개인 이메일',/[\w.+-]+@(?:naver\.com|gmail\.com|daum\.net|hanmail\.net|kakao\.com|nate\.com|hotmail\.com|outlook\.com|icloud\.com)/gi]
+ ],
+ mask(s){return /@/.test(s)?s.replace(/^([\w.+-]{1,2})[\w.+-]*@/,'$1***@'):s.replace(/\d/g,(d,i)=>i<3?d:'*')},
+ scan(text){const out={};if(!text)return out;const t=String(text);
+  for(const [nm,re] of this.rules){re.lastIndex=0;let m;while((m=re.exec(t))){const v=m[0];
+   if(nm==='계좌번호'){const dg=v.replace(/\D/g,'');if(dg.length<10||dg.length>16||/^\d{3}-\d{2}-\d{5}$/.test(v)||/^(19|20)\d{2}-\d{1,2}-\d{1,2}$/.test(v))continue}
+   (out[nm]=out[nm]||[]).push(v)}}
+  return out},
+ async inflate(u8){const ds=new DecompressionStream('deflate-raw');const s=new Blob([u8]).stream().pipeThrough(ds);return new Uint8Array(await new Response(s).arrayBuffer())},
+ async zipText(buf,want){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)return '';
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true),txt='';const dec=new TextDecoder();
+  for(let k=0;k<n&&p+46<=u.length;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+   const name=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(!want.test(name))continue;
+   const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),st=lo+30+ln+lx,raw=u.subarray(st,st+csz);
+   try{const d=meth===0?raw:meth===8?await this.inflate(raw):null;if(d)txt+=' '+dec.decode(d).replace(/<\/(w:p|row|a:p)>/g,'\n').replace(/<[^>]+>/g,' ')}catch(x){}
+   if(txt.length>3e6)break}
+  return txt.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')},
+ kind(name){const x=(String(name).split('.').pop()||'').toLowerCase();return /^(txt|csv|tsv|md|json|log)$/.test(x)?'text':/^(xlsx|xlsm)$/.test(x)?'xlsx':/^docx$/.test(x)?'docx':/^pptx$/.test(x)?'pptx':''},
+ async fileText(blob,name){const k=this.kind(name);if(!k||!blob)return null;try{const buf=await blob.arrayBuffer();
+  if(k==='text'){let s=new TextDecoder('utf-8').decode(buf);if((s.match(/�/g)||[]).length>3){try{s=new TextDecoder('euc-kr').decode(buf)}catch(x){}}return s}
+  if(typeof DecompressionStream==='undefined')return null;
+  return await this.zipText(buf,k==='xlsx'?/^xl\/(sharedStrings\.xml|worksheets\/[^/]+\.xml)$/:k==='docx'?/^word\/(document|header\d*|footer\d*)\.xml$/:/^ppt\/slides\/slide\d+\.xml$/)}catch(x){return null}},
+ /* parts: [{label,text}] , files:[{name,blob}] → [{label,hits:{종류:[값]}}] */
+ async check(parts,files){const res=[];for(const p of parts||[]){const h=this.scan(p.text);if(Object.keys(h).length)res.push({label:p.label,hits:h})}
+  for(const f of files||[]){const t=await this.fileText(f.blob,f.name);if(t){const h=this.scan(t);if(Object.keys(h).length)res.push({label:'파일 「'+f.name+'」',hits:h})}}
+  return res},
+ e(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
+ html(res){const esc=x=>this.e(x);return res.map(r=>`<li><b>${esc(r.label)}</b> — ${Object.entries(r.hits).map(([k,v])=>`${esc(k)} ${v.length}건 <small>(${esc(PII.mask(v[0]))})</small>`).join(', ')}</li>`).join('')},
+ ask(res,okLabel){return new Promise(ok=>{let d=document.getElementById('piiDlg');if(!d){d=document.createElement('dialog');d.id='piiDlg';d.className='piidlg';d.innerHTML='<h3>개인정보로 보이는 내용이 있어요</h3><p class="piisub">아래 내용이 정말 필요한지 확인해 주세요. 꼭 필요하면 가리거나 지운 뒤 올려 주세요.</p><ul id="piiList"></ul><p class="piinote">숫자 모양으로만 찾는 1차 확인이에요. 이름·주소나 사진·한글(hwp)·PDF 안의 내용은 직접 확인해 주세요.</p><div class="piibtn"><button type="button" class="btn" id="piiGo"></button><button type="button" class="btn y" id="piiFix">고칠게요</button></div>';document.body.appendChild(d)}
+  d.querySelector('#piiList').innerHTML=this.html(res);d.querySelector('#piiGo').textContent=okLabel||'그래도 저장';
+  const done=v=>{d.onclose=null;try{d.close()}catch(x){}ok(v)};d.querySelector('#piiGo').onclick=()=>done(true);d.querySelector('#piiFix').onclick=()=>done(false);d.onclose=()=>ok(false);d.oncancel=()=>{};
+  try{d.showModal()}catch(x){ok(window.confirm('개인정보로 보이는 내용이 있어요. 그래도 진행할까요?'))}})}
+};
+async function piiGate(parts,files,okLabel){try{const r=await PII.check(parts,files);if(!r.length)return true;return await PII.ask(r,okLabel)}catch(e){return true}}
 </script>
 </body>
 </html>
