@@ -97,7 +97,8 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .pgadd{margin:0 0 12px;background:var(--yel)!important}.pgadm{display:flex;gap:12px;margin-top:6px}.dtab .pgadm{margin-top:4px}
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
-.cmode{margin:2px 0 0}.cmode button{flex:1}
+.clinks{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+html.coding :is(.hamb,section.title>:not(.tiles),.bar2,#calTip,#calWrap,#tools,#qTip,#list,#page,footer,.nudge){visibility:hidden}
 .abyfix{font-size:13px;font-weight:600;color:var(--mut)}.abyfix b{color:var(--ink)}
 .rolet{color:#7a4fd0;font-weight:800;margin-right:2px}
 .hmpip{background:var(--sky)!important;margin-bottom:2px}
@@ -582,11 +583,10 @@ dialog::backdrop{background:#3a2e2a66}
 <dialog id="codeDlg" style="max-width:420px"><form id="codeForm" class="af">
  <h3 class="jua">내 코드</h3>
  <p style="margin:0;font-size:14px;line-height:1.7">내 업무·체크·내 할 일을 <b>내 코드</b>로 저장해요.<br>창을 닫아도, 다른 PC에서도 그대로 이어져요.</p>
- <div class="seg cmode" role="group" aria-label="코드 쓰는 방법"><button type="button" data-cmode="new" aria-pressed="false">처음이에요</button><button type="button" data-cmode="load" aria-pressed="true">전에 만들었어요</button></div>
- <label><span id="codeLbl">전에 정한 내 코드</span><input id="codeIn" maxlength="40" autocomplete="off" placeholder="예: 홍길동0701"></label>
+ <label><span id="codeLbl">내 코드</span><input id="codeIn" maxlength="40" autocomplete="off" placeholder="예: 홍길동0701"></label>
  <p class="hohint" style="margin:0">남이 짐작하기 어렵게 이름+숫자 4자리처럼 정해 주세요.<br>코드는 암호화해서 저장해요. 잊으면 찾을 수 없어요.</p>
  <p class="qerr" id="codeErr"></p>
- <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><button type="button" class="lnk" id="codeSkip">코드 없이 쓰기</button><button type="submit" class="btn y" id="codeGo">불러오기</button></div>
+ <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="clinks"><button type="button" class="lnk" id="codeMode">코드 새로 만들기</button><button type="button" class="lnk" id="codeSkip">코드 없이 쓰기</button></span><button type="submit" class="btn y" id="codeGo">불러오기</button></div>
 </form></dialog>
 <dialog id="fDlg" style="max-width:420px">
  <h3 class="jua" style="margin:0;font-weight:400;font-size:22px">내 업무 고르기</h3>
@@ -1512,7 +1512,7 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 const codeDlg=$('#codeDlg');
 function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=(r==='admin'?'(관리자용':r==='senior'?'(선배용':'')+(r&&myName()?' · '+myName():'')+(r?') ':'')}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기';const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
-function openCode(change){cmode='load';$('#codeForm').querySelectorAll('[data-cmode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cmode==='load'));$('#codeLbl').textContent='전에 정한 내 코드';$('#codeGo').textContent='불러오기';$('#codeIn').value=change?'':'';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'코드 없이 쓰기';try{codeDlg.showModal()}catch(e){}setTimeout(()=>$('#codeIn').focus(),50)}
+function openCode(change){setCmode('load');document.documentElement.classList.add('coding');$('#codeIn').value='';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'코드 없이 쓰기';try{codeDlg.showModal()}catch(e){}setTimeout(()=>$('#codeIn').focus(),50)}
 function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
 async function pullSync(){const html=document.documentElement;
  if(!ucode||EDIT||!API_URL){html.classList.remove('syncing');syncReady=true;return}
@@ -1524,12 +1524,14 @@ async function pullSync(){const html=document.documentElement;
  catch(e){toast('내 기록을 불러오지 못했어요 ('+e.message+')')}
  syncReady=true;if(syncPend){syncPend=false;markDirty()}html.classList.remove('syncing');afterCode()}
 let cmode='load';
-$('#codeForm').addEventListener('click',e=>{const b=e.target.closest('[data-cmode]');if(!b)return;cmode=b.dataset.cmode;$('#codeForm').querySelectorAll('[data-cmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#codeLbl').textContent=cmode==='new'?'새로 정할 내 코드':'전에 정한 내 코드';$('#codeGo').textContent=cmode==='new'?'만들기':'불러오기';$('#codeErr').textContent='';$('#codeIn').focus()});
+function setCmode(m){cmode=m;$('#codeLbl').textContent=m==='new'?'새로 만들 내 코드':'내 코드';$('#codeGo').textContent=m==='new'?'만들기':'불러오기';$('#codeMode').textContent=m==='new'?'이미 코드가 있어요':'코드 새로 만들기';$('#codeErr').textContent='';$('#codeIn').placeholder=m==='new'?'예: 홍길동0701':'내 코드를 넣어 주세요'}
+codeDlg.addEventListener('close',()=>document.documentElement.classList.remove('coding'));
+$('#codeMode').addEventListener('click',()=>{setCmode(cmode==='new'?'load':'new');$('#codeIn').focus()});
 $('#codeForm').addEventListener('submit',async e=>{e.preventDefault();const c=normCode($('#codeIn').value);if(c.length<4){$('#codeErr').textContent='4자 이상으로 정해 주세요';return}
  if(API_URL){$('#codeGo').disabled=true;let j=null;try{j=await api({action:'uload',code:c})}catch(err){$('#codeErr').textContent='확인하지 못했어요 ('+err.message+')';$('#codeGo').disabled=false;return}$('#codeGo').disabled=false;
   const has=!!(j&&j.data);
-  if(cmode==='new'&&has){$('#codeErr').textContent='이미 누군가 쓰고 있는 코드예요. 다른 코드로 정해 주세요. (전에 직접 만든 코드라면 위에서 ‘전에 만들었어요’를 눌러요)';return}
-  if(cmode==='load'&&!has){$('#codeErr').textContent='그 코드로 저장된 기록이 없어요. 띄어쓰기 말고 글자가 맞는지 확인하거나, ‘처음이에요’로 새로 만들어 주세요.';return}}
+  if(cmode==='new'&&has){$('#codeErr').textContent='이미 누군가 쓰고 있는 코드예요. 다른 코드로 정해 주세요. (내가 전에 만든 코드라면 아래 ‘이미 코드가 있어요’를 눌러요)';return}
+  if(cmode==='load'&&!has){$('#codeErr').textContent='그 코드로 저장된 기록이 없어요. 글자가 맞는지 확인하거나, 아래 ‘코드 새로 만들기’를 눌러 주세요.';return}}
  if(ucode&&dirtyT)await pushNow();
  syncReady=false;ucode=c;try{localStorage.setItem(CODEKEY,JSON.stringify(c));localStorage.removeItem(SYNCT)}catch(err){}sessionStorage.removeItem('onb-synced');setUrlCode();drawCodeMenu();codeDlg.close();
  document.documentElement.classList.add('syncing');pullSync()});
