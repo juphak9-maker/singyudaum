@@ -48,8 +48,10 @@ h1 small{display:block;font-family:'Noto Sans KR';font-size:14px;font-weight:600
 </style>
 <form class="login" id="login">
  <h2>관리자 로그인</h2>
- <label for="pw" style="font-weight:600;font-size:14px">관리자 비밀번호</label>
+ <label for="pw" style="font-weight:600;font-size:14px">관리자 비밀번호 또는 관리자 아이디</label>
  <input id="pw" type="password" autocomplete="current-password" required>
+ <label for="pin" style="font-weight:600;font-size:14px">아이디 비밀번호 <small style="font-weight:400;color:var(--mut)">(관리자 아이디로 들어올 때만)</small></label>
+ <input id="pin" type="password" inputmode="numeric" maxlength="20" autocomplete="off">
  <p class="err" id="lErr"></p>
  <button class="btn y" type="submit" id="lBtn">들어가기</button>
 </form>
@@ -303,10 +305,10 @@ function areaOf(x){const id=String(x.itemId||''),nm=String(x.item||'');
 const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&!AREAS.some(a=>nm===a+' 질문')};
 $('#qArea').innerHTML='<option value="">전체 영역</option>'+AREAS.map(a=>`<option>${a}</option>`).join('');
 $('#qArea').addEventListener('change',e=>{area=e.target.value;render()});
-let imgCache={},pw=ss.get('sgd-admin-pw')||'',list=[],filter='wait',q='',drafts={},pubs={},known=null,timer=null;
+let imgCache={},pw=ss.get('sgd-admin-pw')||'',apin=ss.get('sgd-admin-pin')||'',list=[],filter='wait',q='',drafts={},pubs={},known=null,timer=null;
 const baseTitle=document.title;
 async function api(body){if(!API_URL)throw new Error('admin.html 안의 API_URL에 질문함 주소를 넣어 주세요.');
- let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pw})})}catch(e){throw new Error('인터넷 연결을 확인해 주세요')}
+ let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:apin,...body,pw})})}catch(e){throw new Error('인터넷 연결을 확인해 주세요')}
  let j;try{j=await r.json()}catch(e){throw new Error('Apps Script가 응답하지 않아요. 권한 허용과 새 버전 배포를 확인해 주세요')}if(!j.ok)throw new Error(j.err||'오류가 났어요');return j}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 let askFn=null;function ask(t,fn){$('#dlgT').textContent=t;askFn=fn;try{$('#dlg').showModal()}catch(e){}}
@@ -371,11 +373,11 @@ async function load(manual){if(!clMap)loadAreas();
   $('#info').textContent='이 화면을 열어 두면 30초마다 새 질문을 확인해요. 마지막 확인 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
   if(manual)toast('새로 불러왔어요');
  }catch(e){if(/비밀번호/.test(e.message)){logout(e.message)}else $('#info').textContent='불러오지 못했어요: '+e.message}}
-function logout(msg){pw='';ss.set('sgd-admin-pw','');clearInterval(timer);$('#app').hidden=true;$('#stats').hidden=true;$('#login').hidden=false;$('#lErr').textContent=msg||''}
+function logout(msg){pw='';apin='';ss.set('sgd-admin-pw','');ss.set('sgd-admin-pin','');clearInterval(timer);$('#app').hidden=true;$('#stats').hidden=true;$('#login').hidden=false;$('#lErr').textContent=msg||''}
 async function enter(){api({action:'sheeturl'}).then(j=>{document.querySelectorAll('#sheetLink,.sheetLink2').forEach(l=>{l.href=j.url;l.target='_blank';l.rel='noopener'})}).catch(()=>{});$('#login').hidden=true;$('#app').hidden=false;$('#stats').hidden=false;notiState();try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}notiLabel();notiState();await load();clearInterval(timer);timer=setInterval(()=>load(false),30000)}
 
-$('#login').addEventListener('submit',async e=>{e.preventDefault();pw=$('#pw').value;const b=$('#lBtn');b.disabled=true;b.textContent='확인 중…';$('#lErr').textContent='';
- try{await api({action:'login'});ss.set('sgd-admin-pw',pw);beep.ready=true;await enter()}catch(err){$('#lErr').textContent=err.message;pw=''}
+$('#login').addEventListener('submit',async e=>{e.preventDefault();pw=$('#pw').value;apin=$('#pin').value;const b=$('#lBtn');b.disabled=true;b.textContent='확인 중…';$('#lErr').textContent='';
+ try{await api({action:'login'});ss.set('sgd-admin-pw',pw);ss.set('sgd-admin-pin',apin);beep.ready=true;await enter()}catch(err){$('#lErr').textContent=err.message;pw=''}
  b.disabled=false;b.textContent='들어가기'});
 
 $('#reload').addEventListener('click',()=>load(true));

@@ -1207,7 +1207,7 @@ const QKEY='onb-qkey-v1',SEENKEY='onb-qseen-v1';
 let qkey=ls.get(QKEY,'');if(!qkey){qkey=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls.set(QKEY,qkey)}
 let qtab='mine',myQ=null,faq=null,qLoading=false,qErr='',faqText='',faqArea='',faqFocus=false,seen=ls.get(SEENKEY,[]);if(!Array.isArray(seen))seen=[];
 async function api(body,retry){try{return await api1(body)}catch(e){if(retry===false||e.need||/비밀번호|찾을 수 없|적어 주세요|이미/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500));return api1(body)}}
-async function api1(body){let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
+async function api1(body){if(body.pw&&body.pin===undefined){if(ucode&&normCode(body.pw)===ucode)body={...body,pin:upin};else{try{if(sessionStorage.getItem('sgd-admin-pw')===body.pw)body={...body,pin:sessionStorage.getItem('sgd-admin-pin')||''}}catch(e){}}}let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}
  let j;try{j=await r.json()}catch(e){throw new Error('질문함(구글)이 이상한 답을 보냈어요 · 상태 '+r.status)}if(!j.ok){const er=new Error(j.err||'오류가 났어요');er.need=j.need||'';er.locked=!!j.locked;throw er}return j}
 const ansOf=x=>Array.isArray(x.answers)?x.answers:(x.a?[{a:x.a,by:x.by,atime:x.atime}]:[]);
 const tok=x=>x.id+'#'+ansOf(x).length;
@@ -1682,7 +1682,7 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 const codeDlg=$('#codeDlg');
-function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=(r==='admin'?'(관리자용':r==='senior'?'(선배용':'')+(r&&myName()?' · '+myName():'')+(r?') ':'')}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 아이디: '+ucode+' (바꾸기)':'내 아이디 정하기';const hp=$('#hmPin');if(hp)hp.hidden=!ucode||!!((typeof myRole==='function')&&myRole())||!upin;const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
+function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=(r==='admin'?'(관리자용':r==='senior'?'(선배용':'')+(r&&myName()?' · '+myName():'')+(r?') ':'')}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 아이디: '+ucode+' (바꾸기)':'내 아이디 정하기';const hp=$('#hmPin');if(hp)hp.hidden=!ucode||!upin;const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
 function openCode(change,pre,mode,msg){setCmode(mode||'load');document.documentElement.classList.add('coding');$('#codeIn').value=pre||'';$('#pinIn').value='';$('#pin2In').value='';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'아이디 없이 쓰기';if(msg)$('#codeErr').textContent=msg;try{codeDlg.showModal()}catch(e){}setTimeout(()=>(pre?$('#pinIn'):$('#codeIn')).focus(),50)}
 function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
 async function pullSync(){const html=document.documentElement;
@@ -1690,7 +1690,7 @@ async function pullSync(){const html=document.documentElement;
  try{const j=await api({action:'uload',code:ucode,pin:upin},false);sessionStorage.setItem('onb-synced',ucode);if(j.admin)sessionStorage.setItem('onb-admin',ucode);else sessionStorage.removeItem('onb-admin');const rl=j.role||(j.admin?'admin':'');if(rl)sessionStorage.setItem('onb-role',rl+'|'+ucode+'|'+(j.name||''));else sessionStorage.removeItem('onb-role');if(rl)setTimeout(loadAns,500);drawCodeMenu();
   const lt=+(localStorage.getItem(SYNCT)||0);
   if(j.data&&j.t>lt){const o=JSON.parse(j.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
-   for(const [k,v] of Object.entries(o))if(SYNC_KEY(k))localStorage.setItem(k,v);localStorage.setItem(SYNCT,String(j.t));html.classList.add('syncing');location.reload();return}
+   for(const [k,v] of Object.entries(o))if(SYNC_KEY(k))localStorage.setItem(k,v);localStorage.setItem(SYNCT,String(j.t));html.classList.add('syncing');setTimeout(()=>location.reload(),200);return}
   if(!j.data||lt>j.t){if(!lt)localStorage.setItem(SYNCT,String(Date.now()));pushNow()}}
  catch(e){if(e.need==='pin'||e.need==='setpin'){html.classList.remove('syncing');if(e.need==='pin'&&!e.locked)setPin('');openCode(true,ucode,e.need==='setpin'?'setpin':'load',e.need==='setpin'?'':(upin?e.message:'이 기기에서는 처음이라 비밀번호를 한 번 넣어 주세요.'));return}toast('내 기록을 불러오지 못했어요 ('+e.message+')')}
  syncReady=true;if(syncPend){syncPend=false;markDirty()}html.classList.remove('syncing');afterCode()}
