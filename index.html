@@ -1232,11 +1232,11 @@ function qPhotos(x){const n=Array.isArray(x.imgs)?x.imgs.length:+x.imgs||0;if(!n
  return `<button class="qphb" data-qph="${esc(x.id)}">사진 ${n}장 보기</button>`}
 /* 질문의 업무 영역: 업무 질문이면 그 할 일의 업무, 아니면 질문할 때 고른 영역 */
 function areaOf(x){const id=String(x.itemId||'');if(id.startsWith('field:'))return [id.slice(6)];
- const nm=String(x.item||'');const fm=FIELDS.find(f=>nm===f.name+' 질문');if(fm)return [fm.id];if(!nm||nm==='기타 질문')return ['etc'];
+ const nm=String(x.item||'');const fm=FIELDS.find(f=>nm===f.name+' 질문');if(fm)return [fm.id];if(nm==='공통 질문')return ['common'];if(!nm||nm==='기타 질문')return ['etc'];
  const t=nm.split(' · ')[0];const it=(id&&findItem(id))||DATA.flatMap(g=>g.items).concat(MONTHLY).find(i=>i.title===t||i.title===nm);
  if(it){const f=fieldsOf(it);return f.length?f:['common']}return ['etc']}
 const areaName=a=>a==='common'?'공통':a==='etc'?'기타':(FIELDS.find(f=>f.id===a)||{name:a}).name;
-const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&!FIELDS.some(f=>nm===f.name+' 질문')};
+const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&&nm!=='공통 질문'&&!FIELDS.some(f=>nm===f.name+' 질문')};
 const areaChips=x=>areaOf(x).map(a=>`<span class="ar ar-${a==='common'||a==='etc'?a:'f'}">${esc(areaName(a))}</span>`).join('');
 /* ===== 관리자 아이디: 일반 화면 '질문' 탭에서 바로 답변 ===== */
 const myRole=()=>{try{const v=sessionStorage.getItem('onb-role')||'';const [r,c]=v.split('|');return c===ucode?r:''}catch(e){return ''}};
@@ -1292,9 +1292,9 @@ let qImgs=[];
 function drawThumbs(){$('#thumbs').innerHTML=qImgs.map((x,i)=>`<span class="th"><img src="${x.url}" alt="첨부 사진 ${i+1}"><button type="button" data-rm="${i}" aria-label="사진 ${i+1} 빼기">×</button></span>`).join('');$('.attbtn').hidden=qImgs.length>=3}
 let qField='';
 function drawQFields(){const grps=[...new Set(FIELDS.map(f=>f.group||'기타'))];
- $('#qFieldSel').innerHTML=`<option value="">기타 (업무 구분 없음)</option>`+grps.map(gn=>`<optgroup label="${esc(gn)}">${FIELDS.filter(f=>(f.group||'기타')===gn).map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</optgroup>`).join('');$('#qFieldSel').value=qField}
+ $('#qFieldSel').innerHTML=`<option value="common">공통</option>`+grps.map(gn=>`<optgroup label="${esc(gn)}">${FIELDS.filter(f=>(f.group||'기타')===gn).map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</optgroup>`).join('')+`<option value="">기타 (업무 구분 없음)</option>`;$('#qFieldSel').value=qField}
 $('#qFieldSel').addEventListener('change',e=>{qField=e.target.value});
-const qFieldLabel=()=>{const f=FIELDS.find(x=>x.id===qField);return f?f.name+' 질문':'기타 질문'};
+const qFieldLabel=()=>{if(qField==='common')return '공통 질문';const f=FIELDS.find(x=>x.id===qField);return f?f.name+' 질문':'기타 질문'};
 function openQ(it,ref){qItem=it;qRef=ref||'';qImgs=[];drawThumbs();$('#qCtx').textContent=it?'업무: '+it.title+(qRef?' · 자료: '+qRef:''):'어느 업무에 관한 질문인지 골라 주세요.';$('#qFieldBox').hidden=!!it;if(!it){qField=(myFields&&myFields.length===1)?myFields[0]:'';drawQFields()}$('#qText').value='';$('#qErr').textContent=API_URL?'':'질문함이 아직 연결되지 않았어요. 관리자에게 문의해 주세요.';$('#qSend').disabled=!API_URL;try{qDlg.showModal()}catch(e){}setTimeout(()=>$('#qText').focus(),50)}
 $('#qCancel').addEventListener('click',()=>qDlg.close());
 /* 100일 축하: 처음 한 번 꽃가루 + 축하 카드 (배너를 누르면 다시) */

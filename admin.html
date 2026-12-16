@@ -293,7 +293,7 @@ const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* 업무 영역 */
 const AREAS=['공통','과총무','급여','지출','수입·세입','계약','물품·재산','시설','인사·복무','기타'];
-const FID={dept:'과총무',pay:'급여',spend:'지출',income:'수입·세입',contract:'계약',goods:'물품·재산',facility:'시설',hr:'인사·복무'};
+const FID={common:'공통',etc:'기타',dept:'과총무',pay:'급여',spend:'지출',income:'수입·세입',contract:'계약',goods:'물품·재산',facility:'시설',hr:'인사·복무'};
 let area='',clMap=null;
 async function loadAreas(){try{const j=await api({action:'checklist'});const m={};(j.list||[]).concat(j.monthly||[]).forEach(r=>{const f=String(r.field||'');if(r.id)m['i:'+r.id]=f;if(r.title)m['t:'+r.title]=f});clMap=m;render()}catch(e){}}
 function areaOf(x){const id=String(x.itemId||''),nm=String(x.item||'');
