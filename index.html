@@ -1332,7 +1332,7 @@ const PII={
   return txt.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')},
  kind(name){const x=(String(name).split('.').pop()||'').toLowerCase();return /^(txt|csv|tsv|md|json|log)$/.test(x)?'text':/^(xlsx|xlsm)$/.test(x)?'xlsx':/^docx$/.test(x)?'docx':/^pptx$/.test(x)?'pptx':''},
  async fileText(blob,name){const k=this.kind(name);if(!k||!blob)return null;try{const buf=await blob.arrayBuffer();
-  if(k==='text'){let s=new TextDecoder('utf-8').decode(buf);if((s.match(/�/g)||[]).length>3){try{s=new TextDecoder('euc-kr').decode(buf)}catch(x){}}return s}
+  if(k==='text'){let s=new TextDecoder('utf-8').decode(buf);if((s.match(/\uFFFD/g)||[]).length>3){try{s=new TextDecoder('euc-kr').decode(buf)}catch(x){}}return s}
   if(typeof DecompressionStream==='undefined')return null;
   return await this.zipText(buf,k==='xlsx'?/^xl\/(sharedStrings\.xml|worksheets\/[^/]+\.xml)$/:k==='docx'?/^word\/(document|header\d*|footer\d*)\.xml$/:/^ppt\/slides\/slide\d+\.xml$/)}catch(x){return null}},
  /* parts: [{label,text}] , files:[{name,blob}] → [{label,hits:{종류:[값]}}] */
