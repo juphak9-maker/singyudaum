@@ -590,7 +590,7 @@ dialog::backdrop{background:#3a2e2a66}
  <div class="fpick" id="fPick"></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button type="button" class="btn" id="fCancel">나중에</button><button type="button" class="btn y" id="fSave">저장</button></div>
 </dialog>
-<dialog id="qBig" class="qbig"><img id="qBigImg" alt="첨부 사진"><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" type="button" onclick="this.closest('dialog').close()">닫기</button></div></dialog>
+<dialog id="qBig" class="qbig"><img id="qBigImg" alt="첨부 사진"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn sm y" type="button" id="qBigWin">큰 창으로 보기</button><button class="btn sm" type="button" onclick="this.closest('dialog').close()">닫기</button></div></dialog>
 <dialog id="qDlg"><form id="qForm" class="af">
  <h3 class="jua">질문하기</h3>
  <p class="qctx" id="qCtx"></p>
@@ -1084,6 +1084,12 @@ $('#list').addEventListener('click',async e=>{
   const by=card.querySelector('[data-aby]').value,pub=card.querySelector('[data-apub]').checked;ansBy=by;try{localStorage.setItem('sgd-admin-by',by)}catch(x){}
   sd.disabled=true;sd.textContent='보내는 중…';try{await api({action:'answer',pw:ucode,id,answer:a,by,pub});toast('답변을 달았어요');await loadAns()}catch(err){toast('답변을 달지 못했어요: '+err.message);sd.disabled=false;sd.textContent='답변 달기'}}});
 $('#list').addEventListener('change',async e=>{const p=e.target.closest('[data-apub]');if(!p)return;try{await api({action:'pub',pw:ucode,id:p.dataset.apub,pub:p.checked});const x=(ansList||[]).find(v=>v.id===p.dataset.apub);if(x)x.pub=p.checked;toast(p.checked?'Q&A 모음에 올렸어요':'Q&A 모음에서 내렸어요')}catch(err){p.checked=!p.checked;toast('바꾸지 못했어요: '+err.message)}});
+/* 사진을 화면 크기의 새 창으로 크게 보기 (누르면 원래 크기 ↔ 화면 맞춤) */
+function openBigWin(src){const W=Math.min(1200,(screen.availWidth||1280)-80),H=Math.min(900,(screen.availHeight||900)-80);
+ const w=window.open('','sgdimg',`width=${W},height=${H},left=40,top=20`);if(!w){toast('팝업이 막혀 있어요. 주소창 오른쪽에서 팝업을 허용해 주세요');return}
+ w.document.open();w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>신규다움 · 사진</title><style>html,body{margin:0;height:100%;background:#222}body{display:grid;place-items:center;overflow:auto}img{max-width:100vw;max-height:100vh;cursor:zoom-in}img.full{max-width:none;max-height:none;cursor:zoom-out}p{position:fixed;top:8px;left:50%;transform:translateX(-50%);margin:0;color:#fff;font:600 13px sans-serif;background:rgba(0,0,0,.5);padding:4px 12px;border-radius:99px}</style></head><body><p>사진을 누르면 원래 크기로 커져요</p><img id="i" alt="질문 사진"></body></html>');w.document.close();
+ const im=w.document.getElementById('i');im.src=src;im.onclick=()=>im.classList.toggle('full');w.focus()}
+$('#qBigWin').addEventListener('click',()=>{const src=$('#qBigImg').src;if(src)openBigWin(src)});
 function qaHTML(){
  let h=`<div class="qa-top"><div class="seg" role="group" aria-label="질문 보기"><button data-qtab="mine" aria-pressed="${qtab==='mine'}">내 질문</button>${isAdmCode()?`<button data-qtab="ans" aria-pressed="${qtab==='ans'}">답변하기${ansWait()?` <b class="awn">${ansWait()}</b>`:''}</button>`:''}<button data-qtab="faq" aria-pressed="${qtab==='faq'}">Q&amp;A 모음</button></div><button class="btn" data-reload title="새로고침" aria-label="새로고침">↻</button></div>`;
  if(!API_URL)return h+'<p class="none">질문함이 아직 연결되지 않았어요.<br>관리자가 연결하면 여기서 질문하고 답변을 볼 수 있어요.</p>';
