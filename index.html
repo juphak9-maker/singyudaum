@@ -531,6 +531,8 @@ footer .wrap{gap:6px!important;flex-wrap:nowrap!important}footer .btn{font-size:
  <h3 class="jua">날짜 바꾸기</h3>
  <p class="qctx" id="mvCtx"></p>
  <label>우리 학교에서 할 날짜<input type="date" id="mvDate" required></label>
+ <label>마감일 (선택)<input type="date" id="mvEnd"></label>
+ <p class="hohint" style="margin:0">마감일을 넣으면 그날까지 오늘 할 일에 남아 있어요.<br>마감일이 없으면 비워 두세요.</p>
  <p class="hohint" style="margin:0" id="mvOrig"></p>
  <p class="hohint" style="margin:0">바꾼 날짜는 내 화면에만 적용돼요.</p>
  <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button type="button" class="lnk" id="mvReset">원래 날짜로 되돌리기</button><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="btn" id="mvCancel">취소</button><button type="submit" class="btn y">저장</button></span></div>
@@ -809,10 +811,10 @@ const holPref='next';   // 선배가 따로 정하지 않은 할 일은 다음 �
 const isOff=dt=>dt.getDay()===0||dt.getDay()===6||!!HOLIDAYS[toISO(dt)];
 function shiftOff(o,rule){if(rule!=='prev'&&rule!=='next')return o;let x=o,k=0;while(k++<20&&isOff(dateOf(x)))x+=rule==='prev'?-1:1;
  if(x<0){x=o;k=0;while(k++<20&&isOff(dateOf(x)))x++}return x}
-const MVKEY='onb-move-v1';let mv=ls.get(MVKEY,{});if(!mv||typeof mv!=='object'||Array.isArray(mv))mv={};   // 신규가 자기 학교에 맞게 바꾼 날짜 {id: 'YYYY-MM-DD'}
+const MVKEY='onb-move-v1';let mv=ls.get(MVKEY,{});if(!mv||typeof mv!=='object'||Array.isArray(mv))mv={};const mvS=v=>v&&typeof v==='object'?v.d:v,mvE=v=>v&&typeof v==='object'?(v.e||''):null;   // 신규가 자기 학교에 맞게 바꾼 날짜 {id: 'YYYY-MM-DD'}
 const VD0=()=>DATA.map(g=>({...g,items:g.items.filter(vis)})).filter(g=>g.items.length);
 const VD=()=>{const src=VD0();if(EDIT)return src;const lab={},out={};DATA.forEach(g=>lab[g.day]=g);
- for(const g of src)for(const it of g.items){const md=!EDIT&&mv[String(it.id).split('@')[0]];if(md){const d=offOf(parse(md)),x={...it,_mv:g.day};if(it.end){const e=it.end+(d-g.day);if(e>d)x.end=e;else delete x.end}const t=out[d]=out[d]||{day:d,label:lab[d]?lab[d].label:g.label,desc:lab[d]?lab[d].desc:'',items:[]};t.items.push(x);continue}
+ for(const g of src)for(const it of g.items){const md=!EDIT&&mv[String(it.id).split('@')[0]];if(md){const d=offOf(parse(mvS(md))),x={...it,_mv:g.day},me=mvE(md);if(me!==null){const e=me?offOf(parse(me)):0;if(me&&e>d)x.end=e;else delete x.end}else if(it.end){const e=it.end+(d-g.day);if(e>d)x.end=e;else delete x.end}const t=out[d]=out[d]||{day:d,label:lab[d]?lab[d].label:g.label,desc:lab[d]?lab[d].desc:'',items:[]};t.items.push(x);continue}
   const r=it.hol||holPref,d=shiftOff(g.day,r);let x=it;
   if(d!==g.day||(it.end&&shiftOff(it.end,r)!==it.end)){x={...it};if(d!==g.day){x._orig=g.day}if(it.end){const e=shiftOff(it.end,r);if(e>d)x.end=e;else delete x.end}}
   const t=out[d]=out[d]||{day:d,label:lab[d]?lab[d].label:g.label,desc:lab[d]?lab[d].desc:'',items:[]};t.items.push(x)}
@@ -844,8 +846,8 @@ function monthlyAll(dt){const y=dt.getFullYear(),m=dt.getMonth(),out=[],T=new Da
  for(const r of MONTHLY){if(!vis(r))continue;
   for(const mm of [m-1,m,m+1]){const yy=y+Math.floor(mm/12),m2=((mm%12)+12)%12;if(r.months.length&&!r.months.includes(m2+1))continue;
    const e=r.dayEnd?monthTarget(r,yy,m2,r.dayEnd):monthTarget(r,yy,m2),st=r.dayEnd?monthTarget(r,yy,m2,r.day,true):e;
-   const oid=r.id+'@'+yy+'-'+pad(m2+1);let s2=st,e2=e,mvd=false;if(!EDIT&&mv[oid]){const nd=parse(mv[oid]);s2=new Date(st.getTime()+(nd-e));e2=nd;mvd=true}
-   if(s2.getTime()<=T&&T<=e2.getTime())out.push({...r,id:oid,rule:r.id,s:s2,e:e2,range:!!r.dayEnd&&e2>s2,_mvm:mvd})}}
+   const oid=r.id+'@'+yy+'-'+pad(m2+1);let s2=st,e2=e,mvd=false;if(!EDIT&&mv[oid]){const v=mv[oid],me=mvE(v),nd=parse(mvS(v));if(me!==null){s2=nd;e2=me&&parse(me)>nd?parse(me):nd}else{s2=new Date(st.getTime()+(nd-e));e2=nd}mvd=true}
+   if(s2.getTime()<=T&&T<=e2.getTime())out.push({...r,id:oid,rule:r.id,s:s2,e:e2,range:e2>s2,_mvm:mvd})}}
  return out}
 function monthlyOn(dt){const T=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()).getTime();return monthlyAll(dt).filter(x=>!x.range||!checks[x.id]||x.s.getTime()===T)}
 const dTxt=v=>v==='말일'?'말일':v+'일';
@@ -912,13 +914,16 @@ $('#hoImport').addEventListener('click',async()=>{if(!hoData)return;const n=+$('
 /* ===== 날짜 바꾸기 (신규가 우리 학교에 맞게, 내 화면에만) ===== */
 let mvId='';const mvDlg=$('#mvDlg');
 function curDateOf(id){const g=VD().find(x=>x.items.some(i=>i.id===id));return g?toISO(dateOf(g.day)):''}
+function curEndOf(id){for(const g of VD())for(const i of g.items)if(i.id===id)return i.end?toISO(dateOf(i.end)):'';return ''}
+function origEndOf(id){const b=String(id).split('@')[0];for(const g of DATA)for(const i of g.items)if(String(i.id)===b)return i.end?dateOf(i.end):null;return null}
+$('#mvDate').addEventListener('change',()=>{const d=$('#mvDate').value;$('#mvEnd').min=d;if($('#mvEnd').value&&$('#mvEnd').value<d)$('#mvEnd').value=''});
 function origDateOf(id){const b=String(id).split('@')[0];const g=DATA.find(x=>x.items.some(i=>String(i.id)===b));return g?dateOf(g.day):null}
-function openMv(id,cur){mvId=String(id).split('@')[0];if(id.includes('@'))mvId=id;const it=findItem(id)||{title:''};$('#mvCtx').textContent='업무: '+(it.title||'');
- $('#mvDate').value=cur||curDateOf(id)||toISO(new Date());const o=id.includes('@')?null:origDateOf(id);$('#mvOrig').textContent=o?'선배들이 정한 날짜: '+fmt(o):'';$('#mvReset').hidden=!mv[mvId];try{mvDlg.showModal()}catch(e){}}
-$('#mvForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#mvDate').value;if(!v)return;mv[mvId]=v;ls.set(MVKEY,mv);mvDlg.close();render();toast(fmt(parse(v))+'로 옮겼어요. 내 화면에만 적용돼요')});
+function openMv(id,cur,curE){mvId=String(id).split('@')[0];if(id.includes('@'))mvId=id;const it=findItem(id)||{title:''};$('#mvCtx').textContent='업무: '+(it.title||'');
+ $('#mvDate').value=cur||curDateOf(id)||toISO(new Date());$('#mvEnd').value=curE!==undefined?curE:curEndOf(id);$('#mvEnd').min=$('#mvDate').value;const o=id.includes('@')?null:origDateOf(id),oe=id.includes('@')?null:origEndOf(id);$('#mvOrig').textContent=o?'선배들이 정한 날짜: '+fmt(o)+(oe?' · 마감 '+fmt(oe):''):'';$('#mvReset').hidden=!mv[mvId];try{mvDlg.showModal()}catch(e){}}
+$('#mvForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#mvDate').value;if(!v)return;let en=$('#mvEnd').value;if(en&&en<=v)en='';mv[mvId]={d:v,e:en};ls.set(MVKEY,mv);mvDlg.close();render();toast(fmt(parse(v))+(en?' ~ '+fmt(parse(en))+' 마감':'')+'으로 바꿨어요. 내 화면에만 적용돼요')});
 $('#mvCancel').addEventListener('click',()=>mvDlg.close());
 $('#mvReset').addEventListener('click',()=>{delete mv[mvId];ls.set(MVKEY,mv);mvDlg.close();render();toast('원래 날짜로 되돌렸어요')});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;e.stopPropagation();openMv(b.dataset.mv,b.dataset.mvd||'')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;e.stopPropagation();openMv(b.dataset.mv,b.dataset.mvd||'',b.dataset.mve)},true);
 /* ===== 할 일 숨기기 (이 브라우저에만) ===== */
 function hideItem(it){const k=String(it.id).split('@')[0];hid[k]={title:it.title,t:Date.now()};ls.set(HIDEKEY,hid);render();toast('‘'+it.title+'’을(를) 숨겼어요. 아래 ‘숨긴 할 일’에서 다시 보이게 할 수 있어요')}
 const hidCount=()=>Object.keys(hid).length;
@@ -929,10 +934,10 @@ $('#hidClose').addEventListener('click',()=>hidDlg.close());
 $('#hidList').addEventListener('click',e=>{const b=e.target.closest('[data-unhide]');if(!b)return;delete hid[b.dataset.unhide];ls.set(HIDEKEY,hid);drawHid();render();if(!hidCount())hidDlg.close()});
 document.addEventListener('click',e=>{const h=e.target.closest('[data-hide]');if(h){e.stopPropagation();const it=findItem(h.dataset.hide);if(it)hideItem(it);return}
  if(e.target.closest('[data-hidlist]')){drawHid();try{hidDlg.showModal()}catch(err){}}},true);
-function itemHTML(i,sub,nock,badge){const h=itemHTML0(i,sub,nock,(badge||'')+mvTag(i));return EDIT?h:`<div class="irow">${h}<button class="hdb" data-hide="${esc(i.id)}" title="이 할 일 숨기기" aria-label="${esc(i.title)} 숨기기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div>`}
+function itemHTML(i,sub,nock,badge){if(i._mv!=null&&sub)sub=sub.replace(/(\d+)~(\d+)일차( · [^·]*마감)?/,(m,a,b)=>fmt(dateOf(a-1)).replace(/\(.\)/,'')+' ~ '+fmt(dateOf(b-1))+' 마감');const h=itemHTML0(i,sub,nock,(badge||'')+mvTag(i));return EDIT?h:`<div class="irow">${h}<button class="hdb" data-hide="${esc(i.id)}" title="이 할 일 숨기기" aria-label="${esc(i.title)} 숨기기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div>`}
 function itemHTML0(i,sub,nock,badge){const ok=!!checks[i.id],op=open.has(i.id);
  const refs=i.refs.length?`<ul class="refs">${i.refs.map((r,ri)=>`<li data-ref="${ri}"><span class="kind k-${esc(r.kind)}">${esc(r.kind)}</span><div>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:''}</div></li>`).join('')}</ul>`:'<p style="color:var(--mut);font-size:14px">관련 자료가 아직 없어요.</p>';
- return `<div class="item${ok?' ok':''}${op?' open':''}${EDIT&&i.hidden?' hid':''}" data-item="${esc(i.id)}"><div class="top">${nock?'<span class="ck nock" aria-hidden="true"></span>':`<button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button>`}<button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b title="${esc(i.title)}">${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}<span class="tx">${esc(i.title)}</span>${badge||''}${EDIT&&i.hidden?'<span class="ehid">숨김(X)</span>':''}${EDIT&&i.edited?'<span class="eedit">바뀜</span>':''}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button>${EDIT?`<button class="edb" data-edit-item="${esc(String(i.id).split('@')[0])}">고치기</button>`:''}</div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}${EDIT?'':`<button class="lnk hnadd" data-mv="${esc(i.id)}"${i.s?` data-mvd="${toISO(i.e||i.s)}"`:''}>우리 학교 일정에 맞게 날짜 바꾸기</button>`+noteHTML(i)}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
+ return `<div class="item${ok?' ok':''}${op?' open':''}${EDIT&&i.hidden?' hid':''}" data-item="${esc(i.id)}"><div class="top">${nock?'<span class="ck nock" aria-hidden="true"></span>':`<button class="ck" data-ck="${esc(i.id)}" aria-pressed="${ok}" aria-label="${esc(i.title)} 완료"><span>${chk}</span></button>`}<button class="tt" data-op="${esc(i.id)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b title="${esc(i.title)}">${fieldsOf(i).map(f=>`<i class="ftag">${esc(fname(f))}</i>`).join('')}<span class="tx">${esc(i.title)}</span>${badge||''}${EDIT&&i.hidden?'<span class="ehid">숨김(X)</span>':''}${EDIT&&i.edited?'<span class="eedit">바뀜</span>':''}</b></span><span class="n">${i.refs.length?'자료 '+i.refs.length:''}${arr}</span></button>${EDIT?`<button class="edb" data-edit-item="${esc(String(i.id).split('@')[0])}">고치기</button>`:''}</div><div class="body">${i.desc?`<p>${esc(i.desc)}</p>`:''}${refs}${EDIT?'':`<button class="lnk hnadd" data-mv="${esc(i.id)}"${i.s?` data-mvd="${toISO(i.s)}" data-mve="${i.range?toISO(i.e):''}"`:''}>우리 학교 일정에 맞게 날짜 바꾸기</button>`+noteHTML(i)}<button class="qbtn" data-ask="${esc(i.id)}">이 업무, 잘 모르겠어요 · 질문하기</button></div></div>`}
 function mineHTML(m,sub,badge){const k='m'+m.id,op=open.has(k);if(sub===undefined&&m.end&&m.end>m.date)sub='기간 · '+fmt(parse(m.date))+' ~ '+fmt(parse(m.end));
  return `<div class="item mine${m.done?' ok':''}${op?' open':''}"><div class="top"><button class="ck" data-mck="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${esc(m.title)} 완료"><span>${chk}</span></button><button class="tt" data-op="${esc(k)}" aria-expanded="${op}"><span>${sub?`<em class="sub2">${esc(sub)}</em>`:''}<b title="${esc(m.title)}"><span class="tx">${esc(m.title)}</span>${badge||''}</b></span><span class="n">${m.files&&m.files.length?'파일 '+m.files.length+' ':''}${m.yearly?'<span class="me yr">매년</span> ':''}<span class="me">${m.from?'인계':'내 할 일'}</span>${arr}</span></button></div><div class="body">${m.prev?`<div class="hnote prev"><b>전임자가 남긴 말</b><p>${esc(m.prev)}</p></div>`:''}${m.memo?`<p>${esc(m.memo)}</p>`:''}${m.hand?`<div class="hnote"><b>후임자에게 남길 말</b><p>${esc(m.hand)}</p></div>`:''}${m.files&&m.files.length?`<ul class="refs">${m.files.map(f=>`<li><span class="kind k-첨부">파일</span><div><button class="flink" data-mfile="${esc(f.id)}" data-name="${esc(f.name)}">${esc(f.name)}</button><small>${kb(f.size)}</small></div></li>`).join('')}</ul>`:''}<div class="acts"><button class="btn sm" data-edit="${esc(m._base||m.id)}">고치기</button><button class="btn sm" data-del="${esc(m._base||m.id)}">지우기</button></div></div></div>`}
 function groupHTML(g,items,mines){const t=todayOff();mines=mines||[];
@@ -1220,7 +1225,7 @@ cmenu.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)re
  if(m==='addday'){openAdd(toISO(dateOf(cmDay)));return}if(m==='viewday'){sel=cmDay;render();return}if(m==='newitem'){edOpen(null,cmDay);return}
  if(m==='ask')openQ(it);else if(m==='askref')openQ(it,cmRef);
  else if(m==='ck'){checks[it.id]=!checks[it.id];if(!checks[it.id])delete checks[it.id];ls.set(KEY,checks);render()}
- else if(m==='mv')openMv(it.id,it.s?toISO(it.e||it.s):'');
+ else if(m==='mv')it.s?openMv(it.id,toISO(it.s),it.range?toISO(it.e):''):openMv(it.id,'');
  else if(m==='hn')openHn(it);
  else if(m==='hide')hideItem(it);
  else if(m==='op'){open.has(it.id)?open.delete(it.id):open.add(it.id);render()}});
