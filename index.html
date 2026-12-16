@@ -98,6 +98,7 @@ html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){dis
 .empty2{text-align:center;color:var(--mut);font-weight:600;padding:30px 10px;border:2.5px dashed #d8c4a6;border-radius:16px}
 html.syncing body::after{content:'내 기록 불러오는 중…';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,241,210,.92);font-family:'Jua';font-size:22px;color:var(--ink)}
 .cmode{margin:2px 0 0}.cmode button{flex:1}
+.abyfix{font-size:13px;font-weight:600;color:var(--mut)}.abyfix b{color:var(--ink)}
 .rolet{color:#7a4fd0;font-weight:800;margin-right:2px}
 .hmpip{background:var(--sky)!important;margin-bottom:2px}
 .hmcode{font-size:13px!important;color:var(--mut)!important}.hmadm,.hmadm2{color:#7a4fd0!important}
@@ -1067,6 +1068,7 @@ const isTaskQ=x=>{const nm=String(x.item||'');return !!nm&&nm!=='기타 질문'&
 const areaChips=x=>areaOf(x).map(a=>`<span class="ar ar-${a==='common'||a==='etc'?a:'f'}">${esc(areaName(a))}</span>`).join('');
 /* ===== 관리자 코드: 일반 화면 '질문' 탭에서 바로 답변 ===== */
 const myRole=()=>{try{const v=sessionStorage.getItem('onb-role')||'';const [r,c]=v.split('|');return c===ucode?r:''}catch(e){return ''}};
+const myName=()=>{try{const v=(sessionStorage.getItem('onb-role')||'').split('|');return v[1]===ucode?(v[2]||''):''}catch(e){return ''}};
 const isAdmCode=()=>!!ucode&&!!myRole();   // 관리자·선배 코드 모두 답변 가능
 let ansList=null,ansErr='',ansF='wait',ansBy=(()=>{try{return localStorage.getItem('sgd-admin-by')||'선배1'}catch(e){return '선배1'}})(),ansImgs={};
 const ansWait=()=>(ansList||[]).filter(x=>!ansOf(x).length).length;
@@ -1079,13 +1081,13 @@ function ansTabHTML(){if(ansErr)return `<p class="none">${esc(ansErr)}</p>`;if(!
  return h+L.map(x=>{const as=ansOf(x);return `<div class="qcard acard"><div class="qh"><span class="who2">${esc(x.name||'익명')}</span>${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}<span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>`:'<span class="st w">대기</span>'}</div>
   <p class="qq">Q. ${esc(x.q)}</p>${(x.imgs||[]).length?`<div class="aimgs">${x.imgs.map((f,i)=>ansImgs[f]?`<button class="qphi" data-abig="${esc(f)}" aria-label="사진 ${i+1} 크게 보기"><img src="${ansImgs[f]}" alt=""></button>`:`<button class="lnk" data-aimg="${esc(f)}">사진 ${i+1} 보기</button>`).join('')}</div>`:''}${ansHTML(as)}
   <div class="aform"><textarea data-atext="${esc(x.id)}" rows="2" maxlength="4000" placeholder="답변을 적어 주세요"></textarea>
-  <div class="arow"><select data-aby aria-label="답변자">${bys.map(b=>`<option${b===ansBy?' selected':''}>${b}</option>`).join('')}</select><label class="hck"><input type="checkbox" data-apub="${esc(x.id)}"${x.pub?' checked':''}> Q&amp;A 공개</label><button class="btn sm y" data-asend="${esc(x.id)}">답변 달기</button></div></div></div>`}).join('')}
+  <div class="arow">${myName()?`<span class="abyfix" data-abyfix="${esc(myName())}">답변자: <b>${esc(myName())}</b></span>`:`<select data-aby aria-label="답변자">${bys.map(b=>`<option${b===ansBy?' selected':''}>${b}</option>`).join('')}</select>`}<label class="hck"><input type="checkbox" data-apub="${esc(x.id)}"${x.pub?' checked':''}> Q&amp;A 공개</label><button class="btn sm y" data-asend="${esc(x.id)}">답변 달기</button></div></div></div>`}).join('')}
 $('#list').addEventListener('click',async e=>{
  const f=e.target.closest('[data-ansf]');if(f){ansF=f.dataset.ansf;render();return}
  const ab=e.target.closest('[data-abig]');if(ab){$('#qBigImg').src=ansImgs[ab.dataset.abig];try{$('#qBig').showModal()}catch(err){}return}
  const im=e.target.closest('[data-aimg]');if(im){im.textContent='불러오는 중…';try{const j=await api({action:'img',pw:ucode,fid:im.dataset.aimg});if(!j.url)throw new Error('빈 사진');ansImgs[im.dataset.aimg]=j.url;render()}catch(err){im.textContent='사진을 못 불러왔어요 ('+err.message+')'}return}
  const sd=e.target.closest('[data-asend]');if(sd){const id=sd.dataset.asend,card=sd.closest('.acard'),ta=card.querySelector('[data-atext]'),a=ta.value.trim();if(!a){ta.focus();return}
-  const by=card.querySelector('[data-aby]').value,pub=card.querySelector('[data-apub]').checked;ansBy=by;try{localStorage.setItem('sgd-admin-by',by)}catch(x){}
+  const byEl=card.querySelector('[data-aby]'),by=byEl?byEl.value:myName(),pub=card.querySelector('[data-apub]').checked;ansBy=by;try{localStorage.setItem('sgd-admin-by',by)}catch(x){}
   sd.disabled=true;sd.textContent='보내는 중…';try{await api({action:'answer',pw:ucode,id,answer:a,by,pub});toast('답변을 달았어요');await loadAns()}catch(err){toast('답변을 달지 못했어요: '+err.message);sd.disabled=false;sd.textContent='답변 달기'}}});
 $('#list').addEventListener('change',async e=>{const p=e.target.closest('[data-apub]');if(!p)return;try{await api({action:'pub',pw:ucode,id:p.dataset.apub,pub:p.checked});const x=(ansList||[]).find(v=>v.id===p.dataset.apub);if(x)x.pub=p.checked;toast(p.checked?'Q&A 모음에 올렸어요':'Q&A 모음에서 내렸어요')}catch(err){p.checked=!p.checked;toast('바꾸지 못했어요: '+err.message)}});
 /* 사진을 화면 크기의 새 창으로 크게 보기 (누르면 원래 크기 ↔ 화면 맞춤) */
@@ -1509,12 +1511,12 @@ function applyChecklist(list){if(!Array.isArray(list)||!list.length)return false
  DATA=Object.values(byD).sort((a,b)=>a.day-b.day).map(g=>{delete g._m;if(!g.label)g.label='';return g});return true}
 if(!EDIT)try{const c=JSON.parse(localStorage.getItem(CLKEY)||'null');if(Array.isArray(c))applyChecklist(c);else if(c){applyChecklist(c.list);applyMonthly(c.monthly)}}catch(e){}
 const codeDlg=$('#codeDlg');
-function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=r==='admin'?'(관리자용) ':r==='senior'?'(선배용) ':''}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기';const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
+function drawCodeMenu(){{const r=(typeof myRole==='function')?myRole():'',t=$('#roleT');if(t){t.hidden=!r;t.textContent=(r==='admin'?'(관리자용':r==='senior'?'(선배용':'')+(r&&myName()?' · '+myName():'')+(r?') ':'')}}const b=$('#hmCode');if(b)b.textContent=ucode?'내 코드: '+ucode+' (바꾸기)':'내 코드 정하기';const adm=!!ucode&&sessionStorage.getItem('onb-admin')===ucode;document.querySelectorAll('.hmadm').forEach(x=>x.hidden=!adm||EDIT);document.querySelectorAll('.hmadm2').forEach(x=>x.hidden=!EDIT)}
 function openCode(change){cmode='new';$('#codeForm').querySelectorAll('[data-cmode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cmode==='new'));$('#codeLbl').textContent='새로 정할 내 코드';$('#codeGo').textContent='만들기';$('#codeIn').value=change?'':'';$('#codeErr').textContent='';$('#codeSkip').textContent=change?'취소':'코드 없이 쓰기';try{codeDlg.showModal()}catch(e){}setTimeout(()=>$('#codeIn').focus(),50)}
 function setUrlCode(){try{const u=new URL(location.href);if(ucode)u.searchParams.set('c',ucode);else u.searchParams.delete('c');history.replaceState(null,'',u.toString())}catch(e){}}
 async function pullSync(){const html=document.documentElement;
  if(!ucode||EDIT||!API_URL){html.classList.remove('syncing');syncReady=true;return}
- try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);if(j.admin)sessionStorage.setItem('onb-admin',ucode);else sessionStorage.removeItem('onb-admin');const rl=j.role||(j.admin?'admin':'');if(rl)sessionStorage.setItem('onb-role',rl+'|'+ucode);else sessionStorage.removeItem('onb-role');if(rl)setTimeout(loadAns,500);drawCodeMenu();
+ try{const j=await api({action:'uload',code:ucode});sessionStorage.setItem('onb-synced',ucode);if(j.admin)sessionStorage.setItem('onb-admin',ucode);else sessionStorage.removeItem('onb-admin');const rl=j.role||(j.admin?'admin':'');if(rl)sessionStorage.setItem('onb-role',rl+'|'+ucode+'|'+(j.name||''));else sessionStorage.removeItem('onb-role');if(rl)setTimeout(loadAns,500);drawCodeMenu();
   const lt=+(localStorage.getItem(SYNCT)||0);
   if(j.data&&j.t>lt){const o=JSON.parse(j.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC_KEY(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
    for(const [k,v] of Object.entries(o))if(SYNC_KEY(k))localStorage.setItem(k,v);localStorage.setItem(SYNCT,String(j.t));html.classList.add('syncing');location.reload();return}
