@@ -1073,12 +1073,13 @@ function ansTabHTML(){if(ansErr)return `<p class="none">${esc(ansErr)}</p>`;if(!
  if(!L.length)return h+`<p class="none">${ansF==='wait'?'기다리는 질문이 없어요.':'질문이 없어요.'}</p>`;
  const bys=Array.from({length:10},(_,i)=>'선배'+(i+1));
  return h+L.map(x=>{const as=ansOf(x);return `<div class="qcard acard"><div class="qh"><span class="who2">${esc(x.name||'익명')}</span>${areaChips(x)}${isTaskQ(x)?`<span class="it">${esc(x.item)}</span>`:''}<span>${esc(x.time)}</span>${as.length?`<span class="st d">답변 ${as.length}개</span>`:'<span class="st w">대기</span>'}</div>
-  <p class="qq">Q. ${esc(x.q)}</p>${(x.imgs||[]).length?`<div class="aimgs">${x.imgs.map(f=>ansImgs[f]?`<a href="${ansImgs[f]}" target="_blank" rel="noopener"><img src="${ansImgs[f]}" alt="질문 사진"></a>`:`<button class="lnk" data-aimg="${esc(f)}">사진 보기</button>`).join('')}</div>`:''}${ansHTML(as)}
+  <p class="qq">Q. ${esc(x.q)}</p>${(x.imgs||[]).length?`<div class="aimgs">${x.imgs.map((f,i)=>ansImgs[f]?`<button class="qphi" data-abig="${esc(f)}" aria-label="사진 ${i+1} 크게 보기"><img src="${ansImgs[f]}" alt=""></button>`:`<button class="lnk" data-aimg="${esc(f)}">사진 ${i+1} 보기</button>`).join('')}</div>`:''}${ansHTML(as)}
   <div class="aform"><textarea data-atext="${esc(x.id)}" rows="2" maxlength="4000" placeholder="답변을 적어 주세요"></textarea>
   <div class="arow"><select data-aby aria-label="답변자">${bys.map(b=>`<option${b===ansBy?' selected':''}>${b}</option>`).join('')}</select><label class="hck"><input type="checkbox" data-apub="${esc(x.id)}"${x.pub?' checked':''}> Q&amp;A 공개</label><button class="btn sm y" data-asend="${esc(x.id)}">답변 달기</button></div></div></div>`}).join('')}
 $('#list').addEventListener('click',async e=>{
  const f=e.target.closest('[data-ansf]');if(f){ansF=f.dataset.ansf;render();return}
- const im=e.target.closest('[data-aimg]');if(im){im.textContent='불러오는 중…';try{const j=await api({action:'img',pw:ucode,fid:im.dataset.aimg});ansImgs[im.dataset.aimg]=j.url;render()}catch(err){im.textContent='사진을 못 불러왔어요'}return}
+ const ab=e.target.closest('[data-abig]');if(ab){$('#qBigImg').src=ansImgs[ab.dataset.abig];try{$('#qBig').showModal()}catch(err){}return}
+ const im=e.target.closest('[data-aimg]');if(im){im.textContent='불러오는 중…';try{const j=await api({action:'img',pw:ucode,fid:im.dataset.aimg});if(!j.url)throw new Error('빈 사진');ansImgs[im.dataset.aimg]=j.url;render()}catch(err){im.textContent='사진을 못 불러왔어요 ('+err.message+')'}return}
  const sd=e.target.closest('[data-asend]');if(sd){const id=sd.dataset.asend,card=sd.closest('.acard'),ta=card.querySelector('[data-atext]'),a=ta.value.trim();if(!a){ta.focus();return}
   const by=card.querySelector('[data-aby]').value,pub=card.querySelector('[data-apub]').checked;ansBy=by;try{localStorage.setItem('sgd-admin-by',by)}catch(x){}
   sd.disabled=true;sd.textContent='보내는 중…';try{await api({action:'answer',pw:ucode,id,answer:a,by,pub});toast('답변을 달았어요');await loadAns()}catch(err){toast('답변을 달지 못했어요: '+err.message);sd.disabled=false;sd.textContent='답변 달기'}}});
