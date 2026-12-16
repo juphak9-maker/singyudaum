@@ -560,6 +560,8 @@ footer .wrap{gap:6px!important;flex-wrap:nowrap!important}footer .btn{font-size:
 @media (max-width:400px){footer .btn{font-size:12px;padding:5px 9px}}
 #page .flt{gap:6px}#page .flt button{min-height:34px;padding:3px 12px;font-size:14px}
 
+/* 할 일 제목 줄 간격 맞추기 */
+.tt>span:first-child{display:grid;row-gap:4px;min-width:0}.tt>span:first-child>.sub2{margin:0;line-height:1.4}.tt b{row-gap:4px!important;column-gap:6px}.tt b>:is(.dlb,.ftag,.mvb,.me){margin:0!important}
 /* ===== 움직임: 모두 이즈 아웃 0.2초 ===== */
 :root{--mo:.2s;--me:ease-out}
 *,*::before,*::after{transition-property:background-color,border-color,color,opacity,transform,box-shadow,visibility,fill,stroke;transition-duration:var(--mo)!important;transition-timing-function:var(--me)!important;animation-duration:var(--mo)!important;animation-timing-function:var(--me)!important}
