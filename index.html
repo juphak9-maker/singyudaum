@@ -232,7 +232,19 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .pxbar{flex:1;height:14px;background:#fff;position:relative;box-shadow:0 -3px 0 0 var(--ol),0 3px 0 0 var(--ol),-3px 0 0 0 var(--ol),3px 0 0 0 var(--ol),inset 3px 3px 0 0 #e8d6b6}
 .pxbar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,#ffb347 0 6px,#ffd27a 6px 8px);transition:width .8s steps(12)}
 .pxscene{position:relative;margin:8px 4px 14px;line-height:0;background:#ffe8c4;box-shadow:0 -4px 0 0 var(--ol),0 4px 0 0 var(--ol),-4px 0 0 0 var(--ol),4px 0 0 0 var(--ol)}
-.pxscene .pxcat{animation:pxBob 1.3s steps(1) infinite!important}@keyframes pxBob{0%{transform:translateY(0)}50%{transform:translateY(-1px)}100%{transform:translateY(0)}}
+.pxscene .pxcat,.pxscene .pxblink{transform-box:view-box;transform-origin:60px 87px;animation:pxBob 1.3s steps(1) infinite,pxWalk 20s steps(1) infinite!important}
+.pxscene .pxblink{opacity:0;animation:pxBob 1.3s steps(1) infinite,pxWalk 20s steps(1) infinite,pxBlink 5s steps(1) infinite!important}
+@keyframes pxBob{0%{transform:translateY(0)}50%{transform:translateY(-1px)}100%{transform:translateY(0)}}
+@keyframes pxBlink{0%,92%{opacity:0}93%,97%{opacity:1}98%,100%{opacity:0}}
+@keyframes pxWalk{0%,18%{translate:0 0}20%{translate:-3px 0}22%{translate:-6px 0}24%{translate:-9px 0}30%{translate:-9px 0}32%{translate:-6px 0}34%{translate:-3px 0}36%,54%{translate:0 0}56%{translate:3px 0}58%{translate:6px 0}60%{translate:9px 0}66%{translate:9px 0}68%{translate:6px 0}70%{translate:3px 0}72%,100%{translate:0 0}}
+.pxscene.act-jump .pxcat,.pxscene.act-jump .pxblink{animation:pxJump .9s steps(1) 1,pxWalk 20s steps(1) infinite!important}
+.pxscene.act-sip .pxcat,.pxscene.act-sip .pxblink{animation:pxShake .9s steps(1) 1,pxWalk 20s steps(1) infinite!important}
+.pxscene.act-nap .pxcat,.pxscene.act-nap .pxblink{animation:pxNap 2.6s steps(1) 1,pxWalk 20s steps(1) infinite!important}
+.pxscene.act-nap .pxblink{animation:pxNap 2.6s steps(1) 1,pxWalk 20s steps(1) infinite,pxNapEyes 2.6s steps(1) 1!important}
+@keyframes pxJump{0%{transform:translateY(0)}12%{transform:translateY(-9px)}25%{transform:translateY(0)}37%{transform:translateY(-9px)}50%{transform:translateY(0)}62%{transform:translateY(-4px)}75%,100%{transform:translateY(0)}}
+@keyframes pxShake{0%{transform:rotate(0)}10%{transform:rotate(-4deg)}20%{transform:rotate(4deg)}30%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}50%{transform:rotate(-2deg)}60%,100%{transform:rotate(0)}}
+@keyframes pxNap{0%{transform:scaleY(.92)}90%{transform:scaleY(.92)}100%{transform:scaleY(1)}}
+@keyframes pxNapEyes{0%,90%{opacity:1}100%{opacity:0}}
 .pxscene .petfx{position:absolute;left:50%;top:14%;line-height:0;animation:petFx 1.1s steps(8) forwards!important;pointer-events:none}
 .pxdlg{background:#fff;padding:9px 12px;margin:0 4px 14px;box-shadow:0 -3px 0 0 var(--ol),0 3px 0 0 var(--ol),-3px 0 0 0 var(--ol),3px 0 0 0 var(--ol),inset -3px -3px 0 0 #efe3cc}
 .pxdlg b{display:block;font-size:13px;color:#d9822b}.pxdlg p{margin:0;font-size:13.5px}
@@ -281,7 +293,7 @@ html.pgpet body{padding-bottom:8px!important}html.pgpet .hero .art,html.pgpet .h
 .pxg.one .pxwin.sm .pxtab{top:-26px}
 .pxhint{font-size:11.5px;color:#7a6a60;margin:12px 4px 0}
 @media (max-width:380px){.pxslots{gap:6px}.pxslot{font-size:9.5px}.pxsteps li span{display:none}}
-@media (prefers-reduced-motion:reduce){.pxscene .pxcat{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.pxscene .pxcat,.pxscene .pxblink{animation:none!important}}
 
 #cons{display:block;width:min(340px,100%);margin:10px auto 6px;font-family:'GalmuriPx','Jua',sans-serif;color:#4a3626}
 /* 키우기 표지: 휴대용 게임기 */
@@ -1976,7 +1988,7 @@ function pxIcon(k,sc){const m=PXI[k];if(!m)return '';const h=m.length,w=Math.max
  g.map(m,1,1);return g.out(w+2,h+2,'pxi" style="width:'+((w+2)*(sc||3))+'px;height:'+((h+2)*(sc||3))+'px')}
 /* ===== 방 장면 ===== */
 const PXBK=['#e8452c','#5aa9d6','#9fdc63','#ffd75e','#ff8fa0','#b79cff'];
-function pxCat(g,s,ox,oy,mood){const L=PXD.L;g.grp('pxcat');g.rle(L[mood],ox,oy);
+function pxCat(g,s,ox,oy,mood){const L=PXD.L;g.grp('pxcat');g.rle(L[mood],ox,oy);if(mood!=='sleepy'&&mood!=='sad'){g.grp('pxblink');g.rle(L.sleepy,ox,oy);g.grp('pxcat')}
  for(const k of ['badge','laptop','tie','mug','cap'])if(pWear(k,s))g.rle(L[k],ox,oy);
  if(mood==='nervous')g.rle(L.sweat,ox,oy);if(pWear('spark',s))g.rle(L.spark,ox,oy);
  if(mood==='sleepy'){g.map(['xxxx','..x.','.x..','xxxx'],ox+46,oy+10).map(['xxx','.x.','x..','xxx'],ox+51,oy+3)}
@@ -2092,7 +2104,7 @@ function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
  h+=`<div class="pxg one${tab?' tabopen':''}"><div class="pxwin main${s.grad?' grad':''}">
   <div class="pxhud"><span class="petname pxname"><b>${esc(nm)}</b><button type="button" class="pxlnk" data-petname>이름 바꾸기</button></span><span class="pxr"><span class="pxcoin">${pxIcon('star',2)} ${petCoin(s)}</span><span class="pxlv">LV.${s.lv+1}</span></span></div>
   ${s.grad?'':`<div class="pxexp"><span class="pxbar"><i style="width:${pct}%"></i></span><small>${s.nxt===null?'최고 레벨!':`다음 레벨까지 ${s.nxt-s.exp}점`}</small></div>`}
-  <div class="pxscene">${pxRoom(pvS)}${pvS!==s?'<span class="pxpv">미리보기</span>':''}${fx?`<span class="petfx">${pxIcon(PICN[fx]||'star',5)}</span>`:''}</div>
+  <div class="pxscene${fx?' act-'+({'☕':'sip','👏':'jump','🛋️':'nap'}[fx]||'jump'):''}">${pxRoom(pvS)}${pvS!==s?'<span class="pxpv">미리보기</span>':''}${fx?`<span class="petfx">${pxIcon(PICN[fx]||'star',5)}</span>`:''}</div>
   ${tab?`<div class="pxpanel">${PB[tab]}</div>`:`<div class="pxdlg"><b>${esc(s.grad?'100일 졸업':L.t)}</b><p>${msg}</p></div><div class="pxpanel">${PB.quest}</div>`}
   <div class="pxcare">${PCARE.map(c=>{const dn=(p.care[c.k]||[]).includes(s.td);return `<button type="button" class="pxbtn${dn?' dn':''}" data-pcare="${c.k}"${dn?' disabled':''}>${pxIcon(PCI[c.k],3)}<span>${esc(c.t)}${dn?' ✓':''}</span></button>`}).join('')}</div>
   <div class="pxmenu" role="tablist">${[['quest','미션','star'],['deco','꾸미기','heart'],['wear','옷장','tie'],['col','도감','cookie'],['room','동료','badge'],['rec','기록','laptop']].map(([k,t,ic])=>`<button type="button" class="pxmb${tab===k?' on':''}" data-ptab="${k}" aria-pressed="${tab===k}">${pxIcon(ic,2)}<span>${t}</span>${k==='quest'&&ready?'<i class="dot"></i>':''}</button>`).join('')}</div>
@@ -2174,6 +2186,7 @@ $('#page').addEventListener('click',e=>{
 {const pt=e.target.closest('[data-ptab]');if(pt){petTab=petTab===pt.dataset.ptab?null:pt.dataset.ptab;decoSel=null;drawPage();return}}
  if(e.target.closest('[data-coldraw]')){const r=colDraw();if(r.err){toast(r.err);return}colMsg=r.msg;drawPage();roomSync(true);return}
  {const cg=e.target.closest('[data-colguest]');if(cg){const p=petGet();p.guest=p.guest===cg.dataset.colguest?'':cg.dataset.colguest;petSet(p);drawPage();roomSync(true);return}}
+ {const ps=e.target.closest('.pxscene');if(ps&&page==='pet'&&e.target.closest('.pxsvg')){ps.classList.remove('act-jump','act-sip','act-nap');void ps.offsetWidth;ps.classList.add('act-jump');const f=document.createElement('span');f.className='petfx';f.innerHTML=pxIcon('heart',4);ps.appendChild(f);setTimeout(()=>{f.remove();ps.classList.remove('act-jump')},1200);return}}
  const pc=e.target.closest('[data-pcare]');if(pc){const s=petStat(),p=s.p,c=PCARE.find(x=>x.k===pc.dataset.pcare);if(!c||s.pre)return;const a=p.care[c.k]=p.care[c.k]||[];if(!a.includes(s.td)){a.push(s.td);if(a.length>120)a.splice(0,a.length-120);petSet(p);petFx=c.ic;drawPage();toast(c.m);petCheck()}return}
  {const pw=e.target.closest('[data-pwear]');if(pw){const p=petGet(),k=pw.dataset.pwear;p.off=p.off.includes(k)?p.off.filter(x=>x!==k):[...p.off,k];petSet(p);drawPage();return}}
  if(e.target.closest('[data-petname]')){const b=e.target.closest('.petname'),p=petGet();b.innerHTML=`<input class="petin" maxlength="10" value="${esc(p.name||'신규')}" aria-label="신규 이름"><button type="button" class="btn sm y" data-petsave>저장</button>`;const i=b.querySelector('input');i.focus();i.select();i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();b.querySelector('[data-petsave]').click()}});return}
