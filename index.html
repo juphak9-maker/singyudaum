@@ -42,10 +42,10 @@ html{scrollbar-gutter:stable}
 .hero{position:relative}
 .hmenu{position:absolute;z-index:40;top:52px;right:max(var(--gut),calc((100% - 520px)/2 + var(--gut)));width:220px;background:var(--wht);border:1.5px solid var(--line);border-radius:16px;padding:6px;display:grid}
 .hmenu[hidden]{display:none}
-.hmenu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.hmenu button{border:0;background:none;text-align:left;padding:6px 12px;min-height:34px;border-radius:9px;font-size:13.5px;line-height:1.35;font-weight:600;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .hmenu button:hover,.hmenu button:focus-visible{background:var(--cream)}
 .hmenu button.warn{color:#c0392b}
-.hmenu hr{border:0;border-top:1.5px dashed #e6d6bd;margin:4px 6px}
+.hmenu hr{border:0;border-top:1.5px dashed #e6d6bd;margin:3px 6px}
 .hmenu{width:min(300px,calc(100vw - 2 * var(--gut)))}
 .hmenu button[aria-current=page]{background:var(--yel)}
 html.pgo :is(section.title,.bar2,#calTip,#calWrap,#tools,#qTip,#list,footer){display:none!important}
@@ -110,7 +110,7 @@ html.coding :is(.hamb,.mstart,section.title>:not(.tiles),.bar2,#calTip,#calWrap,
 .abyfix{font-size:13px;font-weight:600;color:var(--mut)}.abyfix b{color:var(--ink)}
 .rolet{color:#7a4fd0;font-weight:800;margin-right:2px}
 .hmpip{background:var(--sky)!important;margin-bottom:2px;position:relative}.pipx{position:absolute;left:6px;right:6px;top:calc(100% + 6px);z-index:5;background:var(--ink);color:var(--wht);font-size:12.5px;font-weight:500;line-height:1.55;text-align:left;border-radius:10px;padding:9px 11px;word-break:keep-all;white-space:normal;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}.pipx::before{content:"";position:absolute;top:-5px;left:22px;width:10px;height:10px;background:var(--ink);transform:rotate(45deg);border-radius:2px}@media (hover:hover){.hmpip:hover .pipx{opacity:1;visibility:visible;transform:none;transition-delay:.25s}}.hmpip:focus-visible .pipx{opacity:1;visibility:visible;transform:none}
-.hmcode{font-size:13px!important;color:var(--mut)!important}.hmadm,.hmadm2{color:#7a4fd0!important}
+.hmcode{font-size:12.5px!important;color:var(--mut)!important}.hmadm,.hmadm2{color:#7a4fd0!important}
 #edBar #edExit{background:var(--sky);color:var(--ink)}
 .hmc{font-size:12px;background:var(--yel);border:1px solid var(--line);border-radius:99px;padding:0 7px}.hmc:empty{display:none}
 html.splash .hamb,html.splash .hmenu,html.splash .mstart{display:none!important}
@@ -575,7 +575,7 @@ html.splash .meta .mtitle{flex:0 1 auto}
 .hmenu{left:max(var(--gut),calc((100% - 520px)/2 + var(--gut)))!important;right:auto!important}
 @media (max-width:340px){.mt-org{display:none}}
 @media (max-width:400px){.mstart{padding-left:9px;gap:4px;font-size:12px}.mstart input{font-size:12.5px;padding:2px 5px}.meta{gap:8px}}
-.hmstart{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;margin:2px 0;border-radius:12px;background:var(--cream);font-size:14px;font-weight:600;cursor:pointer}.hmstart input{background:var(--wht);border:1px solid var(--line);border-radius:99px;padding:3px 8px;min-height:32px;font:inherit;font-size:13.5px;color:var(--ink)}
+.hmstart{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 12px;margin:2px 0;border-radius:12px;background:var(--cream);font-size:13px;font-weight:600;cursor:pointer}.hmstart input{background:var(--wht);border:1px solid var(--line);border-radius:99px;padding:3px 8px;min-height:32px;font:inherit;font-size:13.5px;color:var(--ink)}
 html:not(.splash) h1.tiles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
 .tt{padding:9px 8px 9px 0!important;min-height:44px!important}.top>.ck{height:44px;align-self:center}#qTip .ftag{margin-right:2px}@media (max-width:359px){#qTip{font-size:12px}}#list>.mhead:first-child{margin-top:0!important}#list:has(>.mhead:first-child){padding-top:4px!important}.mhead{line-height:1.2}
 .ftag.tm{background:#fff3c4;border-color:#c9a227;color:#6b5200}
