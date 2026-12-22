@@ -266,11 +266,17 @@ html.pgpet body{padding-bottom:8px!important}html.pgpet .hero .art,html.pgpet .h
 .pxg.one .pxhud{margin:0 0 6px}.pxg.one .pxexp{margin:0 4px 8px}
 .pxg.one .pxdlg{margin:0 4px 10px;padding:7px 10px;min-height:0}.pxg.one .pxdlg p{font-size:13px;line-height:1.45;margin:0}
 .pxg.one .pxcare{margin:0 4px 6px;gap:10px}.pxg.one .pxcare .pxbtn{min-height:50px;padding:4px 2px;gap:3px;font-size:12px}
+.pxg.one{height:calc(100dvh - 176px);min-height:500px}.pxg.one>.pxwin.main{height:calc(100% - 16px);display:flex;flex-direction:column;box-sizing:border-box}
+.pxg.one .pxscene{flex:0 0 auto}.pxg.one .pxdlg{flex:0 0 auto}
+.pxg.one .pxscene .pxsvg{width:min(100%,48dvh,450px);height:auto}.pxg.one.tabopen .pxscene .pxsvg{width:min(100%,22dvh,215px);height:auto}
+.pxpanel .pxtab{display:none}.pxpanel .pxslots.dc{gap:7px}.pxpanel .pxslots.dc .pxslot{min-height:42px;padding:4px 0 3px;gap:2px}.pxpanel .pxslots.dc .pxslot .sw{height:14px;width:22px}.pxpanel .pxdrow{margin:2px 4px 6px}.pxpanel .pxdrow>b{margin-bottom:4px}.pxpanel .pxwin,.pxpanel .pxwin:first-child{margin:4px 4px 8px;padding:6px 6px 4px;box-shadow:none;background:transparent}.pxpanel .pxrow,.pxpanel .pxdrow{margin-top:2px}
+.pxpanel .pxwin+.pxwin{border-top:3px dotted #d9c49c;padding-top:10px}
+.pxg.one>.pxwin:not(.main) .pxscene .pxsvg{width:min(100%,38dvh,420px)}.pxg.one>.pxwin:not(.main){margin-top:34px}
 .pxmenu{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 4px 4px}
 .pxmb{position:relative;border:0;background:#fff;color:var(--pk);font:inherit;font-size:11.5px;font-weight:700;min-height:52px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;box-shadow:0 -3px 0 0 #b9a68c,0 3px 0 0 #b9a68c,-3px 0 0 0 #b9a68c,3px 0 0 0 #b9a68c,inset 3px 3px 0 0 #efe3cc}
 .pxmb.on{background:#ffe28a;box-shadow:0 -3px 0 0 var(--pk),0 3px 0 0 var(--pk),-3px 0 0 0 var(--pk),3px 0 0 0 var(--pk),inset -3px -3px 0 0 #f0b93a,inset 3px 3px 0 0 #fff3b8}.pxmb .dot{position:absolute;right:4px;top:2px;width:9px;height:9px;background:#e8452c;box-shadow:0 0 0 2px #fff}
- @media (max-height:720px){.pxg.one .pxscene .pxsvg{height:23dvh}.pxg.one.tabopen .pxscene .pxsvg{height:16dvh}.pxg.one .pxexp{margin-bottom:4px}.pxg.one .pxdlg{margin-bottom:6px}.pxg.one .pxdlg p{font-size:12px}.pxmb{min-height:46px}.pxpanel{max-height:25dvh!important}html.pgpet .pgh h2{font-size:20px}}
-.pxpanel{max-height:min(27dvh,230px);overflow-y:auto;margin:0 0 6px;padding:0 2px 4px;overscroll-behavior:contain}.pxpanel .pxwin{margin:22px 6px 12px;padding:16px 10px 10px}.pxpanel .pxwin:first-child{margin-top:26px}
+ @media (max-height:720px){.pxg.one .pxscene .pxsvg{width:min(100%,37dvh)}.pxg.one.tabopen .pxscene .pxsvg{width:min(100%,23dvh)}.pxg.one .pxexp{margin-bottom:4px}.pxg.one .pxdlg{margin-bottom:6px}.pxg.one .pxdlg p{font-size:12px}.pxmb{min-height:46px}html.pgpet .pgh h2{font-size:20px}}
+.pxpanel{flex:1 1 0;min-height:0;overflow-y:auto;margin:0 0 6px;padding:0 2px 4px;overscroll-behavior:contain}.pxpanel .pxwin{margin:22px 6px 12px;padding:16px 10px 10px}.pxpanel .pxwin:first-child{margin-top:26px}
 .pxg.one .pxwin.sm .pxtab{top:-26px}
 .pxhint{font-size:11.5px;color:#7a6a60;margin:12px 4px 0}
 @media (max-width:380px){.pxslots{gap:6px}.pxslot{font-size:9.5px}.pxsteps li span{display:none}}
@@ -2063,7 +2069,7 @@ function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
   <div class="pxhud"><span class="petname pxname"><b>${esc(nm)}</b><button type="button" class="pxlnk" data-petname>이름 바꾸기</button></span><span class="pxr"><span class="pxcoin">${pxIcon('star',2)} ${petCoin(s)}</span><span class="pxlv">LV.${s.lv+1}</span></span></div>
   ${s.grad?'':`<div class="pxexp"><span class="pxbar"><i style="width:${pct}%"></i></span><small>${s.nxt===null?'최고 레벨!':`다음 레벨까지 ${s.nxt-s.exp}점`}</small></div>`}
   <div class="pxscene">${pxRoom(s)}${fx?`<span class="petfx">${pxIcon(PICN[fx]||'star',5)}</span>`:''}</div>
-  ${tab?`<div class="pxpanel">${PB[tab]}</div>`:`<div class="pxdlg"><b>${esc(s.grad?'100일 졸업':L.t)}</b><p>${msg}</p></div>`}
+  ${tab?`<div class="pxpanel">${PB[tab]}</div>`:`<div class="pxdlg"><b>${esc(s.grad?'100일 졸업':L.t)}</b><p>${msg}</p></div><div class="pxpanel">${PB.quest}</div>`}
   <div class="pxcare">${PCARE.map(c=>{const dn=(p.care[c.k]||[]).includes(s.td);return `<button type="button" class="pxbtn${dn?' dn':''}" data-pcare="${c.k}"${dn?' disabled':''}>${pxIcon(PCI[c.k],3)}<span>${esc(c.t)}${dn?' ✓':''}</span></button>`}).join('')}</div>
   <div class="pxmenu" role="tablist">${[['quest','미션','star'],['deco','꾸미기','heart'],['wear','옷장','tie'],['room','동료','badge'],['rec','기록','laptop']].map(([k,t,ic])=>`<button type="button" class="pxmb${tab===k?' on':''}" data-ptab="${k}" aria-pressed="${tab===k}">${pxIcon(ic,2)}<span>${t}</span>${k==='quest'&&ready?'<i class="dot"></i>':''}</button>`).join('')}</div>
  </div></div>`;
