@@ -1971,7 +1971,7 @@ function pxRoom(s){const g=PXG(),lv=s.lv;
 
 const PICN={'☕':'cup','👏':'star','🛋️':'moon'},PCI={coffee:'cup',praise:'star',rest:'moon'};
 function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
- let h=pgHead('할 일을 체크하고, 선배에게 질문하고, 매일 돌봐 주면 내 신규가 자라요.')+`<div id="cons"><div class="cdev"><div class="cbrand"><span>고양교육행정연구회</span><i>♥ 신규다움 ♥</i></div><div class="cscr"><div class="clcd">${pxSplash()}<div class="chud">♥♥♥</div><div class="chud2">100DAYS</div><div class="ctitle" style="font-size:26px">내 신규<br>키우기</div></div></div><div class="cdeck"><div class="cdpad" aria-hidden="true"></div><div class="cmid" aria-hidden="true"><i>SELECT</i><i>START</i></div><div class="cab" aria-hidden="true"><i class="cB">B</i><i style="background:#e8452c;box-shadow:0 0 0 3px #4a3626,inset 3px 3px 0 #ff8a73,inset -3px -3px 0 #a82a16">A</i></div></div><div class="cspk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>`;
+ let h=pgHead('할 일을 체크하고, 선배에게 질문하고, 매일 돌봐 주면 내 신규가 자라요.');
  if(s.pre)return h+`<div class="pxg"><div class="pxwin"><div class="pxtab">내 신규 키우기</div><div class="pxscene">${pxRoom(s)}</div><div class="pxdlg"><p>발령일부터 함께 자라요. 조금만 기다려 주세요!</p></div></div></div>`;
  const pct=s.nxt===null?100:Math.min(100,Math.round((s.exp-s.cur)/Math.max(1,s.nxt-s.cur)*100));
  const msg=s.grad?`발령 100일을 무사히 마쳤어요!<br>이제 어엿한 주무관이에요. 그동안 정말 수고 많았어요.`:s.cared===PCARE.length?'오늘 돌봐 주기를 모두 마쳤어요. 내일 또 만나요!':s.gap>=3&&s.cares>0?`${esc(nm)}${jo(nm,'이','가')} 며칠 못 봐서 시무룩해요. 돌봐 주세요!`:L.it+'. 돌봐 주기는 하루에 한 번씩 할 수 있어요.';
