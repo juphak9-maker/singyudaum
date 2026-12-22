@@ -252,11 +252,8 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 @media (max-width:380px){.pxslots{gap:6px}.pxslot{font-size:9.5px}.pxsteps li span{display:none}}
 @media (prefers-reduced-motion:reduce){.pxscene .pxcat{animation:none!important}}
 
-/* 표지 화면: 옛날 휴대용 게임기 */
-#cons{display:none}
-html.splash .hero,html.splash h1.tiles{display:none!important}
-html.splash body{background-color:#bfe3f7;background-image:linear-gradient(45deg,rgba(255,255,255,.35) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.35) 75%),linear-gradient(45deg,rgba(255,255,255,.35) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.35) 75%);background-size:24px 24px;background-position:0 0,12px 12px}
-html.splash #cons{display:block;width:min(340px,92vw);margin:6px auto 0;font-family:'GalmuriPx','Jua',sans-serif;color:#4a3626}
+#cons{display:block;width:min(340px,100%);margin:10px auto 6px;font-family:'GalmuriPx','Jua',sans-serif;color:#4a3626}
+/* 키우기 표지: 휴대용 게임기 */
 .cdev{position:relative;background:linear-gradient(180deg,#ffd877 0,#ffc44d 55%,#f5a742 100%);border:4px solid #4a3626;border-radius:20px 20px 46px 20px;padding:12px 14px 20px;box-shadow:inset 3px 3px 0 #ffe9a8,inset -3px -3px 0 #d98a2a,0 6px 0 #4a3626}
 .cbrand{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;margin:0 4px 7px;letter-spacing:.5px}.cbrand i{font-style:normal;color:#b05a1f;font-size:10px}
 .cscr{background:#2f2540;border:3px solid #1d1628;border-radius:10px 10px 26px 10px;padding:10px 10px 12px}
@@ -272,14 +269,9 @@ html.splash #cons{display:block;width:min(340px,92vw);margin:6px auto 0;font-fam
 .cmid{display:flex;gap:12px;transform:rotate(-20deg);margin-top:34px}.cmid i{font-style:normal;font-size:9px;font-weight:700;text-align:center;line-height:1}.cmid i:before{content:"";display:block;width:30px;height:9px;border-radius:9px;background:#3a2f45;margin-bottom:3px;box-shadow:inset 2px 2px 0 #5a4a6a}
 .cab{display:flex;gap:10px;transform:rotate(-20deg);align-items:center}.cab button,.cab i{width:36px;height:36px;border-radius:50%;border:0;font:700 13px 'GalmuriPx',sans-serif;color:#fff;background:#e8452c;box-shadow:0 0 0 3px #4a3626,inset 3px 3px 0 #ff8a73,inset -3px -3px 0 #a82a16;display:grid;place-items:center;font-style:normal;padding:0;cursor:pointer}.cab i{background:#ff7aa0;box-shadow:0 0 0 3px #4a3626,inset 3px 3px 0 #ffb3c9,inset -3px -3px 0 #c9456f;cursor:default}.cab button:active{transform:translateY(2px)}.cab .cB{margin-top:22px}
 .cspk{position:absolute;right:16px;bottom:11px;display:flex;gap:5px;transform:rotate(-20deg)}.cspk i{display:block;width:4px;height:22px;background:#b86d1c;border-radius:2px}
-html.splash .go{margin-top:26px}
-html.splash .go .start{font-family:'GalmuriPx','Jua',sans-serif;font-weight:700;border:0;border-radius:0;background:#ffd36b;color:#4a3626;padding:14px 34px;min-height:56px;font-size:clamp(20px,3vh,26px);margin:4px;box-shadow:0 -4px 0 0 #4a3626,0 4px 0 0 #4a3626,-4px 0 0 0 #4a3626,4px 0 0 0 #4a3626,inset -4px -4px 0 0 #e8a92f,inset 4px 4px 0 0 #ffeaa8}
-html.splash .go .start:active{transform:translateY(4px);box-shadow:0 -4px 0 0 #4a3626,0 4px 0 0 #4a3626,-4px 0 0 0 #4a3626,4px 0 0 0 #4a3626,inset 4px 4px 0 0 #e8a92f}
-html.splash .go p,html.splash .go .lnk{font-family:'GalmuriPx','Jua',sans-serif;color:#3f5f78;font-size:13px}
 </style>
 <section class="wrap title">
  <h1 class="tiles" aria-label="신규다움"><span>신</span><span>규</span><span>다</span><span>움</span></h1>
-<div id="cons"><div class="cdev"><div class="cbrand"><span>고양교육행정연구회</span><i>♥ 신규다움 ♥</i></div><div class="cscr"><div class="clcd" id="clcd"><div class="chud">♥♥♥</div><div class="chud2">100DAYS</div><div class="ctitle">신규다움</div><div class="cpress">▶ PRESS START</div></div></div><div class="cdeck"><div class="cdpad" aria-hidden="true"></div><div class="cmid" aria-hidden="true"><i>SELECT</i><i>START</i></div><div class="cab"><i class="cB" aria-hidden="true">B</i><button type="button" id="cA" aria-label="시작하기">A</button></div></div><div class="cspk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
  <div class="go"><button class="start" id="goBtn">시작하기</button><p id="goMsg">누르면 작은 창으로 열려요.</p><button class="lnk" id="here">이 창에서 그냥 볼게요</button><button class="lnk sc-open">바탕화면 바로가기 만드는 법</button></div>
  <div class="ctl">
   <div class="pill prog" id="progPill"><span class="jua" id="pct">0%</span><span class="bar"><i id="barFill"></i></span><span id="cnt" style="font-size:14px;font-weight:600;white-space:nowrap"></span></div>
@@ -1979,7 +1971,7 @@ function pxRoom(s){const g=PXG(),lv=s.lv;
 
 const PICN={'☕':'cup','👏':'star','🛋️':'moon'},PCI={coffee:'cup',praise:'star',rest:'moon'};
 function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
- let h=pgHead('할 일을 체크하고, 선배에게 질문하고, 매일 돌봐 주면 내 신규가 자라요.');
+ let h=pgHead('할 일을 체크하고, 선배에게 질문하고, 매일 돌봐 주면 내 신규가 자라요.')+`<div id="cons"><div class="cdev"><div class="cbrand"><span>고양교육행정연구회</span><i>♥ 신규다움 ♥</i></div><div class="cscr"><div class="clcd">${pxSplash()}<div class="chud">♥♥♥</div><div class="chud2">100DAYS</div><div class="ctitle" style="font-size:26px">내 신규<br>키우기</div></div></div><div class="cdeck"><div class="cdpad" aria-hidden="true"></div><div class="cmid" aria-hidden="true"><i>SELECT</i><i>START</i></div><div class="cab" aria-hidden="true"><i class="cB">B</i><i style="background:#e8452c;box-shadow:0 0 0 3px #4a3626,inset 3px 3px 0 #ff8a73,inset -3px -3px 0 #a82a16">A</i></div></div><div class="cspk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>`;
  if(s.pre)return h+`<div class="pxg"><div class="pxwin"><div class="pxtab">내 신규 키우기</div><div class="pxscene">${pxRoom(s)}</div><div class="pxdlg"><p>발령일부터 함께 자라요. 조금만 기다려 주세요!</p></div></div></div>`;
  const pct=s.nxt===null?100:Math.min(100,Math.round((s.exp-s.cur)/Math.max(1,s.nxt-s.cur)*100));
  const msg=s.grad?`발령 100일을 무사히 마쳤어요!<br>이제 어엿한 주무관이에요. 그동안 정말 수고 많았어요.`:s.cared===PCARE.length?'오늘 돌봐 주기를 모두 마쳤어요. 내일 또 만나요!':s.gap>=3&&s.cares>0?`${esc(nm)}${jo(nm,'이','가')} 며칠 못 봐서 시무룩해요. 돌봐 주세요!`:L.it+'. 돌봐 주기는 하루에 한 번씩 할 수 있어요.';
@@ -2007,7 +1999,6 @@ function pxSplash(){const g=PXG(),s={lv:0,grad:false,gap:0,cares:0,cared:1,p:{na
  for(let x=2;x<120;x+=9)g.rect(x,80+((x/9|0)%2)*2,2,1,'#5fb340');
  [[16,78,'#ff8fa0'],[28,82,'#ffd75e'],[94,79,'#fff'],[104,83,'#ff8fa0'],[84,82,'#ffd75e']].forEach(([x,y,c])=>g.rect(x,y,2,2,c).rect(x,y+2,1,1,'#4fa83a'));
  pxCat(g,s,32,24,'grin');return g.out(120,90,'pxsplash')}
-{const cl=document.getElementById('clcd');if(cl)cl.insertAdjacentHTML('afterbegin',pxSplash());const ca=document.getElementById('cA');if(ca)ca.addEventListener('click',()=>document.getElementById('goBtn').click())}
 
 function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase();
  if(page==='pet'){h=petHTML(petFx);petFx=''}
