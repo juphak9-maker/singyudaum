@@ -1988,7 +1988,7 @@ function pxIcon(k,sc){const m=PXI[k];if(!m)return '';const h=m.length,w=Math.max
  g.map(m,1,1);return g.out(w+2,h+2,'pxi" style="width:'+((w+2)*(sc||3))+'px;height:'+((h+2)*(sc||3))+'px')}
 /* ===== 방 장면 ===== */
 const PXBK=['#e8452c','#5aa9d6','#9fdc63','#ffd75e','#ff8fa0','#b79cff'];
-function pxCat(g,s,ox,oy,mood){const L=PXD.L;g.grp('pxcat');g.rle(L[mood],ox,oy);if(mood!=='sleepy'&&mood!=='sad'){g.grp('pxblink');g.rle(L.sleepy,ox,oy);g.grp('pxcat')}
+function pxCat(g,s,ox,oy,mood){const L=PXD.L;g.grp('pxcat');g.rle(L[mood==='sleepy'?'smile':mood],ox,oy);if(mood!=='sad'){g.grp('pxblink');g.rle(L.sleepy,ox,oy);g.grp('pxcat')}
  for(const k of ['badge','laptop','tie','mug','cap'])if(pWear(k,s))g.rle(L[k],ox,oy);
  if(mood==='nervous')g.rle(L.sweat,ox,oy);if(pWear('spark',s))g.rle(L.spark,ox,oy);
  if(mood==='sleepy'){g.map(['xxxx','..x.','.x..','xxxx'],ox+46,oy+10).map(['xxx','.x.','x..','xxx'],ox+51,oy+3)}
