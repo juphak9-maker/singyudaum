@@ -1851,60 +1851,53 @@ function petStat(){const p=petGet(),all=VDall().flatMap(g=>g.items),tot=Math.max
  const td=toISO(new Date()),cared=PCARE.filter(c=>(p.care[c.k]||[]).includes(td)).length;
  const last=[...Object.values(p.care).flat()].sort().pop()||'',gap=last?Math.round((parse(td)-parse(last))/864e5):99;
  return {p,exp,lv,cur,nxt,done,tot,md,cares,td,cared,gap,grad:todayOff()>=SPAN,pre:todayOff()<0}}
-/* 신규다움 대표 캐릭터: 머리 위 새싹 고양이 (o: {mouth,brow,sweat,blush,spark,acc:[...]}) */
-function catSVG(o){o=o||{};const L='#2e2740',id=o.id||'c';
- const mouth={w:`<path d="M90 137q5 6 10 0q5 6 10 0" fill="none" stroke="${L}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`,
-  open:`<path d="M89 135q5 5 11 0q6 5 11 0q0 13-11 13t-11-13z" fill="#ff8597" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>`,
-  flat:`<path d="M93 138h14" stroke="${L}" stroke-width="3.4" stroke-linecap="round"/>`,
-  wavy:`<path d="M88 139q3-3 6 0t6 0t6 0t6 0" fill="none" stroke="${L}" stroke-width="3.2" stroke-linecap="round"/>`,
-  sad:`<path d="M92 141q8-7 16 0" fill="none" stroke="${L}" stroke-width="3.4" stroke-linecap="round"/>`}[o.mouth||'w'];
- const brow=o.brow==='worry'||o.brow==='sad'?`<path d="M64 103l11-4M136 103l-11-4" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`:'';
- const eye=(x,d)=>`<ellipse cx="${x}" cy="121" rx="8.5" ry="10" fill="${L}"/><circle cx="${x-2.6}" cy="117" r="3.4" fill="#fff"/><circle cx="${x+3}" cy="125" r="1.5" fill="#fff"/><path d="M${x+7*d} 114q${5*d}-3 ${6*d}-8" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`;
- const fur=[[60,80],[130,74],[46,120],[150,118],[70,170],[128,172],[100,64],[52,150],[148,148],[86,182],[116,186],[100,160]].map(([x,y])=>`<path d="M${x-4} ${y}q4-5 8 0" fill="none" stroke="#e3d6c3" stroke-width="2.2" stroke-linecap="round"/>`).join('');
- return `<defs>
-  <radialGradient id="${id}f" cx=".42" cy=".35" r=".75"><stop offset="0" stop-color="#fffdf8"/><stop offset=".7" stop-color="#fff3e2"/><stop offset="1" stop-color="#f6e2c8"/></radialGradient>
-  <linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aee86e"/><stop offset="1" stop-color="#5bb84a"/></linearGradient>
-  <pattern id="${id}t" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#ffffff" opacity=".55"/><circle cx="4.5" cy="4.5" r=".7" fill="#3f8f35" opacity=".35"/></pattern>
-  <filter id="${id}r" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.1"/></filter>
- </defs>
- <g class="catbody">
-  <path d="M70 186q0 16 12 16t12-10M106 192q0 10 12 10t12-16" fill="#8a6247" stroke="${L}" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M158 160q24-2 22-24q-1-9 7-12" fill="none" stroke="${L}" stroke-width="14" stroke-linecap="round"/><path d="M158 160q24-2 22-24q-1-9 7-12" fill="none" stroke="#f8e7cf" stroke-width="7" stroke-linecap="round"/>
-  <g filter="url(#${id}r)">
-   <path d="M44 92q-6-48 6-52q10-2 40 22z" fill="url(#${id}f)" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
-   <path d="M156 92q6-48-6-52q-10-2-40 22z" fill="url(#${id}f)" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
-   <path d="M100 52c46 0 74 30 74 72c0 42-30 70-74 70s-74-28-74-70c0-42 28-72 74-72z" fill="url(#${id}f)" stroke="${L}" stroke-width="6.5"/>
-  </g>
-  <path d="M51 67q-1-14 2-19q6 1 15 9q-9 3-17 10z" fill="#ffc0c8"/><path d="M149 67q1-14-2-19q-6 1-15 9q9 3 17 10z" fill="#ffc0c8"/>
-  ${fur}
-  <path d="M52 96q10-30 46-34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-  <path d="M100 54q-1-12 1-20" fill="none" stroke="${L}" stroke-width="5" stroke-linecap="round"/>
-  <g filter="url(#${id}r)">
-   <path d="M100 36q-26-2-34-20q24-6 34 20z" fill="url(#${id}l)" stroke="${L}" stroke-width="4.5" stroke-linejoin="round"/>
-   <path d="M102 34q10-24 36-22q-6 22-36 22z" fill="url(#${id}l)" stroke="${L}" stroke-width="4.5" stroke-linejoin="round"/>
-  </g>
-  <path d="M100 36q-26-2-34-20q24-6 34 20zM102 34q10-24 36-22q-6 22-36 22z" fill="url(#${id}t)"/>
-  <path d="M80 20q7 1 11 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
-  ${brow}${eye(76,-1)}${eye(124,1)}
-  ${o.blush===false?'':`<ellipse cx="56" cy="138" rx="12" ry="8" fill="#ff9db0" opacity=".75"/><ellipse cx="144" cy="138" rx="12" ry="8" fill="#ff9db0" opacity=".75"/>`}
-  <path d="M96 128h8l-4 4z" fill="#ff8597" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>
+/* 신규다움 대표 캐릭터 v3: 동글동글 새싹 고양이 (o: {col,mouth,brow,sweat,blush,spark,acc:[...]}) */
+function catSVG(o){o=o||{};const id=o.id||'c';
+ const gray=o.col==='gray',L=gray?'#5f5a70':'#8a5a3c',E='#171717';
+ const T=o.col==='cheese'?{f:'#ffc77d',st:'#ec9a45',m:'#fff6e8',b:'#fff6e8'}:o.col==='gray'?{f:'#cfd2dc',st:'#9da2b4',m:'#f4f4f8',b:'#f4f4f8'}:{f:'#ffffff',st:'#e9d2c0',m:'#ffffff',b:'#fff5ee'};
+ const mouth={w:`<path d="M93 118q3.5 5 7 0q3.5 5 7 0" fill="none" stroke="${E}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  open:`<path d="M93 117q3.5 4 7 0q3.5 4 7 0q0 10-7 10t-7-10z" fill="#ff8c9e" stroke="${E}" stroke-width="2.4" stroke-linejoin="round"/>`,
+  flat:`<path d="M95 120h10" stroke="${E}" stroke-width="2.6" stroke-linecap="round"/>`,
+  wavy:`<path d="M91 121q2.4-3 4.8 0t4.8 0t4.8 0t4.8 0" fill="none" stroke="${E}" stroke-width="2.4" stroke-linecap="round"/>`,
+  sad:`<path d="M94 125q6-6 12 0" fill="none" stroke="${E}" stroke-width="2.6" stroke-linecap="round"/>`}[o.mouth||'w'];
+ const brow=o.brow?`<path d="M62 88l11-3M138 88l-11-3" stroke="${E}" stroke-width="3" stroke-linecap="round"/>`:'';
+ const eye=x=>`<circle cx="${x}" cy="102" r="6.4" fill="${E}"/>`;
+ const tail='M146 190C188 194 198 150 176 138';
+ const BR=`<path d="M50 166C46 132 68 126 100 126s54 6 50 40c0 28-22 37-50 37s-50-9-50-37z" fill="${T.f}" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="100" cy="172" rx="28" ry="24" fill="${T.b}"/>`;
+ const BODY=o.pose==='b'?BR.replace('<ellipse','<ellipse')+`<ellipse cx="62" cy="168" rx="9" ry="14" transform="rotate(14 62 168)" fill="${T.f}" stroke="${L}" stroke-width="3.6"/><ellipse cx="138" cy="168" rx="9" ry="14" transform="rotate(-14 138 168)" fill="${T.f}" stroke="${L}" stroke-width="3.6"/><ellipse cx="76" cy="203" rx="14" ry="7.5" fill="${T.f}" stroke="${L}" stroke-width="3.6"/><ellipse cx="124" cy="203" rx="14" ry="7.5" fill="${T.f}" stroke="${L}" stroke-width="3.6"/>`
+  :o.pose!=='a'?`<path d="M40 176C38 140 66 130 100 130s62 10 60 46c0 22-24 28-60 28s-60-6-60-28z" fill="${T.f}" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="100" cy="184" rx="34" ry="16" fill="${T.b}"/><ellipse cx="80" cy="195" rx="17" ry="10.5" fill="${T.f}" stroke="${L}" stroke-width="3.8"/><ellipse cx="120" cy="195" rx="17" ry="10.5" fill="${T.f}" stroke="${L}" stroke-width="3.8"/><path d="M74 194v6M82 195v6M118 195v6M126 194v6" fill="none" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/>`
+  :BR;
+ return `<g class="catbody">
+  <path d="${tail}" fill="none" stroke="${L}" stroke-width="22" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${T.f}" stroke-width="14.5" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${T.st}" stroke-width="14.5" stroke-dasharray="5 12" stroke-dashoffset="-6"/>
+  ${BODY}
+  <path d="M44 84C40 58 46 40 56 36C68 36 82 48 90 58z" fill="${T.f}" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><path d="M52 76C50 60 54 51 58 49C66 51 74 56 78 62z" fill="#ffc3cd"/>
+  <path d="M156 84C160 58 154 40 144 36C132 36 118 48 110 58z" fill="${T.f}" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><path d="M148 76C150 60 146 51 142 49C134 51 126 56 122 62z" fill="#ffc3cd"/>
+  <ellipse cx="100" cy="100" rx="62" ry="46" fill="${T.f}" stroke="${L}" stroke-width="4"/>
+  <ellipse cx="100" cy="116" rx="25" ry="15" fill="${T.m}"/>
+  <path d="M100 61v10M89 63l2 9M111 63l-2 9" fill="none" stroke="${T.st}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42 96l10 3M43 106l9 1M158 96l-10 3M157 106l-9 1" fill="none" stroke="${T.st}" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M100 56q-1-7 0-14" fill="none" stroke="#5f9a3f" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M100 44C90 28 72 30 70 36C76 47 92 49 100 44z" fill="#9fdc63" stroke="#5f9a3f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M100 44C110 26 130 28 132 34C126 46 108 50 100 44z" fill="#9fdc63" stroke="#5f9a3f" stroke-width="3" stroke-linejoin="round"/>
+  ${brow}${eye(76)}${eye(124)}
+  ${o.blush===false?'':`<ellipse cx="62" cy="114" rx="9" ry="5.5" fill="#ff9db0" opacity=".6"/><ellipse cx="138" cy="114" rx="9" ry="5.5" fill="#ff9db0" opacity=".6"/>`}
+  <ellipse cx="100" cy="110" rx="4.2" ry="3" fill="#ff8fa0"/>
   ${mouth}
-  <path d="M30 128h-14M31 136l-13 4M170 128h14M169 136l13 4" stroke="${L}" stroke-width="3" stroke-linecap="round"/>
-  ${o.sweat?`<path d="M152 92q6 9 0 14q-6-5 0-14z" fill="#9ad8ff" stroke="${L}" stroke-width="2.2"/>`:''}
+  ${o.sweat?`<path d="M152 66q6 9 0 14q-6-5 0-14z" fill="#9ad8ff" stroke="${L}" stroke-width="2"/>`:''}
   ${(o.acc||[]).join('')}
  </g>
- ${o.spark===false?'':`<g class="spark"><path d="M20 56l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z" fill="#fff" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><path d="M178 44l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#ffd75e" stroke="${L}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="186" cy="100" r="4" fill="#c9b8ff" stroke="${L}" stroke-width="2"/><circle cx="14" cy="160" r="3.2" fill="#9ad8ff" stroke="${L}" stroke-width="1.8"/></g>`}`}
+ ${o.spark===false?'':`<g class="spark"><path d="M22 52l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z" fill="#fff" stroke="${L}" stroke-width="2.2" stroke-linejoin="round"/><path d="M178 40l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#ffd75e" stroke="${L}" stroke-width="2" stroke-linejoin="round"/></g>`}`}
 function petSVG(s,act){const lv=s.lv,grad=s.grad,sad=!grad&&s.gap>=3&&s.cares>0,tired=!grad&&!sad&&s.cared===0&&lv>0,L='#3a2e2a';
  const mood=grad?'grin':sad?'sad':lv===0?'nervous':lv>=4?'grin':'smile';
  const o={id:'pc',spark:lv>=5||grad,mouth:{grin:'open',sad:'sad',nervous:'wavy',smile:'w'}[mood],brow:mood==='nervous'?'worry':mood==='sad'?'sad':'',sweat:mood==='nervous',acc:[]};
  if(tired){o.mouth='flat';o.acc.push(`<text x="166" y="86" font-size="16" fill="#7a6a60" font-weight="800">z</text><text x="178" y="72" font-size="12" fill="#7a6a60" font-weight="800">z</text>`)}
  if(sad)o.acc.push(`<text x="164" y="86" font-size="18" fill="#7a6a60" font-weight="700">…</text>`);
- if(lv>=1&&!(lv>=3&&!grad))o.acc.push(`<path d="M86 152l14 22 14-22" fill="none" stroke="#5aa9d6" stroke-width="3.2"/><rect x="90" y="172" width="20" height="22" rx="3" fill="#fff" stroke="${L}" stroke-width="2.4"/><rect x="94" y="176" width="12" height="8" rx="2" fill="#b9e3f7"/><path d="M94 189h12" stroke="${L}" stroke-width="1.8"/>`);
- if(lv>=3&&!grad)o.acc.push(`<g transform="translate(56 168)"><rect x="4" y="-2" width="80" height="30" rx="5" fill="#d9e2ec" stroke="${L}" stroke-width="2.8"/><rect x="10" y="3" width="68" height="20" rx="3" fill="#9fd0f0" stroke="${L}" stroke-width="2"/><circle cx="44" cy="13" r="3.5" fill="#fff"/><rect x="-4" y="26" width="96" height="9" rx="4" fill="#b8c4d2" stroke="${L}" stroke-width="2.8"/></g>`);
- if(lv>=4)o.acc.push(`<path d="M100 152l-7 5 7 24 7-24z" fill="#e8452c" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><path d="M86 151l14 9 14-9" fill="none" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/>`);
- if(lv>=2)o.acc.push(`<g transform="translate(6 166) scale(.9)"><path d="M0 0h24l-3 28h-18z" fill="#fff" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 7q-10 1-8 10t10 7" fill="none" stroke="${L}" stroke-width="2.6"/><rect x="2" y="8" width="20" height="7" fill="#c98d5a"/><path d="M8-8q-3-5 0-9M15-8q-3-5 0-9" fill="none" stroke="#b9aa9d" stroke-width="2" stroke-linecap="round" class="steam"/></g>`);
- if(grad)o.acc.push(`<g><path d="M60 62l40-17 40 17-40 17z" fill="${L}"/><path d="M76 68v13q24 10 48 0V68" fill="${L}"/><path d="M140 62v22" stroke="#ffd75e" stroke-width="3"/><circle cx="140" cy="86" r="4.5" fill="#ffd75e" stroke="${L}" stroke-width="1.5"/></g>`);
- return `<svg class="petsvg${act?' hop':''}" viewBox="0 0 200 215" role="img" aria-label="${esc(s.p.name||'신규')} 캐릭터"><ellipse cx="100" cy="204" rx="60" ry="7" fill="#e6d6bd"/>${catSVG(o).replace('class="catbody"','class="petbody"')}</svg>`}
+ if(lv>=1&&!(lv>=3&&!grad))o.acc.push(`<path d="M84 146l16 17 16-17" fill="none" stroke="#5aa9d6" stroke-width="3.2"/><rect x="90" y="160" width="20" height="22" rx="3" fill="#fff" stroke="${L}" stroke-width="2.4"/><rect x="94" y="164" width="12" height="8" rx="2" fill="#b9e3f7"/><path d="M94 177h12" stroke="${L}" stroke-width="1.8"/>`);
+ if(lv>=3&&!grad)o.acc.push(`<g transform="translate(56 158)"><rect x="4" y="-2" width="80" height="30" rx="5" fill="#d9e2ec" stroke="${L}" stroke-width="2.8"/><rect x="10" y="3" width="68" height="20" rx="3" fill="#9fd0f0" stroke="${L}" stroke-width="2"/><circle cx="44" cy="13" r="3.5" fill="#fff"/><rect x="-4" y="26" width="96" height="9" rx="4" fill="#b8c4d2" stroke="${L}" stroke-width="2.8"/></g>`);
+ if(lv>=4)o.acc.push(`<path d="M100 150l-7 5 7 22 7-22z" fill="#e8452c" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><path d="M87 147l13 9 13-9" fill="none" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/>`);
+ if(lv>=2)o.acc.push(`<g transform="translate(10 164) scale(.9)"><path d="M0 0h24l-3 28h-18z" fill="#fff" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 7q-10 1-8 10t10 7" fill="none" stroke="${L}" stroke-width="2.6"/><rect x="2" y="8" width="20" height="7" fill="#c98d5a"/><path d="M8-8q-3-5 0-9M15-8q-3-5 0-9" fill="none" stroke="#b9aa9d" stroke-width="2" stroke-linecap="round" class="steam"/></g>`);
+ if(grad)o.acc.push(`<g transform="translate(0 8)"><path d="M60 62l40-17 40 17-40 17z" fill="${L}"/><path d="M76 68v13q24 10 48 0V68" fill="${L}"/><path d="M140 62v22" stroke="#ffd75e" stroke-width="3"/><circle cx="140" cy="86" r="4.5" fill="#ffd75e" stroke="${L}" stroke-width="1.5"/></g>`);
+ return `<svg class="petsvg${act?' hop':''}" viewBox="0 0 200 215" role="img" aria-label="${esc(s.p.name||'신규')} 캐릭터"><ellipse cx="100" cy="207" rx="62" ry="6" fill="#e6d6bd"/>${catSVG(o).replace('class="catbody"','class="petbody"')}</svg>`}
 function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
  let h=pgHead('할 일을 체크하고, 선배에게 질문하고, 매일 돌봐 주면 내 신규가 자라요.');
  if(s.pre)return h+`<div class="petcard"><div class="petstage">${petSVG(s)}</div><p class="petmsg">발령일부터 함께 자라요. 조금만 기다려 주세요!</p></div>`;
