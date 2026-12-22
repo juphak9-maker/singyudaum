@@ -259,7 +259,7 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .pxdrow{margin:6px 4px 10px}.pxdrow>b{display:block;font-size:12.5px;margin-bottom:6px}.pxslots.dc{grid-template-columns:repeat(4,1fr);margin:0 2px}.pxslots.dc .pxslot .sw{width:26px;height:20px;display:block;border:3px solid #4a3626}.pxslots.dc .pxslot .sw.pr{display:grid;place-items:center;font-style:normal;background:#fff;font-size:13px;line-height:1;color:#e0587a}
 .pxslot small{font-size:10px;color:#a05a1f}.pxslot.lock .sw{opacity:.6}.pxslots.dc .pxslot.lock{cursor:pointer}
 html.pgpet body{padding-bottom:8px!important}html.pgpet .hero .art,html.pgpet .hero .cloud{display:none}html.pgpet .hero{padding-bottom:4px}
-.pxg.one{display:block;padding:0 2px 6px;gap:0}.pxg.one .pxwin{margin:30px 4px 6px;padding:18px 12px 10px}
+.pxg.one{display:block;padding:0 2px 6px;gap:0}.pxg.one .pxwin{margin:30px 4px 6px;padding:18px 12px 10px}.pxg.one .pxwin.main{margin:10px 4px 6px;padding:14px 12px 10px}
 .pxg.one .pxscene{margin:6px auto 10px;display:flex;justify-content:center;background:#ffe8c4;width:fit-content;max-width:calc(100% - 8px)}
 .pxg.one .pxscene .pxsvg{width:auto;height:min(30dvh,265px);aspect-ratio:120/90;max-width:100%}
 .pxg.one.tabopen .pxscene .pxsvg{height:min(19dvh,170px)}
@@ -2059,7 +2059,7 @@ function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
  <div class="pxwin sm"><div class="pxtab sm">승진 단계</div><ol class="pxsteps">${PLV.map((l,i)=>`<li class="${i<=s.lv?'on':''}${i===s.lv?' now':''}">${i===s.lv?pxIcon('arrow',2):'<i class="pxdot"></i>'}<b>LV.${i+1} ${esc(l.t)}</b><span>${esc(l.it)}</span></li>`).join('')}</ol><p class="pxhint">업무 체크 10점 · 내 할 일 끝내기 4점 · 질문 15점 · 돌봐 주기 3점</p></div>`;
  const PB={quest:questHTML(s),deco:decoHTML(s),wear:wearB,room:roomB,rec:recB},cl=(p.day&&p.day.cl)||[],ready=!!p.day&&QM.some(q=>!cl.includes(q.k)&&q.v(s)>=q.n);
  const tab=PB[petTab]?petTab:null;
- h+=`<div class="pxg one${tab?' tabopen':''}"><div class="pxwin${s.grad?' grad':''}"><div class="pxtab">내 신규 키우기</div>
+ h+=`<div class="pxg one${tab?' tabopen':''}"><div class="pxwin main${s.grad?' grad':''}">
   <div class="pxhud"><span class="petname pxname"><b>${esc(nm)}</b><button type="button" class="pxlnk" data-petname>이름 바꾸기</button></span><span class="pxr"><span class="pxcoin">${pxIcon('star',2)} ${petCoin(s)}</span><span class="pxlv">LV.${s.lv+1}</span></span></div>
   ${s.grad?'':`<div class="pxexp"><span class="pxbar"><i style="width:${pct}%"></i></span><small>${s.nxt===null?'최고 레벨!':`다음 레벨까지 ${s.nxt-s.exp}점`}</small></div>`}
   <div class="pxscene">${pxRoom(s)}${fx?`<span class="petfx">${pxIcon(PICN[fx]||'star',5)}</span>`:''}</div>
