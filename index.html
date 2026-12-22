@@ -253,6 +253,11 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .pxbtn.sm{min-height:34px;flex-direction:row;padding:4px 10px;margin:3px}.pxbtn.on{background:#b9e8a0;box-shadow:0 -3px 0 0 var(--pk),0 3px 0 0 var(--pk),-3px 0 0 0 var(--pk),3px 0 0 0 var(--pk),inset -3px -3px 0 0 #7cc15a,inset 3px 3px 0 0 #dcf7c8}
 .pxrooms{display:grid;gap:10px;margin:2px 3px}.pxroomrow{border:0;background:#fff;color:var(--pk);font:inherit;display:flex;align-items:center;gap:10px;padding:6px 10px;cursor:pointer;text-align:left;box-shadow:0 -3px 0 0 #b9a68c,0 3px 0 0 #b9a68c,-3px 0 0 0 #b9a68c,3px 0 0 0 #b9a68c}
 .pxroomrow:active{background:#fff3d9}.pxroomrow .rmini{width:44px;flex:0 0 auto}.pxroomrow b{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pxroomrow span{font-size:12px;color:#7a6a60}.pxroomrow em{font-style:normal;font-size:12px;color:#e0587a}
+.pxq{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 4px 8px;font-size:13px}.pxq span{display:flex;flex-direction:column}.pxq small{font-size:11px;color:#7a6a60}.pxq em{font-style:normal;font-size:12px;color:#5a9a3f;font-weight:700;padding:0 6px}
+.pxq .pxbtn.sm{min-height:32px;font-size:12px;margin:3px 3px 3px 0}
+.pxatt{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:10px 4px 2px}.pxatt i{aspect-ratio:1;background:#fff;display:grid;place-items:center;box-shadow:0 -3px 0 0 #b9a68c,0 3px 0 0 #b9a68c,-3px 0 0 0 #b9a68c,3px 0 0 0 #b9a68c}.pxatt i.on{background:#ffe28a}.pxatt i.td{box-shadow:0 -3px 0 0 var(--pk),0 3px 0 0 var(--pk),-3px 0 0 0 var(--pk),3px 0 0 0 var(--pk)}.pxatt .pxi{width:60%!important}
+.pxdrow{margin:6px 4px 10px}.pxdrow>b{display:block;font-size:12.5px;margin-bottom:6px}.pxslots.dc{grid-template-columns:repeat(4,1fr);margin:0 2px}.pxslots.dc .pxslot .sw{width:26px;height:20px;display:block;border:3px solid #4a3626}.pxslots.dc .pxslot .sw.pr{display:grid;place-items:center;font-style:normal;background:#fff;font-size:13px;line-height:1;color:#e0587a}
+.pxslot small{font-size:10px;color:#a05a1f}.pxslot.lock .sw{opacity:.6}.pxslots.dc .pxslot.lock{cursor:pointer}
 .pxhint{font-size:11.5px;color:#7a6a60;margin:12px 4px 0}
 @media (max-width:380px){.pxslots{gap:6px}.pxslot{font-size:9.5px}.pxsteps li span{display:none}}
 @media (prefers-reduced-motion:reduce){.pxscene .pxcat{animation:none!important}}
@@ -1957,14 +1962,14 @@ function pxCat(g,s,ox,oy,mood){const L=PXD.L;g.grp('pxcat');g.rle(L[mood],ox,oy)
  if(mood==='sad')g.rect(ox+46,oy+22,2,2,'x').rect(ox+50,oy+22,2,2,'x').rect(ox+54,oy+22,2,2,'x');
  g.grp(null)}
 function petMood(s){const sad=!s.grad&&s.gap>=3&&s.cares>0,tired=!s.grad&&!sad&&s.cared===0&&s.lv>0;return s.grad?'grin':sad?'sad':tired?'sleepy':s.lv===0?'nervous':s.lv>=4?'grin':'smile'}
-function pxRoom(s){const g=PXG(),lv=s.lv;
- g.rect(0,0,120,57,'#ffe8c4');for(let x=0;x<120;x+=12)g.rect(x,0,3,53,'#fbdcae');
- g.rect(0,53,120,3,'#c98d5a').rect(0,56,120,1,'#8a5a3c').rect(0,57,120,33,'#f0c48a');
- for(let k=0;k<4;k++){const y=63+k*7;g.rect(0,y,120,1,'#dfa766');for(let x=(k%2)*12;x<120;x+=24)g.rect(x,y-6,1,6,'#dfa766')}
+function pxRoom(s){const g=PXG(),lv=s.lv,dc=decoOf(s.p);
+ g.rect(0,0,120,57,dc.w.bg);for(let x=0;x<120;x+=12)g.rect(x,0,3,53,dc.w.st);
+ g.rect(0,53,120,3,'#c98d5a').rect(0,56,120,1,'#8a5a3c').rect(0,57,120,33,dc.f.bg);
+ for(let k=0;k<4;k++){const y=63+k*7;g.rect(0,y,120,1,dc.f.ln);for(let x=(k%2)*12;x<120;x+=24)g.rect(x,y-6,1,6,dc.f.ln)}
  g.rect(38,5,44,4,'#ff9fb3').rect(38,9,5,26,'#ff9fb3').rect(77,9,5,26,'#ff9fb3').rect(40,9,1,26,'#f27b96').rect(79,9,1,26,'#f27b96').rect(38,5,44,1,'#f27b96');
  g.rect(44,8,32,28,'#8a5a3c').rect(46,10,28,24,'#bfe6ff').rect(46,10,28,8,'#d8f1ff').rect(59,10,2,24,'#8a5a3c').rect(46,21,28,2,'#8a5a3c').rect(42,35,36,3,'#c98d5a').rect(42,38,36,1,'#8a5a3c');
  g.rect(49,14,8,2,'#fff').rect(51,12,5,2,'#fff').rect(65,26,7,2,'#fff').rect(67,24,4,2,'#fff');
- g.ell(60,80,42,8,'#e88fa3').ell(60,80,40,6,'#f9c3cf').ell(60,80,30,4,'#fbd8e0');
+ g.ell(60,80,42,8,dc.r[0]).ell(60,80,40,6,dc.r[1]).ell(60,80,30,4,dc.r[2]);
  if(lv>=1)g.map(['....g.g....','...gdgdg...','..gdggdgg..','.gggdggdgg.','..gdgggdg..','...ggdgg...','....gdg....','.....d.....','.....d.....','..ooooooo..','..occcccco.','..occcccco.','...occcco..','...occcco..','...ooooo...'],6,71);
  if(lv>=2){g.rect(90,20,24,38,'#8a5a3c').rect(91,21,22,36,'#c98d5a').rect(91,32,22,2,'#8a5a3c').rect(91,45,22,2,'#8a5a3c');
   [[22,10],[34,11],[47,10]].forEach(([y,h],r)=>{let x=92;for(let i=0;i<7;i++){const w=2+((i+r)%2),bh=h-(i*r%3);g.rect(x,y+h-bh,w,bh,PXBK[(i+r*2)%6]);x+=w+1}})}
@@ -1972,16 +1977,48 @@ function pxRoom(s){const g=PXG(),lv=s.lv;
  if(lv>=4){g.rect(8,8,24,20,'#8a5a3c').rect(10,10,20,16,'#fff8ea').map(['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],16,13,{r:'#ff8fa0'})}
  if(lv>=5){g.map(['.yyyyy.','y.yyy.y','.yyyyy.','..yyy..','...y...','..yyy..'],101,24,{y:'#ffd75e'})}
  if(s.grad){[[8,6,'#e8452c'],[26,14,'#5aa9d6'],[104,10,'#ffd75e'],[96,44,'#ff8fa0'],[14,40,'#9fdc63'],[70,4,'#b79cff'],[52,2,'#ff8fa0'],[112,32,'#5aa9d6'],[84,8,'#9fdc63']].forEach(([x,y,c])=>g.rect(x,y,2,2,c))}
+ if(dc.props.includes('garland')){for(let x=0;x<120;x+=2)g.rect(x,1+Math.round(Math.sin(x/9)*1.5+1.5),2,1,'#8a5a3c');[[6,'#ff8fa0'],[26,'#ffd75e'],[46,'#9ad8ff'],[66,'#ff8fa0'],[86,'#ffd75e'],[106,'#9ad8ff']].forEach(([x,c])=>g.map(['.y.','yyy','.y.'],x,4+Math.round(Math.sin(x/9)*1.5+1.5),{y:c}))}
+ if(dc.props.includes('clock'))g.rect(88,6,14,14,'#8a5a3c').rect(90,8,10,10,'#fff').rect(94,10,2,5,'#4a3626').rect(94,13,4,2,'#4a3626');
+ if(dc.props.includes('plush'))g.map(['.oo...oo.','oppo.oppo','opwwwwwpo','owwwwwwwo','owewwwewo','owwwnwwwo','.owwwwwo.','..owwwo..','.owo.owo.'],99,68,{o:'#8a5a3c',w:'#fff3e3',p:'#ffb3c2',e:'#171717',n:'#ff8fa0'});
  pxCat(g,s,32,29,petMood(s));return g.out(120,90,'pxroom',esc(s.p.name||'신규')+' 캐릭터')}
 
+/* ===== 방 꾸미기 (코인으로 사서 바꿔요) ===== */
+const DW={def:{n:'기본',bg:'#ffe8c4',st:'#fbdcae',c:0},sky:{n:'하늘',bg:'#d6efff',st:'#bfe3f9',c:10},pink:{n:'분홍',bg:'#ffe0e8',st:'#ffd0dc',c:10},mint:{n:'민트',bg:'#dcf5e3',st:'#c6ebd2',c:10}},
+ DF={def:{n:'나무',bg:'#f0c48a',ln:'#dfa766',c:0},gray:{n:'회색',bg:'#d9dde3',ln:'#c3c9d2',c:10},dark:{n:'진갈색',bg:'#b98a63',ln:'#a37652',c:10}},
+ DR={def:{n:'분홍',r:['#e88fa3','#f9c3cf','#fbd8e0'],c:0},blue:{n:'파랑',r:['#6fa8dc','#a9cdf0','#cfe4f7'],c:8},green:{n:'초록',r:['#7cc15a','#b0e08f','#d3f0bf'],c:8}},
+ DP={garland:{n:'별 가랜드',c:12},clock:{n:'벽시계',c:15},plush:{n:'곰인형',c:18}};
+const DT={wall:DW,floor:DF,rug:DR,props:DP};
+function decoOf(p){const d=(p&&p.deco)||{};return {w:DW[d.wall]||DW.def,f:DF[d.floor]||DF.def,r:(DR[d.rug]||DR.def).r,props:(d.props||[]).filter(k=>DP[k])}}
+const decoStr=p=>{const d=(p&&p.deco)||{};return [d.wall||'def',d.floor||'def',d.rug||'def',(d.props||[]).join(',')].join('|')};
+const decoParse=t=>{const a=String(t||'').split('|');return {wall:a[0]||'def',floor:a[1]||'def',rug:a[2]||'def',props:(a[3]||'').split(',').filter(Boolean)}};
+let decoSel=null;
+function decoHTML(s){const p=s.p,d=p.deco||{},own=p.own||[],coin=petCoin(s);
+ const slot=(cat,k,it)=>{const key=cat+':'+k,has=it.c===0||own.includes(key),on=cat==='props'?(d.props||[]).includes(k):(d[cat]||'def')===k,sw=cat==='wall'||cat==='floor'?`<i class="sw" style="background:${it.bg}"></i>`:cat==='rug'?`<i class="sw" style="background:${it.r[0]}"></i>`:`<i class="sw pr">${k==='garland'?'★':k==='clock'?'◷':'♥'}</i>`;
+  return `<button type="button" class="pxslot${on?' on':''}${has?'':' lock'}" data-deco="${key}">${sw}<span>${it.n}</span>${has?'':`<small>${it.c}</small>`}</button>`};
+ const row=(t,cat)=>`<div class="pxdrow"><b>${t}</b><div class="pxslots dc">${Object.entries(DT[cat]).map(([k,it])=>slot(cat,k,it)).join('')}</div></div>`;
+ let buy='';if(decoSel){const [c,k]=decoSel.split(':'),it=DT[c][k];buy=`<div class="pxdlg"><p>${it.n} · 코인 ${it.c}개${coin<it.c?' (코인이 모자라요)':''}</p><button type="button" class="pxbtn sm" data-dbuy${coin<it.c?' disabled':''}>사기</button> <button type="button" class="pxbtn sm" data-dcancel>취소</button></div>`}
+ return `<div class="pxwin sm"><div class="pxtab sm">방 꾸미기 <small>코인으로 사요</small></div>${row('벽지','wall')}${row('바닥','floor')}${row('러그','rug')}${row('소품','props')}${buy}</div>`}
+/* ===== 출석 도장 + 오늘의 미션 ===== */
+const QM=[{k:'chk',t:'체크리스트 1개 체크하기',n:1,v:s=>s.done-s.p.day.done},{k:'care',t:'돌봐 주기 2번 하기',n:2,v:s=>s.cares-s.p.day.cares},{k:'my',t:'내 할 일 끝내기 또는 질문 보내기',n:1,v:s=>(s.md-s.p.day.md)+(s.p.q-s.p.day.q)}],QR=3,QALL=5;
+const prevDay=d=>toISO(new Date(parse(d).getTime()-864e5));
+function attStreak(p,td){let n=0,d=td;const a=p.att||[];while(a.includes(d)){n++;d=prevDay(d)}return n}
+function petDaily(){try{const s=petStat();if(s.pre)return;const p=s.p,td=s.td;let ch=false;
+ if(!p.day||p.day.d!==td){p.day={d:td,done:s.done,md:s.md,q:p.q,cares:s.cares,cl:[]};ch=true}
+ p.att=p.att||[];if(!p.att.includes(td)){p.att.push(td);if(p.att.length>400)p.att.shift();p.bonus=(p.bonus||0)+1;ch=true;const st=attStreak(p,td),R={3:5,7:15,14:30,30:60}[st];if(R){p.bonus+=R;setTimeout(()=>toast(`${st}일 연속 출석! 코인 ${R}개를 받았어요`),600)}}
+ if(ch)petSet(p)}catch(e){}}
+function questHTML(s){const p=s.p;if(!p.day)return '';const cl=p.day.cl||[],st=attStreak(p,s.td),days=[6,5,4,3,2,1,0].map(i=>{let d=s.td;for(let k=0;k<i;k++)d=prevDay(d);return d});
+ const rows=QM.map(q=>{const v=Math.max(0,Math.min(q.n,q.v(s))),ok=v>=q.n,got=cl.includes(q.k);return `<div class="pxq"><span>${q.t}<small>${v}/${q.n}</small></span>${got?'<em>✓ 받음</em>':`<button type="button" class="pxbtn sm" data-qclaim="${q.k}"${ok?'':' disabled'}>코인 ${QR}</button>`}</div>`}).join('');
+ return `<div class="pxwin sm"><div class="pxtab sm">오늘의 미션 <small>${cl.length>=QM.length?'모두 완료!':'3개 모두 하면 +'+QALL}</small></div>${rows}
+ <div class="pxatt" role="img" aria-label="최근 7일 출석 ${st}일 연속">${days.map(d=>`<i class="${(p.att||[]).includes(d)?'on':''}${d===s.td?' td':''}">${(p.att||[]).includes(d)?pxIcon('star',2):''}</i>`).join('')}</div>
+ <p class="pxhint">출석 ${st}일째 · 3일 +5, 7일 +15, 14일 +30, 30일 +60 코인</p></div>`}
 /* ===== 동료 방 놀러 가기 + 코인 ===== */
 const GIFTS=[{k:'cookie',t:'쿠키',c:3,ic:'star'},{k:'coffee',t:'커피',c:5,ic:'cup'},{k:'cake',t:'케이크',c:8,ic:'heart'}];
 let roomUi=null,roomSyncAt=0;
 function petCoin(s){const p=s.p;return Math.max(0,s.done*2+s.md*2+Math.min(p.q,10)*3+s.cares*2+(p.bonus||0)-(p.spent||0))}
-function roomVS(r){const wear=r.wear||[];return {lv:Math.min(5,Math.max(0,+r.lv||0)),grad:!!r.grad,gap:0,cares:0,cared:1,p:{name:r.name,off:PITEMS.map(i=>i.k).filter(k=>!wear.includes(k))}}}
+function roomVS(r){const wear=r.wear||[];return {lv:Math.min(5,Math.max(0,+r.lv||0)),grad:!!r.grad,gap:0,cares:0,cared:1,p:{name:r.name,deco:decoParse(r.deco),off:PITEMS.map(i=>i.k).filter(k=>!wear.includes(k))}}}
 function miniCat(r){const g=PXG();pxCat(g,roomVS(r),0,0,'smile');return g.out(56,59,'rmini')}
 async function roomSync(force){try{const s=petStat();if(s.pre)return;if(!force&&Date.now()-roomSyncAt<20000)return;roomSyncAt=Date.now();const p=s.p,wear=PITEMS.filter(it=>pWear(it.k,s)).map(it=>it.k);
- const j=await api({action:'rsave',key:qkey,name:p.name||'신규',lv:s.lv,grad:s.grad?1:0,wear,on:p.pub?1:0});
+ const j=await api({action:'rsave',key:qkey,name:p.name||'신규',lv:s.lv,grad:s.grad?1:0,wear,deco:decoStr(p),on:p.pub?1:0});
  let ch=false;if(j.coin>0){p.bonus=(p.bonus||0)+j.coin;ch=true;toast(`동료가 선물을 보내서 코인 ${j.coin}개를 받았어요!`)}
  if(typeof j.hearts==='number'&&j.hearts!==p.hearts){p.hearts=j.hearts;ch=true}
  if(ch){petSet(p);if(page==='pet'&&!roomUi)drawPage()}}catch(e){}}
@@ -2010,14 +2047,16 @@ function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
   <div class="pxdlg"><b>${esc(s.grad?'100일 졸업':L.t)}</b><p>${msg}</p></div>
   ${`<div class="pxcare">${PCARE.map(c=>{const dn=(p.care[c.k]||[]).includes(s.td);return `<button type="button" class="pxbtn${dn?' dn':''}" data-pcare="${c.k}"${dn?' disabled':''}>${pxIcon(PCI[c.k],3)}<span>${esc(c.t)}${dn?' ✓':''}</span></button>`}).join('')}</div>`}
  </div>
- <div class="pxwin sm"><div class="pxtab sm">동료 방</div><div class="pxcare" style="grid-template-columns:1fr 1fr"><button type="button" class="pxbtn${p.pub?' on':''}" data-room-pub aria-pressed="${!!p.pub}"><span>${p.pub?'내 방 공개 중 ✓':'내 방 공개하기'}</span></button><button type="button" class="pxbtn" data-room-open><span>동료 방 놀러가기</span></button></div><p class="pxhint">공개하면 고양이 이름·레벨·옷만 동료에게 보여요. 받은 ♥ ${p.hearts||0}</p></div>
+ ${questHTML(s)}
+ ${decoHTML(s)}
+  <div class="pxwin sm"><div class="pxtab sm">동료 방</div><div class="pxcare" style="grid-template-columns:1fr 1fr"><button type="button" class="pxbtn${p.pub?' on':''}" data-room-pub aria-pressed="${!!p.pub}"><span>${p.pub?'내 방 공개 중 ✓':'내 방 공개하기'}</span></button><button type="button" class="pxbtn" data-room-open><span>동료 방 놀러가기</span></button></div><p class="pxhint">공개하면 고양이 이름·레벨·옷만 동료에게 보여요. 받은 ♥ ${p.hearts||0}</p></div>
  <div class="pxwin sm"><div class="pxtab sm">옷장 <small>눌러서 입고 벗어요</small></div><div class="pxslots" role="group" aria-label="옷장">${PITEMS.map(it=>{const op=pOpen(it,s),on=pWear(it.k,s);return op?`<button type="button" class="pxslot${on?' on':''}" data-pwear="${it.k}" aria-pressed="${on}">${pxIcon(it.k,3)}<span>${it.t}</span></button>`:`<button type="button" class="pxslot lock" disabled aria-label="${it.t} 잠김">${pxIcon('lock',3)}<span>${it.grad?'졸업':'LV.'+(it.lv+1)}</span></button>`}).join('')}</div></div>
  <div class="pxwin sm"><div class="pxtab sm">${s.grad?'졸업 앨범':'성장 기록'}</div><div class="pxrec"><div><b>${s.done}</b><span>체크한 업무<br>/ ${s.tot}개</span></div><div><b>${s.md}</b><span>끝낸<br>내 할 일</span></div><div><b>${p.q}</b><span>보낸<br>질문</span></div><div><b>${s.cares}</b><span>돌봐 준<br>횟수</span></div></div></div>
  <div class="pxwin sm"><div class="pxtab sm">승진 단계</div><ol class="pxsteps">${PLV.map((l,i)=>`<li class="${i<=s.lv?'on':''}${i===s.lv?' now':''}">${i===s.lv?pxIcon('arrow',2):'<i class="pxdot"></i>'}<b>LV.${i+1} ${esc(l.t)}</b><span>${esc(l.it)}</span></li>`).join('')}</ol>
  <p class="pxhint">업무 체크 10점 · 내 할 일 끝내기 4점 · 질문 15점 · 돌봐 주기 3점</p></div></div>`;
  return h}
 
-function petCheck(){try{if(!startInput.value)return;const s=petStat(),p=s.p;if(p.lv===undefined){p.lv=s.lv;petSet(p);return}if(s.lv>p.lv&&!s.grad){p.lv=s.lv;petSet(p);{const n=p.name||'신규',t=PLV[s.lv].t;toast(`🎉 ${n}${jo(n,'이','가')} ‘${t}’${jo(t,'으로','로')} 승진했어요!`)}}else if(s.lv<p.lv){p.lv=s.lv;petSet(p)}}catch(e){}}
+function petCheck(){try{if(!startInput.value)return;petDaily();const s=petStat(),p=s.p;if(p.lv===undefined){p.lv=s.lv;petSet(p);return}if(s.lv>p.lv&&!s.grad){p.lv=s.lv;petSet(p);{const n=p.name||'신규',t=PLV[s.lv].t;toast(`🎉 ${n}${jo(n,'이','가')} ‘${t}’${jo(t,'으로','로')} 승진했어요!`)}}else if(s.lv<p.lv){p.lv=s.lv;petSet(p)}}catch(e){}}
 let petFx='';
 function pxSplash(){const g=PXG(),s={lv:0,grad:false,gap:0,cares:0,cared:1,p:{name:'신규',off:[]}};
  g.rect(0,0,120,90,'#8fd3ff').rect(0,16,120,14,'#a5dcff').rect(0,30,120,14,'#bfe6ff').rect(0,44,120,22,'#d8f1ff');
@@ -2083,7 +2122,13 @@ $('#page').addEventListener('click',e=>{
  {const g=e.target.closest('[data-room-go]');if(g&&roomUi){const r=roomUi.list.find(x=>x.rid===g.dataset.roomGo);if(r){roomUi.mode='room';roomUi.cur=r;roomUi.msg='';roomUi.fx='';drawPage()}return}}
  if(e.target.closest('[data-room-heart]')&&roomUi&&roomUi.cur){const r=roomUi.cur;api({action:'rheart',key:qkey,rid:r.rid}).then(j=>{r.hearts=j.hearts;roomUi.msg='좋아요를 눌렀어요!';roomUi.fx='heart';drawPage()}).catch(err=>{roomUi.msg=err.message;drawPage()});return}
  {const gb=e.target.closest('[data-room-gift]');if(gb&&roomUi&&roomUi.cur){const gf=GIFTS.find(x=>x.k===gb.dataset.roomGift),s=petStat(),r=roomUi.cur;if(!gf||petCoin(s)<gf.c)return;api({action:'rgift',key:qkey,rid:r.rid,gift:gf.k}).then(()=>{const p=petGet();p.spent=(p.spent||0)+gf.c;petSet(p);roomUi.msg=gf.t+'을(를) 선물했어요!';roomUi.fx=gf.ic;drawPage()}).catch(err=>{roomUi.msg=err.message;drawPage()});return}}
- const pc=e.target.closest('[data-pcare]');if(pc){const s=petStat(),p=s.p,c=PCARE.find(x=>x.k===pc.dataset.pcare);if(!c||s.pre)return;const a=p.care[c.k]=p.care[c.k]||[];if(!a.includes(s.td)){a.push(s.td);if(a.length>120)a.splice(0,a.length-120);petSet(p);petFx=c.ic;drawPage();toast(c.m);petCheck()}return}
+ {const qc=e.target.closest('[data-qclaim]');if(qc){const s=petStat(),p=s.p,q=QM.find(x=>x.k===qc.dataset.qclaim);if(!q||!p.day||p.day.cl.includes(q.k)||q.v(s)<q.n)return;p.day.cl.push(q.k);p.bonus=(p.bonus||0)+QR;let m='코인 '+QR+'개를 받았어요!';if(p.day.cl.length>=QM.length){p.bonus+=QALL;m='미션 완료! 보너스까지 코인 '+(QR+QALL)+'개'}petSet(p);drawPage();toast(m);return}}
+ {const dk=e.target.closest('[data-deco]');if(dk){const s=petStat(),p=s.p,[c,k]=dk.dataset.deco.split(':'),it=DT[c]&&DT[c][k];if(!it)return;p.own=p.own||[];p.deco=p.deco||{};
+  if(it.c===0||p.own.includes(dk.dataset.deco)){decoSel=null;if(c==='props'){const a=p.deco.props=p.deco.props||[],i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k)}else p.deco[c]=k;petSet(p);drawPage();roomSync(true)}else{decoSel=dk.dataset.deco;drawPage()}return}}
+ if(e.target.closest('[data-dcancel]')){decoSel=null;drawPage();return}
+ if(e.target.closest('[data-dbuy]')&&decoSel){const s=petStat(),p=s.p,[c,k]=decoSel.split(':'),it=DT[c][k];if(petCoin(s)<it.c)return;p.spent=(p.spent||0)+it.c;p.own=[...(p.own||[]),decoSel];p.deco=p.deco||{};if(c==='props')p.deco.props=[...(p.deco.props||[]),k];else p.deco[c]=k;petSet(p);decoSel=null;drawPage();roomSync(true);toast(it.n+' 샀어요! 방에 놓아 뒀어요');return}
+ 
+const pc=e.target.closest('[data-pcare]');if(pc){const s=petStat(),p=s.p,c=PCARE.find(x=>x.k===pc.dataset.pcare);if(!c||s.pre)return;const a=p.care[c.k]=p.care[c.k]||[];if(!a.includes(s.td)){a.push(s.td);if(a.length>120)a.splice(0,a.length-120);petSet(p);petFx=c.ic;drawPage();toast(c.m);petCheck()}return}
  {const pw=e.target.closest('[data-pwear]');if(pw){const p=petGet(),k=pw.dataset.pwear;p.off=p.off.includes(k)?p.off.filter(x=>x!==k):[...p.off,k];petSet(p);drawPage();return}}
  if(e.target.closest('[data-petname]')){const b=e.target.closest('.petname'),p=petGet();b.innerHTML=`<input class="petin" maxlength="10" value="${esc(p.name||'신규')}" aria-label="신규 이름"><button type="button" class="btn sm y" data-petsave>저장</button>`;const i=b.querySelector('input');i.focus();i.select();i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();b.querySelector('[data-petsave]').click()}});return}
  if(e.target.closest('[data-petsave]')){const v=($('#page .petin').value||'').trim().slice(0,10),p=petGet();p.name=v||'신규';petSet(p);drawPage();return}
