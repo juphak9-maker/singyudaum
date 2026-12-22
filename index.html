@@ -1268,11 +1268,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-aclose]');
 function aAuto(){aOpen('aEndBox',amode==='dl'||!!$('#aEnd').value);aOpen('mAtt',mPend.length>0);aOpen('aPathBox',!!$('#aPath').value);aOpen('aMemoBox',!!$('#aMemo').value);aOpen('aPreBox',$('#aPre').dataset.on==='1');aOpen('aHandBox',!!$('#aHand').value);collSync()}
 function collClear(){['#aCOn','#aSOn'].forEach(q=>$(q).checked=false);['#aCd','#aSd'].forEach(q=>{$(q).value='';$(q).disabled=true})}
 function collLoad(m){collClear();if(m&&m.cd){$('#aCOn').checked=true;$('#aCd').value=m.cd;$('#aCd').disabled=false}if(m&&m.sd){$('#aSOn').checked=true;$('#aSd').value=m.sd;$('#aSd').disabled=false}}
-/* 총무(과총무) 업무일 때만 ‘취합·발송’ 칸을 보여줘요 */
-function collSync(auto){const dept=$('#aField').value==='dept',box=$('#aCollBox'),has=$('#aCOn').checked||$('#aSOn').checked;
- if(!dept){if(!box.hidden){collClear();box.hidden=true}document.querySelector('[data-aopt="aCollBox"]').hidden=true;return}
- if((auto||has)&&box.hidden)box.hidden=false;document.querySelector('[data-aopt="aCollBox"]').hidden=!box.hidden}
-$('#aField').addEventListener('change',()=>collSync(!editId));
+/* 모든 업무에서 ‘취합·발송’ 칸을 쓸 수 있어요 */
+function collSync(){const box=$('#aCollBox'),has=$('#aCOn').checked||$('#aSOn').checked;
+ if(has&&box.hidden)box.hidden=false;document.querySelector('[data-aopt="aCollBox"]').hidden=!box.hidden}
 [['#aCOn','#aCd'],['#aSOn','#aSd']].forEach(([c,d])=>$(c).addEventListener('change',()=>{const on=$(c).checked;$(d).disabled=!on;if(on){if(!$(d).value)$(d).value=($('#aEnd').value||$('#aDate').value||'');$(d).focus()}else $(d).value=''}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aopt]');if(!b)return;aOpen(b.dataset.aopt);const f=$('#'+b.dataset.aopt).querySelector('input:not([type=file]),textarea');if(f)f.focus()});
 let endPre=false;function setAmode(md){if(md==='dl'&&amode!=='dl')endPre=!$('#aEndBox').hidden;else if(md==='day'&&amode==='dl'&&!endPre){$('#aEnd').value='';setTimeout(()=>aOpen('aEndBox',false),0)}amode=md;{const L=$('#aEndL'),row=$('#aDateL').parentElement,box=$('#aEndBox');if(md==='dl'){if(L.parentElement!==row)row.insertBefore(L,$('#aDateL'))}else if(L.parentElement!==box)box.insertBefore(L,$('#aDlHint'))}if(md==='dl')aOpen('aEndBox');const ac=document.querySelector('[data-aclose="aEndBox"]');if(ac)ac.hidden=md==='dl';document.querySelectorAll('[data-amode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.amode===md));const dl=md==='dl';$('#aDateL').hidden=dl;$('#aDate').required=!dl;$('#aEnd').required=dl;$('#aEndHint').hidden=dl;$('#aDlHint').hidden=!dl}
@@ -1282,7 +1280,7 @@ const preV=()=>$('#aPreBox').hidden?0:+$('#aPre').value||0;
 function repOpts(){const v=(amode==='dl'?$('#aEnd').value:'')||$('#aDate').value;if(!v)return;const d=parse(v),o=$('#aRep').options,T={week:'매주 '+W[d.getDay()]+'요일',month:'매월 '+d.getDate()+'일',monthw:'매월 '+NTH[nthOf(d)-1]+' '+W[d.getDay()]+'요일',year:'매년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'};for(const x of o)if(T[x.value])x.textContent=T[x.value]}
 ['#aDate','#aEnd'].forEach(q=>{$(q).addEventListener('change',repOpts);$(q).addEventListener('input',repOpts)});$('#aRep').addEventListener('pointerdown',repOpts);$('#aRep').addEventListener('focus',repOpts);
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#aTitle').value.trim(),dl=amode==='dl';let date=$('#aDate').value,end=$('#aEnd').value;if(dl){if(!end){toast('마감일을 골라 주세요');return}const td=toISO(new Date());date=end>td?td:end}if(!title||!date)return;if(end&&end<date){toast('마감일은 시작 날짜보다 뒤여야 해요');return}if(end===date)end='';
- let cd='',sd='';if($('#aField').value==='dept'&&!$('#aCollBox').hidden){if($('#aCOn').checked){cd=$('#aCd').value;if(!cd){toast('취합 기한을 골라 주세요');return}}if($('#aSOn').checked){sd=$('#aSd').value;if(!sd){toast('발송 기한을 골라 주세요');return}}}
+ let cd='',sd='';if(!$('#aCollBox').hidden){if($('#aCOn').checked){cd=$('#aCd').value;if(!cd){toast('취합 기한을 골라 주세요');return}}if($('#aSOn').checked){sd=$('#aSd').value;if(!sd){toast('발송 기한을 골라 주세요');return}}}
  if(!await piiGate([{label:'할 일',text:title},{label:'메모',text:$('#aMemo').value},{label:'후임에게 남기는 말',text:$('#aHand').value}],mPend.filter(f=>f.blob)))return;
  try{for(const f of mPend)if(f.blob)await fPut(f.id,f.blob)}catch(err){toast('파일을 저장하지 못했어요. 이 브라우저는 파일 저장을 지원하지 않을 수 있어요');return}
  mDrop.forEach(fDel);const files=mPend.map(f=>({id:f.id,name:f.name,size:f.size,type:f.type}));
