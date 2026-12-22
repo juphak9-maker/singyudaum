@@ -248,6 +248,11 @@ html.splash :is(.sub,.ctl,.bar2,#calWrap,#tools,.note,main,footer){display:none!
 .pxrec b{display:block;font-size:22px;line-height:1.1}.pxrec span{display:block;font-size:10.5px;line-height:1.35;color:#7a6a60;margin-top:3px}
 .pxsteps{list-style:none;margin:2px 4px 0;padding:0;display:grid;gap:7px}.pxsteps li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9a8a78}.pxsteps li b{font-weight:700;white-space:nowrap}.pxsteps li span{margin-left:auto;font-size:11.5px;text-align:right}
 .pxsteps li.on{color:var(--pk)}.pxsteps li.now b{background:#ffe28a;padding:0 5px}.pxdot{width:6px;height:6px;margin:0 3px;background:#c9b9a2;flex:0 0 auto}.pxsteps li.on .pxdot{background:#e8a92f}.pxsteps .pxi{width:12px!important;height:auto!important}
+
+.pxr{display:flex;align-items:center;gap:10px}.pxcoin{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px}
+.pxbtn.sm{min-height:34px;flex-direction:row;padding:4px 10px;margin:3px}.pxbtn.on{background:#b9e8a0;box-shadow:0 -3px 0 0 var(--pk),0 3px 0 0 var(--pk),-3px 0 0 0 var(--pk),3px 0 0 0 var(--pk),inset -3px -3px 0 0 #7cc15a,inset 3px 3px 0 0 #dcf7c8}
+.pxrooms{display:grid;gap:10px;margin:2px 3px}.pxroomrow{border:0;background:#fff;color:var(--pk);font:inherit;display:flex;align-items:center;gap:10px;padding:6px 10px;cursor:pointer;text-align:left;box-shadow:0 -3px 0 0 #b9a68c,0 3px 0 0 #b9a68c,-3px 0 0 0 #b9a68c,3px 0 0 0 #b9a68c}
+.pxroomrow:active{background:#fff3d9}.pxroomrow .rmini{width:44px;flex:0 0 auto}.pxroomrow b{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pxroomrow span{font-size:12px;color:#7a6a60}.pxroomrow em{font-style:normal;font-size:12px;color:#e0587a}
 .pxhint{font-size:11.5px;color:#7a6a60;margin:12px 4px 0}
 @media (max-width:380px){.pxslots{gap:6px}.pxslot{font-size:9.5px}.pxsteps li span{display:none}}
 @media (prefers-reduced-motion:reduce){.pxscene .pxcat{animation:none!important}}
@@ -1969,19 +1974,43 @@ function pxRoom(s){const g=PXG(),lv=s.lv;
  if(s.grad){[[8,6,'#e8452c'],[26,14,'#5aa9d6'],[104,10,'#ffd75e'],[96,44,'#ff8fa0'],[14,40,'#9fdc63'],[70,4,'#b79cff'],[52,2,'#ff8fa0'],[112,32,'#5aa9d6'],[84,8,'#9fdc63']].forEach(([x,y,c])=>g.rect(x,y,2,2,c))}
  pxCat(g,s,32,29,petMood(s));return g.out(120,90,'pxroom',esc(s.p.name||'신규')+' 캐릭터')}
 
+/* ===== 동료 방 놀러 가기 + 코인 ===== */
+const GIFTS=[{k:'cookie',t:'쿠키',c:3,ic:'star'},{k:'coffee',t:'커피',c:5,ic:'cup'},{k:'cake',t:'케이크',c:8,ic:'heart'}];
+let roomUi=null,roomSyncAt=0;
+function petCoin(s){const p=s.p;return Math.max(0,s.done*2+s.md*2+Math.min(p.q,10)*3+s.cares*2+(p.bonus||0)-(p.spent||0))}
+function roomVS(r){const wear=r.wear||[];return {lv:Math.min(5,Math.max(0,+r.lv||0)),grad:!!r.grad,gap:0,cares:0,cared:1,p:{name:r.name,off:PITEMS.map(i=>i.k).filter(k=>!wear.includes(k))}}}
+function miniCat(r){const g=PXG();pxCat(g,roomVS(r),0,0,'smile');return g.out(56,59,'rmini')}
+async function roomSync(force){try{const s=petStat();if(s.pre)return;if(!force&&Date.now()-roomSyncAt<20000)return;roomSyncAt=Date.now();const p=s.p,wear=PITEMS.filter(it=>pWear(it.k,s)).map(it=>it.k);
+ const j=await api({action:'rsave',key:qkey,name:p.name||'신규',lv:s.lv,grad:s.grad?1:0,wear,on:p.pub?1:0});
+ let ch=false;if(j.coin>0){p.bonus=(p.bonus||0)+j.coin;ch=true;toast(`동료가 선물을 보내서 코인 ${j.coin}개를 받았어요!`)}
+ if(typeof j.hearts==='number'&&j.hearts!==p.hearts){p.hearts=j.hearts;ch=true}
+ if(ch){petSet(p);if(page==='pet'&&!roomUi)drawPage()}}catch(e){}}
+async function roomOpen(){roomUi={mode:'list',loading:true,list:[]};drawPage();try{const j=await api({action:'rlist',key:qkey});roomUi.list=j.list||[]}catch(e){roomUi.err='방 목록을 불러오지 못했어요.'}if(roomUi){roomUi.loading=false;drawPage()}}
+function roomHTML(){const s=petStat(),R=roomUi,coin=petCoin(s);
+ const top=`<div class="pxhud"><button type="button" class="pxbtn sm" data-room-back>◀ 내 방</button><span class="pxcoin">${pxIcon('star',2)} ${coin}</span></div>`;
+ if(R.mode==='room'){const r=R.cur,vs=roomVS(r);
+  return `<div class="pxg"><div class="pxwin"><div class="pxtab">${esc(r.name)}의 방</div>${top}<div class="pxscene">${pxRoom(vs)}${R.fx?`<span class="petfx">${pxIcon(R.fx,5)}</span>`:''}</div>
+  <div class="pxdlg"><b>LV.${vs.lv+1} ${esc(vs.grad?'졸업 주무관':PLV[vs.lv].t)}</b><p>♥ ${r.hearts||0}${R.msg?' · '+esc(R.msg):''}</p></div>
+  <div class="pxcare"><button type="button" class="pxbtn" data-room-heart>${pxIcon('heart',3)}<span>좋아요</span></button>${GIFTS.slice(0,2).map(g=>`<button type="button" class="pxbtn" data-room-gift="${g.k}"${coin<g.c?' disabled':''}>${pxIcon(g.ic,3)}<span>${g.t} ${g.c}</span></button>`).join('')}</div>
+  <div class="pxcare" style="margin-top:6px">${GIFTS.slice(2).map(g=>`<button type="button" class="pxbtn" data-room-gift="${g.k}"${coin<g.c?' disabled':''} style="grid-column:2">${pxIcon(g.ic,3)}<span>${g.t} ${g.c}</span></button>`).join('')}</div>
+  <p class="pxhint">선물하면 내 코인이 줄고, 받는 동료는 같은 만큼 코인을 받아요. 한 방에 하루 한 번씩 줄 수 있어요.</p></div></div>`}
+ return `<div class="pxg"><div class="pxwin"><div class="pxtab">동료 방</div>${top}${R.loading?'<div class="pxdlg"><p>방을 찾는 중이에요…</p></div>':R.err?`<div class="pxdlg"><p>${esc(R.err)}</p></div>`:!R.list.length?'<div class="pxdlg"><p>아직 방을 공개한 동료가 없어요.<br>내 방을 공개하면 동료들이 놀러 올 수 있어요!</p></div>':`<div class="pxrooms">${R.list.map(r=>`<button type="button" class="pxroomrow" data-room-go="${esc(r.rid)}">${miniCat(r)}<b>${esc(r.name)}</b><span>LV.${(+r.lv||0)+1}${r.grad?' 졸업':''}</span><em>♥ ${r.hearts||0}</em></button>`).join('')}</div>`}</div></div>`}
+
 const PICN={'☕':'cup','👏':'star','🛋️':'moon'},PCI={coffee:'cup',praise:'star',rest:'moon'};
 function petHTML(fx){const s=petStat(),p=s.p,nm=p.name||'신규',L=PLV[s.lv];
  let h=pgHead('할 일을 체크하고, 선배에게 질문하고, 매일 돌봐 주면 내 신규가 자라요.');
+ if(roomUi&&!s.pre)return h+roomHTML();
  if(s.pre)return h+`<div class="pxg"><div class="pxwin"><div class="pxtab">내 신규 키우기</div><div class="pxscene">${pxRoom(s)}</div><div class="pxdlg"><p>발령일부터 함께 자라요. 조금만 기다려 주세요!</p></div></div></div>`;
  const pct=s.nxt===null?100:Math.min(100,Math.round((s.exp-s.cur)/Math.max(1,s.nxt-s.cur)*100));
  const msg=s.grad?`발령 100일을 무사히 마쳤어요!<br>이제 어엿한 주무관이에요. 그동안 정말 수고 많았어요.<br>졸업 후에도 하루 한 번씩 돌봐 줄 수 있어요.`:s.cared===PCARE.length?'오늘 돌봐 주기를 모두 마쳤어요. 내일 또 만나요!':s.gap>=3&&s.cares>0?`${esc(nm)}${jo(nm,'이','가')} 며칠 못 봐서 시무룩해요. 돌봐 주세요!`:L.it+'. 돌봐 주기는 하루에 한 번씩 할 수 있어요.';
  h+=`<div class="pxg"><div class="pxwin${s.grad?' grad':''}"><div class="pxtab">내 신규 키우기</div>
-  <div class="pxhud"><span class="petname pxname"><b>${esc(nm)}</b><button type="button" class="pxlnk" data-petname>이름 바꾸기</button></span><span class="pxlv">LV.${s.lv+1}</span></div>
+  <div class="pxhud"><span class="petname pxname"><b>${esc(nm)}</b><button type="button" class="pxlnk" data-petname>이름 바꾸기</button></span><span class="pxr"><span class="pxcoin">${pxIcon('star',2)} ${petCoin(s)}</span><span class="pxlv">LV.${s.lv+1}</span></span></div>
   ${s.grad?'':`<div class="pxexp"><span class="pxbar"><i style="width:${pct}%"></i></span><small>${s.nxt===null?'최고 레벨!':`다음 레벨까지 ${s.nxt-s.exp}점`}</small></div>`}
   <div class="pxscene">${pxRoom(s)}${fx?`<span class="petfx">${pxIcon(PICN[fx]||'star',5)}</span>`:''}</div>
   <div class="pxdlg"><b>${esc(s.grad?'100일 졸업':L.t)}</b><p>${msg}</p></div>
   ${`<div class="pxcare">${PCARE.map(c=>{const dn=(p.care[c.k]||[]).includes(s.td);return `<button type="button" class="pxbtn${dn?' dn':''}" data-pcare="${c.k}"${dn?' disabled':''}>${pxIcon(PCI[c.k],3)}<span>${esc(c.t)}${dn?' ✓':''}</span></button>`}).join('')}</div>`}
  </div>
+ <div class="pxwin sm"><div class="pxtab sm">동료 방</div><div class="pxcare" style="grid-template-columns:1fr 1fr"><button type="button" class="pxbtn${p.pub?' on':''}" data-room-pub aria-pressed="${!!p.pub}"><span>${p.pub?'내 방 공개 중 ✓':'내 방 공개하기'}</span></button><button type="button" class="pxbtn" data-room-open><span>동료 방 놀러가기</span></button></div><p class="pxhint">공개하면 고양이 이름·레벨·옷만 동료에게 보여요. 받은 ♥ ${p.hearts||0}</p></div>
  <div class="pxwin sm"><div class="pxtab sm">옷장 <small>눌러서 입고 벗어요</small></div><div class="pxslots" role="group" aria-label="옷장">${PITEMS.map(it=>{const op=pOpen(it,s),on=pWear(it.k,s);return op?`<button type="button" class="pxslot${on?' on':''}" data-pwear="${it.k}" aria-pressed="${on}">${pxIcon(it.k,3)}<span>${it.t}</span></button>`:`<button type="button" class="pxslot lock" disabled aria-label="${it.t} 잠김">${pxIcon('lock',3)}<span>${it.grad?'졸업':'LV.'+(it.lv+1)}</span></button>`}).join('')}</div></div>
  <div class="pxwin sm"><div class="pxtab sm">${s.grad?'졸업 앨범':'성장 기록'}</div><div class="pxrec"><div><b>${s.done}</b><span>체크한 업무<br>/ ${s.tot}개</span></div><div><b>${s.md}</b><span>끝낸<br>내 할 일</span></div><div><b>${p.q}</b><span>보낸<br>질문</span></div><div><b>${s.cares}</b><span>돌봐 준<br>횟수</span></div></div></div>
  <div class="pxwin sm"><div class="pxtab sm">승진 단계</div><ol class="pxsteps">${PLV.map((l,i)=>`<li class="${i<=s.lv?'on':''}${i===s.lv?' now':''}">${i===s.lv?pxIcon('arrow',2):'<i class="pxdot"></i>'}<b>LV.${i+1} ${esc(l.t)}</b><span>${esc(l.it)}</span></li>`).join('')}</ol>
@@ -2001,7 +2030,7 @@ function pxSplash(){const g=PXG(),s={lv:0,grad:false,gap:0,cares:0,cared:1,p:{na
  pxCat(g,s,32,24,'grin');return g.out(120,90,'pxsplash')}
 
 function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase();
- if(page==='pet'){h=petHTML(petFx);petFx=''}
+ if(page==='pet'){h=petHTML(petFx);petFx='';setTimeout(()=>roomSync(),0)}
  else if(page==='tip'){const fs=[...new Set(TIPS.map(t=>t.field||'공통'))];
   h=pgHead('선배들이 알려 주는 업무 요령이에요.')+`<div class="pgbar"><select data-pgf aria-label="업무"><option value="">전체 업무</option>${fs.map(f=>`<option${pgF===f?' selected':''}>${esc(f)}</option>`).join('')}</select><input type="search" data-pgq placeholder="TIP 검색" value="${esc(pgQ)}"></div>`;
   const L=TIPS.filter(t=>(!pgF||(t.field||'공통')===pgF)&&(!q||(t.title+' '+t.body).toLowerCase().includes(q)));
@@ -2042,12 +2071,18 @@ function drawPage(){const el=$('#page');let h='';const q=pgQ.trim().toLowerCase(
    <div class="flinks"><a href="https://map.kakao.com/link/search/${encodeURIComponent(f.addr?q:f.name+' 고양')}" target="_blank" rel="noopener">카카오맵 ↗</a>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">링크 ↗</a>`:''}</div>
    ${op?`<iframe class="schmap fmap2" title="${esc(f.name)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(q+(f.addr?' '+f.name:''))}&z=17&output=embed"></iframe>`:''}${admBtns('food',f)}</div>`}).join('')+'</div>':'<p class="empty2">조건에 맞는 맛집이 없어요.</p>'}
  el.innerHTML=h}
-function goPage(p){page=PAGES[p]?p:'home';pgQ='';pgF='';pgKind='';document.documentElement.classList.toggle('pgo',page!=='home');$('#page').hidden=page==='home';
+function goPage(p){roomUi=null;page=PAGES[p]?p:'home';pgQ='';pgF='';pgKind='';document.documentElement.classList.toggle('pgo',page!=='home');$('#page').hidden=page==='home';
  document.querySelectorAll('#hmenu [data-pg]').forEach(b=>b.setAttribute('aria-current',b.dataset.pg===page?'page':'false'));
  if(page!=='home')drawPage();else render();window.scrollTo({top:0})}
 $('#page').addEventListener('input',e=>{if(e.target.matches('[data-pgq]')){pgQ=e.target.value;const pos=e.target.selectionStart;drawPage();const n=$('#page [data-pgq]');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
 $('#page').addEventListener('change',e=>{if(e.target.matches('[data-pgf]')){pgF=e.target.value;drawPage()}if(e.target.matches('[data-scg]')){scG=e.target.value;drawPage()}if(e.target.matches('[data-scb]')){scB=e.target.checked;drawPage()}});
 $('#page').addEventListener('click',e=>{
+ if(e.target.closest('[data-room-open]')){roomOpen();return}
+ if(e.target.closest('[data-room-back]')){if(roomUi&&roomUi.mode==='room'){roomUi.mode='list';roomUi.cur=null;roomUi.msg='';roomUi.fx='';drawPage()}else{roomUi=null;drawPage()}return}
+ if(e.target.closest('[data-room-pub]')){const p=petGet();p.pub=!p.pub;petSet(p);drawPage();roomSync(true);toast(p.pub?'내 방을 공개했어요. 동료들이 놀러 올 수 있어요':'내 방을 비공개로 바꿨어요');return}
+ {const g=e.target.closest('[data-room-go]');if(g&&roomUi){const r=roomUi.list.find(x=>x.rid===g.dataset.roomGo);if(r){roomUi.mode='room';roomUi.cur=r;roomUi.msg='';roomUi.fx='';drawPage()}return}}
+ if(e.target.closest('[data-room-heart]')&&roomUi&&roomUi.cur){const r=roomUi.cur;api({action:'rheart',key:qkey,rid:r.rid}).then(j=>{r.hearts=j.hearts;roomUi.msg='좋아요를 눌렀어요!';roomUi.fx='heart';drawPage()}).catch(err=>{roomUi.msg=err.message;drawPage()});return}
+ {const gb=e.target.closest('[data-room-gift]');if(gb&&roomUi&&roomUi.cur){const gf=GIFTS.find(x=>x.k===gb.dataset.roomGift),s=petStat(),r=roomUi.cur;if(!gf||petCoin(s)<gf.c)return;api({action:'rgift',key:qkey,rid:r.rid,gift:gf.k}).then(()=>{const p=petGet();p.spent=(p.spent||0)+gf.c;petSet(p);roomUi.msg=gf.t+'을(를) 선물했어요!';roomUi.fx=gf.ic;drawPage()}).catch(err=>{roomUi.msg=err.message;drawPage()});return}}
  const pc=e.target.closest('[data-pcare]');if(pc){const s=petStat(),p=s.p,c=PCARE.find(x=>x.k===pc.dataset.pcare);if(!c||s.pre)return;const a=p.care[c.k]=p.care[c.k]||[];if(!a.includes(s.td)){a.push(s.td);if(a.length>120)a.splice(0,a.length-120);petSet(p);petFx=c.ic;drawPage();toast(c.m);petCheck()}return}
  {const pw=e.target.closest('[data-pwear]');if(pw){const p=petGet(),k=pw.dataset.pwear;p.off=p.off.includes(k)?p.off.filter(x=>x!==k):[...p.off,k];petSet(p);drawPage();return}}
  if(e.target.closest('[data-petname]')){const b=e.target.closest('.petname'),p=petGet();b.innerHTML=`<input class="petin" maxlength="10" value="${esc(p.name||'신규')}" aria-label="신규 이름"><button type="button" class="btn sm y" data-petsave>저장</button>`;const i=b.querySelector('input');i.focus();i.select();i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();b.querySelector('[data-petsave]').click()}});return}
