@@ -2018,7 +2018,7 @@ function pxRoom(s){const g=PXG(),lv=s.lv,dc=decoOf(s.p);
 
 /* ===== 미니게임: 결재판 받기 ===== */
 let gameOn=null,gameMsg='';
-const GCLIP=[".lllllllllllllddlllllllllll.", "klllllllllllllddlllllllllllk", "klllllllllllllmdlmmmmmmmmmlk", "klllllllllllllmdlmmmmmmmmmlk", "klllllllllllllmdlllllllllllk", "klllllllllllllmdlllllllllllk", "klllllllllllllmdlllllllllllk", "klllllllllllllmdlllllllllllk", "kmmmmmmmmmmmmmmdlllllllllllk", "kpppppppppppppmdlllllllllllk", "kpppppppppppppmdlllllllllllk", "kpppppppppppppddlllllllllllk", "kpppppppppppppddlllllllllllk", "kpppppppppppppddlllllllllllk", "kpppppppppppppddlllllllllllk", "kpppppppppppppddlllllllllllk", "kpppppppppppppddlllllllllllk", ".lllllllllllllddlllllllllll."];const GSHEET=['wwwwww','wxxxxw','wwwwww','wxxxxw','wwwwww','wxxxww','wwwwww'],GBOARD=['yyyyyy','ywwwwy','ywxxwy','ywwwwy','ywxxwy','ywwwwy','yyyyyy'],GSTAMP=['.rrrr.','rwwwwr','rwrrwr','rwrrwr','rwwwwr','.rrrr.'];
+const GCLIP=["kkkl........................mmmm", ".kkkl......................mmmm.", "..kkkl....................lkkk..", "...kkkl..................lkkk...", "....kkkl................lkkk....", ".....kkkl..............lkkk.....", "......kkkl............lkkk......", ".......kkkl..........lkkk.......", "........kkkl........lkkk........", ".........kkkl......lkkk.........", "..........kkkl....lkkk..........", "...........kkkl..lkkk...........", "............dddddddd............"];const GSHEET=['wwwwww','wxxxxw','wwwwww','wxxxxw','wwwwww','wxxxww','wwwwww'],GBOARD=['yyyyyy','ywwwwy','ywxxwy','ywwwwy','ywxxwy','ywwwwy','yyyyyy'],GSTAMP=['.rrrr.','rwwwwr','rwrrwr','rwrrwr','rwwwwr','.rrrr.'];
 function gameHTML(s){const p=s.p,gm=p.gm&&p.gm.d===s.td?p.gm:{n:0,best:(p.gm&&p.gm.best)||0},left=Math.max(0,3-gm.n);
  return `<div class="pxwin sm"><div class="pxtab sm">결재판 받기 <small>오늘 ${left}번 남음</small></div><div class="pxdlg pxbuy" id="gmStat"><p>${gameMsg||'결재판을 움직여서 떨어지는 서류를 받아요. 빨간 반려 도장은 피해요! 점수만큼 코인을 줘요.'}</p><button type="button" class="pxbtn sm" data-gamestart${left?'':' disabled'}>${left?'시작하기':'내일 또 해요'}</button></div><p class="pxhint">최고 점수 ${gm.best||0} · 서류 1점, 금색 서류 3점, 반려 도장은 하트 하나 줄어요 (30초)</p></div>`}
 function gameStart(){const s=petStat(),p=s.p,td=s.td;let gm=p.gm&&p.gm.d===td?p.gm:{d:td,n:0,best:(p.gm&&p.gm.best)||0};if(gm.n>=3){toast('오늘 기회를 다 썼어요');return}
@@ -2043,11 +2043,11 @@ function gameStart(){const s=petStat(),p=s.p,td=s.td;let gm=p.gm&&p.gm.d===td?p.
   G.t-=dt;const el=30-G.t;G.sp-=dt;
   if(G.dir)G.tx=Math.max(14,Math.min(106,G.tx+G.dir*70*dt));G.x+=(G.tx-G.x)*Math.min(1,dt*14);
   if(G.sp<=0){G.sp=Math.max(.38,.85-el*.012);const r=Math.random(),ty=r<.6?'s':r<.75?'b':'x';G.items.push({ty,x:6+Math.random()*108,y:-9,v:30+el*.9+Math.random()*14})}
-  G.items.forEach(i=>{i.y+=i.v*dt;if(i.y+7>=63-3*(G.pile||0)&&i.y<80&&Math.abs(i.x-G.x)<15&&!i.d){i.d=1;if(i.ty==='x'){G.life--;G.hit=.5;G.pile=0}else{G.score+=i.ty==='b'?3:1;G.pile=(G.pile||0)>=5?1:(G.pile||0)+1;G.pop=.25}}});
+  G.items.forEach(i=>{i.y+=i.v*dt;if(i.y+7>=66-3*(G.pile||0)&&i.y<80&&Math.abs(i.x-G.x)<15&&!i.d){i.d=1;if(i.ty==='x'){G.life--;G.hit=.5;G.pile=0}else{G.score+=i.ty==='b'?3:1;G.pile=(G.pile||0)>=5?1:(G.pile||0)+1;G.pop=.25}}});
   G.items=G.items.filter(i=>!i.d&&i.y<92);G.hit=Math.max(0,G.hit-dt);
   cx.fillStyle=dc.w.bg;cx.fillRect(0,0,120,90);cx.fillStyle=dc.w.st;for(let x=0;x<120;x+=12)cx.fillRect(x,0,3,60);cx.fillStyle=dc.f.bg;cx.fillRect(0,62,120,28);cx.fillStyle=dc.f.ln;for(let y=68;y<90;y+=7)cx.fillRect(0,y,120,1);
   G.items.forEach(i=>dm(i.ty==='s'?GSHEET:i.ty==='b'?GBOARD:GSTAMP,i.x-3,i.y,PAL));
-  if(!(G.hit>0&&Math.floor(G.hit*16)%2)){const by=66+(G.hit>0?1:0);G.pop=Math.max(0,(G.pop||0)-dt);for(let k=0;k<(G.pile||0);k++){const yy=by-3*(k+1)+1,ox=(k%2?1:-1)-(k===G.pile-1&&G.pop>0?0:0);cx.fillStyle='#9aa7b5';cx.fillRect(Math.round(G.x)-7+ox+(k%2),yy+2,14,1);cx.fillStyle=(k===G.pile-1&&G.pop>0)?'#ffd75e':'#fff';cx.fillRect(Math.round(G.x)-7+ox,yy,14,2)}dm(GCLIP,G.x-14,by,PAL)}
+  if(!(G.hit>0&&Math.floor(G.hit*16)%2)){const by=60+(G.hit>0?1:0);G.pop=Math.max(0,(G.pop||0)-dt);for(let k=0;k<(G.pile||0);k++){const yy=by+8-3*(k+1),ox=(k%2?1:-1)-(k===G.pile-1&&G.pop>0?0:0);cx.fillStyle='#9aa7b5';cx.fillRect(Math.round(G.x)-4+ox+(k%2),yy+2,9,1);cx.fillStyle=(k===G.pile-1&&G.pop>0)?'#ffd75e':'#fff';cx.fillRect(Math.round(G.x)-4+ox,yy,9,2)}dm(GCLIP,G.x-16,by,PAL)}
   stat();
   if(G.t<=0||G.life<=0){done();return}
   G.raf=requestAnimationFrame(frame)};
