@@ -1965,7 +1965,7 @@ function wearHTML(s){const p=s.p,coin=petCoin(s),cat=WCATS.some(c=>c[0]===wearCa
   if(op)return `<button type="button" class="pxslot${on?' on':''}" data-pwear="${it.k}" aria-pressed="${on}">${pxIcon(it.k,2)}<span>${it.t}</span></button>`;
   if(it.c)return `<button type="button" class="pxslot lock buy${wearSel===it.k?' on':''}" data-pwear="${it.k}">${pxIcon(it.k,2)}<span>${it.t}</span><small>${it.c}</small></button>`;
   return `<button type="button" class="pxslot lock" disabled aria-label="${it.t} 잠김">${pxIcon('lock',3)}<span>${it.grad?'졸업':'LV.'+(it.lv+1)}</span></button>`}).join('');
- return `<div class="pxwin sm"><div class="pxtab sm">옷장 <small>눌러서 입고 벗어요</small></div>${buy}<div class="pxsubs" role="tablist" aria-label="옷장 종류">${tabs}</div><div class="pxslots wr" role="group" aria-label="옷장">${slots}</div></div>`}
+ return `<div class="pxwin sm"><div class="pxtab sm">옷장 <small>눌러서 입고 벗어요</small></div><div class="pxsubs" role="tablist" aria-label="옷장 종류">${tabs}</div><div class="pxslots wr" role="group" aria-label="옷장">${slots}</div>${buy}</div>`}
 function petStat(){const p=petGet(),all=VDall().flatMap(g=>g.items),tot=Math.max(1,all.length),done=all.filter(i=>checks[i.id]).length;
  const md=mine.reduce((n,m)=>n+(m.done?1:0)+(m.doneY||[]).length,0),cares=Object.values(p.care).reduce((n,a)=>n+(a||[]).length,0);
  const exp=done*10+Math.min(md,40)*4+Math.min(p.q,10)*15+Math.min(cares,150)*3,max=tot*10;
@@ -2124,7 +2124,7 @@ function decoHTML(s){const p=s.p,d=p.deco||{},own=p.own||[],coin=petCoin(s);
  let buy='';if(decoSel){const [c,k]=decoSel.split(':'),it=DT[c][k];buy=`<div class="pxdlg pxbuy"><p>미리보기 중 · ${it.n} · 코인 ${it.c}개${coin<it.c?' (코인이 모자라요)':''}</p><button type="button" class="pxbtn sm" data-dbuy${coin<it.c?' disabled':''}>사기</button> <button type="button" class="pxbtn sm" data-dcancel>취소</button></div>`}
  const DC=[['wall','벽지'],['floor','바닥'],['rug','러그'],['props','소품']],dcat=DC.some(c=>c[0]===decoCat)?decoCat:'wall';
  const tabs=DC.map(([k,t])=>`<button type="button" class="pxsub${k===dcat?' on':''}" data-dcat="${k}">${t}</button>`).join('');
- return `<div class="pxwin sm"><div class="pxtab sm">방 꾸미기 <small>코인으로 사요</small></div>${buy}<div class="pxsubs" role="tablist" aria-label="꾸미기 종류">${tabs}</div>${row(DC.find(c=>c[0]===dcat)[1],dcat)}</div>`}
+ return `<div class="pxwin sm"><div class="pxtab sm">방 꾸미기 <small>코인으로 사요</small></div><div class="pxsubs" role="tablist" aria-label="꾸미기 종류">${tabs}</div>${row(DC.find(c=>c[0]===dcat)[1],dcat)}${buy}</div>`}
 /* ===== 출석 도장 + 오늘의 미션 ===== */
 const QM=[{k:'chk',t:'체크리스트 1개 체크하기',n:1,v:s=>s.done-s.p.day.done},{k:'care',t:'돌봐 주기 2번 하기',n:2,v:s=>s.cares-s.p.day.cares},{k:'my',t:'내 할 일 끝내기 또는 질문 보내기',n:1,v:s=>(s.md-s.p.day.md)+(s.p.q-s.p.day.q)}],QR=3,QALL=5;
 const prevDay=d=>toISO(new Date(parse(d).getTime()-864e5));
